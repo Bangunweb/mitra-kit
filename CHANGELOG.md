@@ -14,7 +14,7 @@ Rincian per paket ada di `CHANGELOG.md` masing-masing (dibuat changesets).
 - HP: bilah Bayar lengket di bawah halaman Isi saldo. Merek toko tetap tampil saat server lambat + tombol "Coba lagi".
 - Tagihan menampilkan tanggal bila berlaku sampai besok; daftar model dipotong 30 baris + "Tampilkan semua";
   pesan galat Daftar lebih jelas; kode verifikasi yang sudah ditolak tidak dikirim ulang.
-- ZIP HTML dan `toko-next` memakai SDK dari aset GitHub Release selama paket npm belum terbit.
+- Selama paket npm belum terbit: ZIP HTML memakai salinan SDK lokal (tanpa 404 CDN), `toko-next` memakai SDK dari aset GitHub Release.
 
 ### Dokumentasi
 - Kotak "Status npm" jujur, sumber IP klien yang aman untuk `X-Client-IP`, pratinjau tautan (og), logo baru.
