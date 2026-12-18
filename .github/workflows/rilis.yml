@@ -61,8 +61,9 @@ jobs:
       - name: Siapkan template + ZIP
         if: steps.cs.outputs.published == 'true'
         run: |
-          node scripts/siapkan-template.mjs next "$RUNNER_TEMP/toko-next"
-          node scripts/siapkan-template.mjs html "$RUNNER_TEMP/toko-html" --zip "$RUNNER_TEMP/toko-html.zip"
+          # Paket baru saja terbit: paksa jalur npm/CDN (registry bisa telat beberapa detik → jangan jatuh ke tarball/SDK lokal).
+          node scripts/siapkan-template.mjs next "$RUNNER_TEMP/toko-next" --sdk-cdn
+          node scripts/siapkan-template.mjs html "$RUNNER_TEMP/toko-html" --zip "$RUNNER_TEMP/toko-html.zip" --sdk-cdn
 
       - name: GitHub Release monorepo
         if: steps.cs.outputs.published == 'true'

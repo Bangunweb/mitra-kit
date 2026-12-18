@@ -32,8 +32,7 @@ Mencoba di komputer: `npx serve -l 4173 .` lalu buka http://localhost:4173 (jang
 
 SDK dimuat dari jsDelivr dengan versi persis + `integrity` (SRI) yang sama dengan salinan lokal `inti/vendor/toko.global.js`;
 bila CDN gagal, isinya berbeda, atau lebih dari 4 detik, salinan lokal dipakai. CDN yang lambat tidak menahan halaman.
-Tanpa CDN pihak ketiga: tambahkan `data-sdk="lokal"` pada tag `<html>` (ZIP dan repo template sudah memakainya selama
-paket SDK belum terbit di npm).
+Tanpa CDN pihak ketiga: tambahkan `data-sdk="lokal"` pada tag `<html>`.
 
 Judul tab dan pratinjau tautan (WhatsApp, Telegram, Facebook) dibaca dari `<title>` dan `<meta>` di `index.html`, sebelum
 JavaScript berjalan. Isi nama toko di sana agar tautan yang dibagikan tidak tampil sebagai "Toko"

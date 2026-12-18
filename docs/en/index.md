@@ -5,16 +5,6 @@ customer balances, QRIS payments, the AI gateway, and partner margins stay handl
 
 ## Start
 
-<!-- STATUS-NPM: remove once the packages are on npm. -->
-::: warning npm status: not published yet
-`@bangunweb/toko` and `create-bangunweb-toko` are **not on npm yet**, so `npx create-bangunweb-toko@latest`,
-`npm install @bangunweb/toko`, and the jsDelivr CDN URL return **404** for now. What works today: the one-click deploy
-buttons below, the GitHub templates ([toko-next](https://github.com/Bangunweb/toko-next) /
-[toko-html](https://github.com/Bangunweb/toko-html)), the ready-made HTML ZIP from the partner panel,
-`npm install https://github.com/Bangunweb/mitra-kit/releases/download/v1.0.1/bangunweb-toko-1.0.1.tgz`, and
-`npx https://github.com/Bangunweb/mitra-kit/releases/download/v1.0.1/create-bangunweb-toko-1.0.1.tgz my-store --template html`.
-:::
-
 ```bash
 npx create-bangunweb-toko@latest my-store      # pick Next.js or plain HTML, sign in with a device code
 cd my-store && npm run dev

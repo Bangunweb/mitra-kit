@@ -8,14 +8,6 @@ import { createToko } from '@bangunweb/toko';
 const toko = createToko({ apiUrl, publishableKey });
 ```
 
-<!-- STATUS-NPM: hapus sesudah paket terbit di npm. -->
-::: warning Status npm: paket belum terbit
-`npm install @bangunweb/toko` dan CDN jsDelivr masih 404. Sementara pasang dari aset GitHub Release:
-`npm install https://github.com/Bangunweb/mitra-kit/releases/download/v1.0.1/bangunweb-toko-1.0.1.tgz`
-(atau salin `inti/vendor/toko.global.js` dari [Bangunweb/toko-html](https://github.com/Bangunweb/toko-html) untuk HTML tanpa bundler).
-Detail: [Mulai cepat](./mulai-cepat).
-:::
-
 ## Opsi `createToko`
 
 | Opsi | Tipe | Keterangan |

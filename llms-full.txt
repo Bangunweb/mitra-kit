@@ -3,20 +3,6 @@
 <!-- https://bangunweb.github.io/mitra-kit/profesional/mulai-cepat -->
 # Mulai cepat
 
-<!-- STATUS-NPM: hapus kotak ini (cari "STATUS-NPM" di seluruh repo) sesudah paket terbit di npm. -->
->  Status npm: paket belum terbit
-`@bangunweb/toko` dan `create-bangunweb-toko` **belum terbit di npm**. Sampai terbit, `npx create-bangunweb-toko@latest`,
-`npm install @bangunweb/toko`, dan alamat CDN jsDelivr menjawab **404**. Yang sudah jalan sekarang:
-
-- **Template GitHub** ([Opsi B](#opsi-b)), [ZIP siap pakai](../pemula/cara-tercepat-zip), atau
-  [Deploy 1 klik](../pemula/deploy-vercel): template Next.js memasang SDK dari aset GitHub Release, starter HTML memakai
-  salinan SDK lokal `inti/vendor/toko.global.js`.
-- SDK di proyek sendiri: `npm install https://github.com/Bangunweb/mitra-kit/releases/download/v1.0.1/bangunweb-toko-1.0.1.tgz`
-- CLI dari aset Release: `npx https://github.com/Bangunweb/mitra-kit/releases/download/v1.0.1/create-bangunweb-toko-1.0.1.tgz toko-saya --template html`.
-  Untuk template Next.js dari CLI, jalankan `npm install https://github.com/Bangunweb/mitra-kit/releases/download/v1.0.1/bangunweb-toko-1.0.1.tgz` di folder proyek (bukan `npm install` polos).
-- Tanpa bundler: salin `inti/vendor/toko.global.js` dari [Bangunweb/toko-html](https://github.com/Bangunweb/toko-html)
-  ke proyek Anda dan muat dari alamat Anda sendiri.
-
 ## Opsi A — CLI
 
 >  Butuh Node.js
@@ -46,8 +32,7 @@ dan mode tampilan hanya bisa diatur di panel. Ini mencegah penyalahgunaan kode p
 
 ## Opsi B — Template di GitHub
 
-Jalur ini sudah jalan penuh sekarang (tanpa npm).
-
+Tanpa CLI: buat repo dari template, lalu deploy dari repo itu.
 
 - Next.js: [Bangunweb/toko-next](https://github.com/Bangunweb/toko-next) → **Use this template**.
 - HTML: [Bangunweb/toko-html](https://github.com/Bangunweb/toko-html) → **Use this template**.
@@ -58,8 +43,6 @@ Isi `.env.local` (salin dari `.env.example`) atau `config.js` dengan nilai dari 
 
 ```bash
 npm install @bangunweb/toko
-# selama belum terbit di npm:
-npm install https://github.com/Bangunweb/mitra-kit/releases/download/v1.0.1/bangunweb-toko-1.0.1.tgz
 ```
 
 ```ts
@@ -78,8 +61,8 @@ const tagihan = await toko.orders.create({ package: packages[0].slug });
 const akhir = await toko.orders.waitForPayment(tagihan.id);
 ```
 
-Tanpa bundler (alamat jsDelivr baru aktif sesudah paket terbit di npm; sebelum itu salin `inti/vendor/toko.global.js`
-dari [Bangunweb/toko-html](https://github.com/Bangunweb/toko-html) dan muat dari website Anda):
+Tanpa bundler, muat dari jsDelivr (untuk produksi kunci versi persis + SRI, lihat
+[Versi & kompatibilitas](./versi-dan-kompatibilitas)):
 
 ```html
 <script src="https://cdn.jsdelivr.net/npm/@bangunweb/toko@1/dist/toko.global.js"></script>
@@ -118,13 +101,6 @@ Node ≥ 20, Deno, Bun, dan edge runtime.
 import { createToko } from '@bangunweb/toko';
 const toko = createToko({ apiUrl, publishableKey });
 ```
-
-<!-- STATUS-NPM: hapus sesudah paket terbit di npm. -->
->  Status npm: paket belum terbit
-`npm install @bangunweb/toko` dan CDN jsDelivr masih 404. Sementara pasang dari aset GitHub Release:
-`npm install https://github.com/Bangunweb/mitra-kit/releases/download/v1.0.1/bangunweb-toko-1.0.1.tgz`
-(atau salin `inti/vendor/toko.global.js` dari [Bangunweb/toko-html](https://github.com/Bangunweb/toko-html) untuk HTML tanpa bundler).
-Detail: [Mulai cepat](./mulai-cepat).
 
 ## Opsi `createToko`
 
@@ -800,7 +776,7 @@ Aktifkan sekali: **Settings → Actions → General → Workflow permissions →
 # Next.js
 npx degit Bangunweb/toko-next#v1.2.0 /tmp/toko-baru
 rm -rf src/inti && cp -r /tmp/toko-baru/src/inti src/inti
-npm install @bangunweb/toko@1.2.0   # sebelum paket terbit di npm: URL .tgz SDK di GitHub Release versi itu
+npm install @bangunweb/toko@1.2.0
 echo 1.2.0 > .mitra-kit-version
 ```
 
@@ -831,11 +807,10 @@ PR akan menimpa perubahan itu. Pindahkan perubahan ke `tema` (komponen/halaman m
 | Next.js | 16 (App Router, React 19) |
 | Deno / Bun / edge | ya (SDK) |
 
-Kunci versi CDN untuk produksi (dengan SRI; alamat jsDelivr aktif sesudah paket terbit di npm, sebelum itu
-salin berkasnya ke website Anda seperti starter HTML):
+Kunci versi CDN untuk produksi (dengan SRI):
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/@bangunweb/toko@1.0.0/dist/toko.global.js"
+<script src="https://cdn.jsdelivr.net/npm/@bangunweb/toko@1.0.2/dist/toko.global.js"
         integrity="sha384-…" crossorigin="anonymous"></script>
 ```
 

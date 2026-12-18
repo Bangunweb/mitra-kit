@@ -3,6 +3,15 @@
 Semua paket (`@bangunweb/toko`, `create-bangunweb-toko`, `toko-next`, `toko-html`) memakai satu nomor versi.
 Rincian per paket ada di `CHANGELOG.md` masing-masing (dibuat changesets).
 
+## 1.0.2 — paket terbit di npm
+
+- `@bangunweb/toko` dan `create-bangunweb-toko` kini ada di npm: `npx create-bangunweb-toko@latest` dan
+  `npm install @bangunweb/toko` jalan langsung.
+- Starter HTML (ZIP panel, repo template, demo) kembali memuat SDK dari jsDelivr dengan versi persis + SRI;
+  bila CDN gagal atau lambat, salinan lokal `inti/vendor/toko.global.js` tetap dipakai.
+- Template `toko-next` bergantung ke `@bangunweb/toko` dari npm (bukan lagi tarball GitHub Release).
+- Dokumentasi: kotak "Status npm" dan jalur tarball sementara dihapus; lencana npm kembali.
+
 ## 1.0.1 — perbaikan sesudah rilis pertama
 
 ### SDK `@bangunweb/toko`
