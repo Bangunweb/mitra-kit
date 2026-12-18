@@ -37,6 +37,9 @@ cpSync(sumber, tujuan, {
   },
 });
 
+// Lisensi MIT monorepo ikut ke repo template (repo template publik wajib berlisensi jelas).
+if (!existsSync(join(tujuan, 'LICENSE')) && existsSync('LICENSE')) cpSync('LICENSE', join(tujuan, 'LICENSE'));
+
 const versiSdk = JSON.parse(readFileSync('packages/toko/package.json', 'utf8')).version;
 const iSdk = process.argv.indexOf('--sdk');
 const spekSdk = iSdk > 0 && process.argv[iSdk + 1] ? process.argv[iSdk + 1] : `^${versiSdk}`;
