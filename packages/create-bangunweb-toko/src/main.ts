@@ -310,13 +310,11 @@ export async function jalankan(l: Lingkungan): Promise<number> {
     const cd = /\s/.test(rel) ? `cd "${rel}"` : `cd ${rel}`;
     const langkah = [cd];
     if (!terpasang) langkah.push(`${pm} install`);
-    langkah.push(template === 'next' ? perintahJalan(pm, 'dev') : 'npx serve .');
+    langkah.push(template === 'next' ? perintahJalan(pm, 'dev') : 'npx serve -l 4173 .');
     const baris = [
       ...langkah.map((x) => `  ${x}`),
       '',
-      template === 'next'
-        ? 'Lalu buka http://localhost:3000'
-        : 'Lalu buka alamat yang tampil (mis. http://localhost:3000)',
+      template === 'next' ? 'Lalu buka http://localhost:3000' : 'Lalu buka http://localhost:4173',
       'Alamat localhost sudah otomatis diizinkan untuk pengembangan.',
     ];
     if (kunci) {

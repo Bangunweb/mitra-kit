@@ -29,6 +29,8 @@
 | **3. CLI** | pengembang, agen AI | `npx create-bangunweb-toko@latest` → login kode perangkat → pilih toko → `.env.local` terisi otomatis. [Mulai cepat](https://bangunweb.github.io/mitra-kit/profesional/mulai-cepat) |
 
 Sesudah online: daftarkan alamat website di panel, lalu (opsional) alihkan alamat toko ke website baru Anda.
+Toko memakai domain sendiri? Domain itu tetap alamat API toko: jangan ubah DNS-nya, pasang website di alamat lain
+([Toko dengan domain sendiri](https://bangunweb.github.io/mitra-kit/pemula/domain-sendiri)).
 
 ## SDK dalam 10 baris
 

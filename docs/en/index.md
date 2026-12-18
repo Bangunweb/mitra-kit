@@ -15,6 +15,11 @@ Or deploy the Next.js template in one click:
 [Netlify](https://app.netlify.com/start/deploy?repository=https://github.com/Bangunweb/toko-next).
 Then add your site's origin in the partner panel (**Saluran → Website sendiri → Alamat website yang diizinkan**).
 
+Store on its own domain (e.g. `yourstore.com`)? That domain stays the store's API address (`/toko/v1`), AI gateway (`/v1`),
+QRIS payment page, and Google sign-in. Do **not** point its DNS (or `www.`) to your new hosting: host the site on another
+address (`*.vercel.app`, another domain, or a subdomain such as `web.yourstore.com`). Details:
+[Toko dengan domain sendiri](/pemula/domain-sendiri).
+
 Without keys everything runs in **demo mode** (sample data, verification code `123456`, sample QR paid after 15 s).
 
 ## SDK

@@ -21,6 +21,12 @@ Klik **Save & Deploy**. Sesudah selesai, Netlify memberi alamat `https://nama-si
 
 Lanjut ke **[Daftarkan alamat website](./daftarkan-alamat)**.
 
+::: warning Toko berdomain sendiri
+Bila toko Anda memakai domain sendiri (misalnya `tokoanda.com`), jangan menambahkan domain itu atau `www.`-nya di
+**Domain management** Netlify: domain toko adalah alamat API. Pakai alamat `*.netlify.app` atau domain/subdomain lain.
+Baca **[Toko dengan domain sendiri](./domain-sendiri)**.
+:::
+
 ::: info Template HTML tanpa build
 Untuk template HTML, Anda tidak perlu tombol ini: cukup seret folder ZIP ke [Netlify Drop](https://app.netlify.com/drop)
 (lihat [Cara tercepat](./cara-tercepat-zip)).

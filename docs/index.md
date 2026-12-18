@@ -20,7 +20,7 @@ hero:
       link: https://bangunweb.github.io/mitra-kit/demo/
 features:
   - title: Pemula — 10 menit, tanpa koding
-    details: Unduh ZIP siap pakai dari panel lalu unggah ke hosting, atau klik Deploy ke Vercel. Kunci toko sudah terisi otomatis.
+    details: Unduh ZIP siap pakai dari panel (kunci toko sudah terisi) lalu unggah ke hosting, atau klik Deploy ke Vercel dan tempel dua nilai dari panel.
     link: /pemula/cara-tercepat-zip
     linkText: Mulai dari ZIP
   - title: Profesional — SDK TypeScript
@@ -41,7 +41,7 @@ features:
 
 | | Next.js (`toko-next`) | HTML polos (`toko-html`) |
 |---|---|---|
-| Cocok untuk | Vercel, Netlify, VPS, pengembang | cPanel, GitHub Pages, Cloudflare Pages, pemula |
+| Cocok untuk | Vercel, Netlify, VPS, pengembang | cPanel, Netlify Drop, GitHub Pages, Cloudflare Pages, pemula |
 | Build | `npm run build` | tidak perlu |
 | Kunci toko | variabel `NEXT_PUBLIC_TOKO_*` | satu berkas `config.js` |
 | Halaman | beranda, harga, model AI, masuk/daftar (termasuk Google), lupa & atur sandi, verifikasi email, dasbor, isi saldo, tagihan QRIS, riwayat, kunci API, pemakaian, chat AI, akun | sama |

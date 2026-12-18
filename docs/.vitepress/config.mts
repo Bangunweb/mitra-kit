@@ -35,6 +35,7 @@ export default defineConfig({
             { text: 'Deploy ke Netlify', link: '/pemula/deploy-netlify' },
             { text: 'Daftarkan alamat website', link: '/pemula/daftarkan-alamat' },
             { text: 'Aktifkan Website sendiri', link: '/pemula/aktifkan-website-sendiri' },
+            { text: 'Toko dengan domain sendiri', link: '/pemula/domain-sendiri' },
           ],
         },
         {

@@ -17,11 +17,26 @@ Tidak. Akun pelanggan sama dengan akun di tema bawaan. Mereka cukup masuk dengan
 Tidak perlu. Website untuk pelanggan tidak menampilkan nama BangunWeb sama sekali. Yang tampil adalah nama dan logo toko Anda.
 
 ### Bagaimana dengan pembaruan template?
-Bila website Anda di GitHub (misalnya hasil Deploy ke Vercel), pembaruan datang sebagai **Pull Request** otomatis setiap
-minggu. Bagian tampilan Anda tidak ditimpa. Lihat [Pembaruan template](/profesional/pembaruan-template).
+Tergantung cara website Anda dibuat:
+
+- **Repo GitHub** (hasil Deploy ke Vercel/Netlify, atau CLI yang Anda unggah ke GitHub): pembaruan datang sebagai
+  **Pull Request** otomatis setiap minggu, **sesudah** Anda mengizinkannya sekali di repo: **Settings → Actions → General →
+  Workflow permissions → Read and write** dan centang **Allow GitHub Actions to create and approve pull requests**.
+  Sebelum diizinkan, yang dibuat hanya *issue* berisi langkah manual. Bagian tampilan Anda tidak ditimpa.
+- **ZIP / cPanel / Netlify Drop** (tanpa repo): tidak ada pembaruan otomatis. Unduh ZIP terbaru dari panel, lalu ganti
+  **hanya folder `inti/`** di hosting. Folder `tema/`, halaman, dan `config.js` Anda tetap.
+
+Rinciannya di [Pembaruan template](/profesional/pembaruan-template). Panel menandai **Ada versi baru** di kartu
+**Versi template**.
 
 ### Apakah aman menaruh kunci publik di website?
 Ya. Kunci publik hanya berfungsi dari alamat website yang Anda daftarkan. Jangan menaruh kunci **rahasia** (`sk_live_…`).
 
 ### Toko saya memakai alamat gratis `namatoko.bangunweb.com`. Bisa?
 Bisa. Semua jenis toko boleh memakai Website sendiri.
+
+### Toko saya memakai domain sendiri. Bisakah website baru memakai domain itu?
+Tidak. Domain toko (dan `www.`-nya) tetap menjadi alamat API, pembayaran, login Google, dan gerbang AI, jadi jangan
+mengubah DNS-nya. Website Anda memakai alamat lain, misalnya `tokoanda.vercel.app`, domain lain, atau subdomain seperti
+`web.tokoanda.com`. Pengunjung domain toko tetap otomatis dialihkan ke website Anda.
+Lihat [Toko dengan domain sendiri](./domain-sendiri).

@@ -21,7 +21,7 @@ Anda hanya mengurus tampilan. Semua yang menyangkut uang dan AI tetap berjalan d
 |---|---|---|
 | Perlu hosting | tidak | ya (bisa gratis: GitHub Pages, Netlify, Vercel) |
 | Ubah tampilan | dari menu Tampilan | bebas, sampai ke setiap piksel |
-| Pakai domain | domain toko | alamat website Anda (domain toko mengalihkan ke sana) |
+| Pakai domain | domain toko | alamat website **lain** (domain toko tetap alamat API dan mengalihkan pengunjung ke sana, [baca dulu](./domain-sendiri)) |
 | Kembali ke cara lama | — | satu klik di panel |
 
 Mitra lama **tidak berubah apa pun** sampai Anda sendiri memilih Website sendiri.
@@ -33,6 +33,11 @@ Mitra lama **tidak berubah apa pun** sampai Anda sendiri memilih Website sendiri
 3. **Perintah komputer** `npx create-bangunweb-toko@latest` — untuk Anda yang memakai editor kode (lihat [jalur Profesional](/profesional/mulai-cepat)).
 
 Sesudah website online: **[daftarkan alamatnya](./daftarkan-alamat)**, lalu **[aktifkan Website sendiri](./aktifkan-website-sendiri)**.
+
+::: warning Toko Anda memakai domain sendiri?
+Baca **[Toko dengan domain sendiri](./domain-sendiri)** sebelum mengatur hosting. Domain toko tetap menjadi alamat API
+(pembayaran, login Google, gerbang AI), jadi website Anda harus memakai alamat lain dan DNS domain toko tidak boleh diubah.
+:::
 
 ::: tip Belum punya toko AI?
 Buat dulu di [bangunweb.com/akun/mitra](https://bangunweb.com/akun/mitra). Fitur Website sendiri dibuka bertahap; bila menu

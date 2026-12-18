@@ -20,6 +20,8 @@ Sesudah website online dan alamatnya terdaftar, Anda bisa membuat **semua pengun
 - Email verifikasi dan atur sandi untuk pelanggan memakai halaman di website Anda (`/verifikasi` dan `/atur-sandi`).
   Bisa diubah di kartu **Halaman di website Anda** (Lanjutan).
 - Perubahan bisa butuh sampai 3 menit sebelum terlihat semua pengunjung.
+- Toko berdomain sendiri: domain toko **tetap** di server kami dan mengalihkan pengunjung. Jangan mengubah DNS-nya;
+  website Anda memakai alamat lain. Lihat [Toko dengan domain sendiri](./domain-sendiri).
 
 ## Bila website Anda mati
 

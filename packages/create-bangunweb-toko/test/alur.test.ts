@@ -120,7 +120,8 @@ describe('alur CLI', () => {
     const teks = ui.log.join('\n');
     expect(teks).toContain('ABCD-2345');
     expect(teks).toContain('Tersambung sebagai Admin');
-    expect(teks).toContain('npx serve .');
+    expect(teks).toContain('npx serve -l 4173 .');
+    expect(teks).toContain('http://localhost:4173');
     expect(teks).toContain(TOKO6.panel_url);
     expect(l.dipasang).toEqual([]); // HTML tanpa install
     // token CLI tidak pernah ditulis ke disk

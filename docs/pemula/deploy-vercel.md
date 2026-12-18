@@ -21,7 +21,7 @@ Vercel menanyakan dua isian. Salin dari kartu **Kunci & alamat API** di panel:
 
 | Isian di Vercel | Isi dengan |
 |---|---|
-| `NEXT_PUBLIC_TOKO_API_URL` | **Alamat API**, misalnya `https://namatoko.bangunweb.com` |
+| `NEXT_PUBLIC_TOKO_API_URL` | **Alamat API**, misalnya `https://namatoko.bangunweb.com` (toko berdomain sendiri: `https://tokoanda.com`) |
 | `NEXT_PUBLIC_TOKO_KEY` | **Kunci publik** `pk_live_…` (tekan **Buat kunci publik** bila belum ada) |
 
 Klik **Deploy** dan tunggu sekitar 1–2 menit.
@@ -32,8 +32,13 @@ Vercel memberi alamat seperti `https://toko-ai-anda.vercel.app`. Daftarkan alama
 **[Daftarkan alamat website](./daftarkan-alamat)**. Sebelum didaftarkan, website menampilkan pesan merah
 "Alamat website ini belum didaftarkan di panel toko."
 
-::: tip Pakai domain sendiri
-Di Vercel: **Settings → Domains → Add**, ikuti petunjuk DNS. Lalu daftarkan juga domain itu di panel.
+::: warning Memasang domain di Vercel
+Boleh memakai domain atau subdomain **lain**: Vercel → **Settings → Domains → Add**, ikuti petunjuk DNS, lalu daftarkan
+juga alamat itu di panel.
+
+Bila toko Anda sudah memakai domain sendiri (misalnya `tokoanda.com`), **jangan** menambahkan `tokoanda.com` atau
+`www.tokoanda.com` ke Vercel. Domain itu adalah alamat API toko: bila dipindah, pembayaran QRIS, login Google, dan kunci API
+semua pelanggan berhenti bekerja. Baca **[Toko dengan domain sendiri](./domain-sendiri)**.
 :::
 
 ## Mengganti kunci di kemudian hari
