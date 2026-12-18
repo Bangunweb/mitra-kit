@@ -1,4 +1,8 @@
 // Mode contoh (tanpa kunci toko): semua halaman + alur daftar → verifikasi → isi saldo → QR → lunas → kunci → chat.
+import { cpSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { expect, test } from '@playwright/test';
 import { foto, jalur, siapkan, tanpaMerekPusat, tanpaOverflow } from './bantu.mjs';
 
@@ -29,6 +33,13 @@ test.describe('mode contoh', () => {
       await expect(page.getByText('Mode contoh: data bukan sungguhan')).toBeVisible();
       await tanpaOverflow(page);
       await tanpaMerekPusat(page);
+      // Tidak ada teks lepas langsung di <body> (mis. "null" dari replaceChildren di halaman auth).
+      const teksLepas = await page.evaluate(() =>
+        [...document.body.childNodes]
+          .filter((n) => n.nodeType === Node.TEXT_NODE && n.textContent.trim())
+          .map((n) => n.textContent.trim()),
+      );
+      expect(teksLepas, nama || 'beranda').toEqual([]);
       await foto(page, info, nama.replace(/\/$/, '') || 'beranda');
     }
     // Beranda memuat data contoh: paket dan contoh kode.
@@ -205,6 +216,63 @@ test.describe('mode contoh', () => {
     }
     expect(galat).toEqual([]);
   });
+
+  test('keluar dari semua perangkat mencabut kunci chat perangkat lain', async ({ page }) => {
+    const galat = await siapkan(page);
+    await page.goto('masuk/');
+    await page.getByRole('button', { name: 'Masuk dengan Google' }).click();
+    await expect(page).toHaveURL(/dasbor/);
+    // Meniru kunci chat milik perangkat lain: ada di server dengan nama kunci chat, tetapi rahasianya tidak
+    // tersimpan di perangkat ini (akun Google contoh bersaldo 0, jadi chat sungguhan tidak bisa dibuka di sini).
+    await page.goto('dasbor/kunci/');
+    await page.getByLabel('Nama kunci').fill('Chat website');
+    await page.getByRole('button', { name: 'Buat kunci' }).click();
+    await expect(page.locator('[data-uji="kunci-baru"]')).toBeVisible();
+    await page.getByRole('button', { name: 'Sudah saya simpan' }).click();
+    expect(await jumlahKunciChatAktif(page)).toBe(1);
+    expect(await page.evaluate(() => Object.keys(localStorage).some((k) => k.startsWith('toko-chat:')))).toBe(false);
+    await page.goto('dasbor/akun/');
+    await page.getByRole('button', { name: 'Keluar dari semua perangkat' }).click();
+    await expect(page).not.toHaveURL(/dasbor/);
+    expect(await jumlahKunciChatAktif(page)).toBe(0);
+    expect(galat).toEqual([]);
+  });
+});
+
+/** Jumlah kunci "Chat website" yang belum dicabut di data mode contoh (localStorage). */
+function jumlahKunciChatAktif(page) {
+  return page.evaluate(() => {
+    for (const k of Object.keys(localStorage)) {
+      try {
+        const s = JSON.parse(localStorage.getItem(k) || 'null');
+        if (s && Array.isArray(s.keys) && Array.isArray(s.users))
+          return s.keys.filter((x) => x.name === 'Chat website' && !x.dicabut).length;
+      } catch {}
+    }
+    return -1;
+  });
+}
+
+test('index.html dibuka langsung dari disk → petunjuk unggah ke hosting, bukan "Toko sedang disiapkan" (HTML)', async ({
+  page,
+}, info) => {
+  test.skip(info.project.metadata.starter !== 'html', 'khusus starter HTML');
+  // Salinan starter dengan config.js terisi (seperti ZIP dari panel), dibuka lewat file://.
+  const dir = mkdtempSync(join(tmpdir(), 'toko-file-'));
+  try {
+    cpSync(fileURLToPath(new URL('../../starters/html/', import.meta.url)), dir, { recursive: true });
+    writeFileSync(
+      join(dir, 'config.js'),
+      'window.TOKO_CONFIG = { apiUrl: "https://toko-uji.invalid", publishableKey: "pk_live_ujiberkas000000000000" };\n',
+    );
+    await siapkan(page);
+    await page.goto(pathToFileURL(join(dir, 'masuk', 'index.html')).href);
+    await expect(page.getByText('Website ini dibuka langsung dari komputer')).toBeVisible();
+    await expect(page.getByText('npx serve -l 4173 .', { exact: false })).toBeVisible();
+    await expect(page.getByText('Toko sedang disiapkan')).toHaveCount(0);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 test('SDK cadangan lokal bila CDN gagal (HTML)', async ({ page }, info) => {

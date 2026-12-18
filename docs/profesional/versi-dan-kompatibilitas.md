@@ -11,7 +11,7 @@
 | Lingkungan | Dukungan |
 |---|---|
 | Browser | Chrome/Edge/Firefox/Safari 2 versi terakhir (butuh `fetch`, `crypto.subtle`) |
-| Node.js | ≥ 18 (SDK), ≥ 20.9 (template Next.js) |
+| Node.js | ≥ 18 (SDK), ≥ 20.9 (template Next.js), ≥ 20.12 (CLI `create-bangunweb-toko`) |
 | Next.js | 16 (App Router, React 19) |
 | Deno / Bun / edge | ya (SDK) |
 

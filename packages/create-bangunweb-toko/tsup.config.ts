@@ -7,7 +7,7 @@ export default defineConfig({
   entry: { index: 'src/index.ts' },
   format: ['esm'],
   outExtension: () => ({ js: '.mjs' }),
-  target: 'node18',
+  target: 'node20',
   platform: 'node',
   clean: true,
   sourcemap: false,

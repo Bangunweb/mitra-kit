@@ -42,16 +42,27 @@
   }
 
   /**
-   * Cabut kunci chat tersimpan di server. Dipanggil SEBELUM keluar (masih perlu sesi).
+   * Cabut kunci chat di server. Dipanggil SEBELUM keluar (masih perlu sesi).
+   * - Biasa: hanya kunci yang tersimpan di perangkat ini.
+   * - semua=true ("Keluar dari semua perangkat"): juga semua kunci bernama namaKunci, karena kunci chat di perangkat
+   *   lain tersimpan di localStorage perangkat itu dan tidak ikut mati bersama sesi.
    * Galat diabaikan; ditunggu paling lama 4 detik agar tombol Keluar tidak macet.
    */
-  async function cabutKunci(toko, pelangganId) {
+  async function cabutKunci(toko, pelangganId, semua = false, namaKunci = '') {
     const tersimpan = baca(kunciSimpan(toko, pelangganId));
-    if (!tersimpan) return;
-    await Promise.race([
-      toko.keys.revoke(tersimpan.id).catch(() => undefined),
-      new Promise((selesai) => setTimeout(selesai, 4000)),
-    ]);
+    const kerja = async () => {
+      const id = new Set(tersimpan ? [tersimpan.id] : []);
+      if (semua && namaKunci) {
+        try {
+          for (const x of await toko.keys.list()) if (x.name === namaKunci) id.add(x.id);
+        } catch {
+          // daftar gagal: tetap cabut kunci yang diketahui
+        }
+      }
+      await Promise.all([...id].map((k) => toko.keys.revoke(k).catch(() => undefined)));
+    };
+    if (!tersimpan && !semua) return;
+    await Promise.race([kerja(), new Promise((selesai) => setTimeout(selesai, 4000))]);
   }
 
   /** Hapus kunci, riwayat, dan pilihan model chat semua pelanggan toko ini dari perangkat (saat tidak ada sesi). */

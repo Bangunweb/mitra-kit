@@ -578,11 +578,15 @@
         ),
       );
     }
-    if (ctx.galatToko) banner.push(bannerGalat(ctx.galatToko));
+    // Dibuka langsung dari disk (klik dua kali index.html): API menolak (Origin "null") dan tautan antarhalaman
+    // menuju folder. Tampilkan petunjuk unggah ke hosting, bukan pesan "Toko sedang disiapkan".
+    if (location.protocol === 'file:') banner.push(bannerBerkas());
+    else if (ctx.galatToko) banner.push(bannerGalat(ctx.galatToko));
 
     const isi = h('main', { id: 'isi', tabindex: '-1' });
     const lompat = h('a', { class: 'lompat', href: '#isi' }, t('umum.lewati'));
-    body.replaceChildren(lompat, ...banner, kepala(ctx), isi, tata === 'auth' ? null : kaki(ctx));
+    // Tata auth tanpa kaki. Jangan masukkan null ke replaceChildren: DOM mengubahnya jadi teks "null".
+    body.replaceChildren(lompat, ...banner, kepala(ctx), isi, ...(tata === 'auth' ? [] : [kaki(ctx)]));
     body.classList.add(`tata-${tata}`);
 
     // Keluar di tab lain → tinggalkan halaman dasbor.
@@ -612,6 +616,19 @@
       host.endsWith('.localhost') ||
       host.endsWith('.local') ||
       param.has('debug')
+    );
+  }
+
+  function bannerBerkas() {
+    return h(
+      'div',
+      { class: 'banner banner-galat', role: 'alert' },
+      h(
+        'div',
+        { class: 'wadah' },
+        ikon('peringatan', 'ikon-kecil'),
+        h('span', null, [h('strong', null, t('galat_berkas.judul')), ' ', t('galat_berkas.isi')]),
+      ),
     );
   }
 

@@ -10,7 +10,7 @@ seperti **Claude Code**, **Cursor**, atau **Lovable** bisa mengubah tampilan tan
 1. Buka folder template di alat AI Anda (untuk Lovable/Bolt: impor repositori GitHub hasil deploy).
 2. Tempel salah satu prompt di bawah, ubah bagian gayanya sesuai selera.
 3. Jalankan website (`npm run dev` untuk Next.js, atau buka lewat `npx serve` untuk HTML) dan periksa hasilnya.
-   Perintah `npm`/`npx` butuh **Node.js 20.9 atau lebih baru** di komputer (unduh versi LTS di [nodejs.org](https://nodejs.org)).
+   Perintah `npm`/`npx` butuh **Node.js 20.12 atau lebih baru** di komputer (unduh versi LTS di [nodejs.org](https://nodejs.org)).
    Alat AI di browser (Lovable, Bolt) tidak butuh Node.js di komputer Anda.
 
 ## Prompt siap salin

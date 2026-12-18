@@ -6,6 +6,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { warnaMerek } from './alamat';
 import { cabutKunciChat, hapusJejakChat } from './chat';
+import { t } from './teks';
 import { tokoBrowser } from './toko';
 
 interface NilaiSesi {
@@ -39,8 +40,9 @@ export function SesiProvider({ storeAwal, children }: { storeAwal: Store | null;
       sedangKeluar.current = true;
       try {
         // Kunci chat (rahasia penuh) dicabut dulu selagi sesi masih ada, lalu jejak chat dihapus dari perangkat.
+        // Keluar dari semua perangkat: kunci chat perangkat lain ikut dicabut.
         const id = toko.auth.session()?.customer.id;
-        if (id) await cabutKunciChat(toko, id);
+        if (id) await cabutKunciChat(toko, id, semua, t('chat.nama_kunci'));
         await toko.auth.logout({ all: semua });
       } finally {
         hapusJejakChat(toko);

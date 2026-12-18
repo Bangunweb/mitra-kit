@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { MitraKitApi } from '../src/api';
 import { jalankan } from '../src/main';
+import { nodeCukup } from '../src/node';
 import { apiTiruan, lingkungan, uiTiruan } from './bantu';
 
 const START = {
@@ -72,25 +73,20 @@ describe('alur CLI', () => {
     expect(ui.log[0]).toMatch(/^error:Template harus/);
   });
 
-  it('Node terlalu lama → kode 1', async () => {
-    const ui = uiTiruan();
-    expect(await jalankan(lingkungan({ ui, versiNode: '16.20.0', argv: ['--no-login'] }))).toBe(1);
-    expect(ui.log.join('\n')).toContain('Node.js 18');
+  it('Node terlalu lama (18 / 20.11) → kode 1 dengan pesan 20.12', async () => {
+    for (const v of ['16.20.0', '18.20.4', '20.9.0', '20.11.1']) {
+      const ui = uiTiruan([], true);
+      expect(await jalankan(lingkungan({ ui, versiNode: v, argv: ['toko-lama', '--no-login', '--yes'] }))).toBe(1);
+      expect(ui.log.join('\n')).toContain('Node.js 20.12');
+    }
   });
 
-  it('Node 18/19: --template next ditolak dengan pesan jelas, tanpa --template memakai HTML', async () => {
-    const ui = uiTiruan([], true);
-    expect(
-      await jalankan(
-        lingkungan({ ui, versiNode: '18.20.4', argv: ['toko-lama', '--template', 'next', '--no-login', '--yes'] }),
-      ),
-    ).toBe(1);
-    expect(ui.log.join('\n')).toContain('Node.js 20.9');
-    const ui2 = uiTiruan([], true);
-    const l = lingkungan({ ui: ui2, versiNode: '18.20.4', argv: ['toko-lama2', '--no-login', '--yes'] });
-    expect(await jalankan(l)).toBe(0);
-    expect(ui2.log.join('\n')).toContain('Memakai template HTML');
-    expect(existsSync(join(l.cwd, 'toko-lama2', 'config.js'))).toBe(true);
+  it('nodeCukup: batas 20.12', () => {
+    expect(nodeCukup('20.11.9')).toBe(false);
+    expect(nodeCukup('20.12.0')).toBe(true);
+    expect(nodeCukup('21.0.0')).toBe(true);
+    expect(nodeCukup('22.12.0')).toBe(true);
+    expect(nodeCukup('18.20.4')).toBe(false);
   });
 
   it('--no-login --yes: proyek Next mode contoh, env kosong, dependensi dipasang dengan pm yang dipakai', async () => {

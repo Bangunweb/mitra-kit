@@ -11,6 +11,15 @@ Petunjuk lengkap ini hanya tampil di komputer Anda (localhost) atau bila alamat 
 - Tambahkan alamat **persis** seperti di bilah alamat browser (perhatikan `www.` dan `https://`).
 - Tunggu sekitar 30 detik, lalu muat ulang halaman.
 
+## "Website ini dibuka langsung dari komputer" (index.html diklik dua kali)
+
+Alamat di browser diawali `file://`. Website toko harus dibuka lewat alamat web: browser tidak mengizinkan halaman dari
+disk tersambung ke toko, dan tautan antarhalaman tidak berjalan.
+
+- Unggah isi folder `toko-html` ke hosting dulu (lihat [Cara tercepat: unduh ZIP](./cara-tercepat-zip#_2-unggah-ke-hosting)), lalu buka alamat websitenya.
+- Mau mencoba di komputer? Buka terminal di folder `toko-html`, jalankan `npx serve -l 4173 .` (butuh
+  [Node.js](https://nodejs.org)), lalu buka `http://localhost:4173`.
+
 ## Muncul "Mode contoh: data bukan sungguhan"
 
 Kunci toko belum terisi.

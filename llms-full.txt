@@ -6,7 +6,7 @@
 ## Opsi A — CLI (disarankan)
 
 >  Butuh Node.js
-CLI dan template Next.js butuh **Node.js 20.9 atau lebih baru** (unduh versi LTS di [nodejs.org](https://nodejs.org)).
+CLI dan template Next.js butuh **Node.js 20.12 atau lebih baru** (unduh versi LTS di [nodejs.org](https://nodejs.org)).
 Cek dengan `node -v`. Bila muncul `npx: command not found`, Node.js belum terpasang. Tanpa Node.js? Pakai
 [ZIP siap pakai](../pemula/cara-tercepat-zip) atau [Deploy 1 klik](../pemula/deploy-vercel).
 
@@ -273,7 +273,11 @@ laju per IP (IPv6 per blok /64), rem daftar/login massal per toko, dan batas kir
 
 ### `X-Client-IP` (kunci rahasia)
 
-- Isi dengan IP pengunjung asli (mis. `CF-Connecting-IP` / bagian pertama `X-Forwarded-For` di server Anda).
+- Isi dengan IP pengunjung asli dari sumber yang **ditetapkan hosting Anda** (Vercel `x-real-ip`, Netlify
+  `x-nf-client-connection-ip`, Cloudflare `CF-Connecting-IP`, Express `req.ip` dengan `trust proxy`). Tabel lengkap di
+  [Server-side](./server-side#mengambil-ip-pengunjung-dengan-benar).
+- **Jangan** memakai bagian pertama `X-Forwarded-For` mentah: nilai itu dikirim pengunjung dan bisa diganti tiap request,
+  sehingga pembatas laju per IP (tebak sandi, daftar massal) tidak pernah penuh untuk toko Anda.
 - IP privat/loopback (`127.0.0.1`, `::1`, `10.x`, `192.168.x`) tidak dipakai; server memakai IP server Anda sebagai gantinya
   (berguna saat `npm run dev`).
 - Pembatas laju yang berlaku **lintas toko** (daftar/masuk dari jaringan yang sama) dihitung **terpisah per toko** untuk
@@ -592,11 +596,15 @@ atas nama pengunjung, misalnya backend sendiri, aplikasi tanpa browser, atau log
 // HANYA di server (Node, edge function, API route). Jangan pernah di browser.
 import { createToko } from '@bangunweb/toko';
 
+// IP pengunjung dari header yang DITULIS platform hosting (lihat tabel di bawah). Contoh ini untuk Vercel.
+// JANGAN pakai bagian pertama X-Forwarded-For: nilai itu bisa diisi pengunjung sendiri.
+const ipPengunjung = (req: Request) => req.headers.get('x-real-ip') ?? undefined;
+
 export async function POST(req: Request) {
   const toko = createToko({
     apiUrl: process.env.TOKO_API_URL,
     secretKey: process.env.TOKO_SECRET_KEY,                  // sk_live_…
-    clientIp: req.headers.get('x-forwarded-for')?.split(',')[0]?.trim(), // IP pengunjung asli
+    clientIp: ipPengunjung(req),                             // IP pengunjung asli
     storage: 'memory',
   });
   const { email, password } = await req.json();
@@ -608,6 +616,23 @@ export async function POST(req: Request) {
 Aturan:
 
 - Header `X-Toko-Key: sk_live_…` + `X-Client-IP` (wajib untuk endpoint auth; dipakai pembatas laju).
+- `X-Client-IP` harus IP yang **ditetapkan hosting Anda**, bukan nilai yang bisa dikarang pengunjung. Bila IP-nya bisa
+  dipalsukan, pembatas laju per IP (tebak sandi, daftar massal, lupa sandi) tidak berlaku untuk toko Anda.
+
+### Mengambil IP pengunjung dengan benar
+
+| Hosting / server | Sumber IP yang aman |
+| --- | --- |
+| Vercel | header `x-real-ip` (ditulis Vercel) |
+| Netlify | header `x-nf-client-connection-ip` |
+| Di belakang Cloudflare (proxy oranye, server asal hanya menerima IP Cloudflare) | header `CF-Connecting-IP` |
+| nginx sebagai proxy | `proxy_set_header X-Real-IP $remote_addr;` lalu baca `x-real-ip` di aplikasi |
+| Express / Node di belakang proxy | `app.set('trust proxy', 1)` (jumlah proxy Anda) lalu `req.ip` |
+
+::: danger Jangan ambil bagian pertama X-Forwarded-For
+`req.headers['x-forwarded-for'].split(',')[0]` adalah nilai dari **pengunjung**: siapa pun bisa mengirim
+`X-Forwarded-For: 1.2.3.4` yang berbeda di tiap request. Bila terpaksa memakai `X-Forwarded-For`, ambil nilai
+**paling kanan** yang ditambahkan proxy tepercaya Anda sendiri (lewati sebanyak jumlah proxy Anda).
 - Request ber-`Origin` dengan `sk_` ditolak `403 secret_key_in_browser`.
 - Buat/ganti/hapus kunci rahasia di panel (**Kunci & alamat API**). Kunci tampil **sekali**.
 
@@ -761,7 +786,7 @@ PR akan menimpa perubahan itu. Pindahkan perubahan ke `tema` (komponen/halaman m
 | Lingkungan | Dukungan |
 |---|---|
 | Browser | Chrome/Edge/Firefox/Safari 2 versi terakhir (butuh `fetch`, `crypto.subtle`) |
-| Node.js | ≥ 18 (SDK), ≥ 20.9 (template Next.js) |
+| Node.js | ≥ 18 (SDK), ≥ 20.9 (template Next.js), ≥ 20.12 (CLI `create-bangunweb-toko`) |
 | Next.js | 16 (App Router, React 19) |
 | Deno / Bun / edge | ya (SDK) |
 

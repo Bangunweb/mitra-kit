@@ -3,6 +3,7 @@ import { existsSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { API_BAWAAN, GalatCli, type KunciPublik, MitraKitApi, type TokoCli } from './api';
 import { BANTUAN, GalatArgumen, type Template, uraiArgumen } from './args';
+import { nodeCukup, pesanNodeLama } from './node';
 import { deteksiPm, type PengelolaPaket, perintahJalan } from './pm';
 import { folderBolehDipakai, namaPaket, salinTemplate, sesuaikanPackageJson, tulisKonfigurasi } from './proyek';
 import { VERSI } from './versi';
@@ -189,14 +190,11 @@ export async function jalankan(l: Lingkungan): Promise<number> {
   }
 
   ui.intro(`create-bangunweb-toko ${VERSI}`);
-  const [mayor = 0, minor = 0] = l.versiNode.split('.').map(Number);
-  if (!(mayor >= 18)) {
-    ui.error(`Butuh Node.js 18 atau lebih baru (terpasang: ${l.versiNode}). Unduh di https://nodejs.org`);
+  // Cadangan: index.ts sudah menolak Node lama sebelum @clack/prompts dimuat; di sini untuk lingkungan uji/tiruan.
+  if (!nodeCukup(l.versiNode)) {
+    ui.error(pesanNodeLama(l.versiNode));
     return 1;
   }
-  // Template Next.js 16 butuh Node.js 20.9+; template HTML cukup Node 18.
-  const nodeCukupNext = mayor > 20 || (mayor === 20 && minor >= 9);
-  const pesanNodeNext = `Template Next.js butuh Node.js 20.9 atau lebih baru (terpasang: ${l.versiNode}). Perbarui Node di https://nodejs.org`;
   const tanya = ui.interaktif && !a.yes;
 
   try {
@@ -231,26 +229,13 @@ export async function jalankan(l: Lingkungan): Promise<number> {
             await ui.select<Template>({
               message: 'Pilih jenis website',
               options: [
-                {
-                  value: 'next',
-                  label: NAMA_TEMPLATE.next,
-                  hint: nodeCukupNext ? 'disarankan' : `butuh Node.js 20.9+ (terpasang ${l.versiNode})`,
-                },
+                { value: 'next', label: NAMA_TEMPLATE.next, hint: 'disarankan' },
                 { value: 'html', label: NAMA_TEMPLATE.html },
               ],
-              initialValue: nodeCukupNext ? 'next' : 'html',
+              initialValue: 'next',
             }),
           )
-        : nodeCukupNext
-          ? 'next'
-          : 'html');
-    if (template === 'next' && !nodeCukupNext) {
-      ui.error(`${pesanNodeNext}, atau pakai --template html (tanpa build, cukup Node 18).`);
-      return 1;
-    }
-    if (template === 'html' && !a.template && !tanya && !nodeCukupNext) {
-      ui.warn(`${pesanNodeNext}. Memakai template HTML (tanpa build).`);
-    }
+        : 'next');
     const sumber = join(l.folderTemplate, template);
     if (!existsSync(sumber)) {
       ui.error(

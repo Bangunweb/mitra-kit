@@ -150,8 +150,9 @@ Situs.halaman('dasbor-akun', async (ctx, isi) => {
     Situs.sedangKeluar = true;
     try {
       // Kunci chat (rahasia penuh) dicabut dulu selagi sesi masih ada, lalu jejak chat dihapus dari perangkat.
+      // Keluar dari semua perangkat: kunci chat perangkat lain ikut dicabut.
       const id = toko.auth.session()?.customer.id;
-      if (id) await Chat.cabutKunci(toko, id);
+      if (id) await Chat.cabutKunci(toko, id, semua, t('chat.nama_kunci'));
       await toko.auth.logout({ all: semua });
     } finally {
       Chat.hapusJejak(toko);

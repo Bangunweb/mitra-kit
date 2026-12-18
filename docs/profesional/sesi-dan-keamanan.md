@@ -37,7 +37,11 @@ laju per IP (IPv6 per blok /64), rem daftar/login massal per toko, dan batas kir
 
 ### `X-Client-IP` (kunci rahasia)
 
-- Isi dengan IP pengunjung asli (mis. `CF-Connecting-IP` / bagian pertama `X-Forwarded-For` di server Anda).
+- Isi dengan IP pengunjung asli dari sumber yang **ditetapkan hosting Anda** (Vercel `x-real-ip`, Netlify
+  `x-nf-client-connection-ip`, Cloudflare `CF-Connecting-IP`, Express `req.ip` dengan `trust proxy`). Tabel lengkap di
+  [Server-side](./server-side#mengambil-ip-pengunjung-dengan-benar).
+- **Jangan** memakai bagian pertama `X-Forwarded-For` mentah: nilai itu dikirim pengunjung dan bisa diganti tiap request,
+  sehingga pembatas laju per IP (tebak sandi, daftar massal) tidak pernah penuh untuk toko Anda.
 - IP privat/loopback (`127.0.0.1`, `::1`, `10.x`, `192.168.x`) tidak dipakai; server memakai IP server Anda sebagai gantinya
   (berguna saat `npm run dev`).
 - Pembatas laju yang berlaku **lintas toko** (daftar/masuk dari jaringan yang sama) dihitung **terpisah per toko** untuk

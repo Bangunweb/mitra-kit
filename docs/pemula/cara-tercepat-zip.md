@@ -22,6 +22,11 @@ Kunci `pk_live_…` memang dibuat untuk dipasang di website. Ia hanya berfungsi 
 (langkah 3). Yang **tidak boleh** dipasang di website adalah kunci rahasia `sk_live_…`.
 :::
 
+::: warning Jangan buka index.html langsung dari komputer
+Klik dua kali `index.html` sesudah ekstrak **tidak** akan menampilkan toko (alamat diawali `file://`, website belum bisa
+tersambung). Unggah dulu ke hosting seperti langkah 2, lalu buka lewat alamat websitenya.
+:::
+
 ## 2. Unggah ke hosting
 
 Pilih salah satu. Semua isi folder `toko-html` (bukan foldernya) diunggah ke folder utama website.

@@ -27,6 +27,11 @@ window.TEKS_BAWAAN = {
     // Untuk pengunjung biasa (petunjuk panel di atas hanya tampil di localhost atau dengan ?debug).
     pengunjung: 'Toko sedang disiapkan. Silakan coba lagi beberapa saat lagi.',
   },
+  // Tampil bila index.html dibuka langsung dari komputer (alamat diawali file://).
+  galat_berkas: {
+    judul: 'Website ini dibuka langsung dari komputer, jadi belum bisa tersambung ke toko.',
+    isi: 'Unggah semua berkas ke hosting (cPanel, Netlify Drop, atau GitHub Pages) lalu buka lewat alamat websitenya. Untuk mencoba di komputer, jalankan npx serve -l 4173 . di folder ini lalu buka http://localhost:4173.',
+  },
   nav: {
     beranda: 'Beranda',
     harga: 'Harga',

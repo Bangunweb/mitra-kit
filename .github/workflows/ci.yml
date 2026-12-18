@@ -14,6 +14,35 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  cli-node:
+    name: CLI di Node lama (pesan ramah) dan minimum 20.12
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter create-bangunweb-toko build
+      - name: Node 18 / 20.9 / 20.11 ditolak dengan pesan jelas, 20.12 jalan
+        run: |
+          set -e
+          cli=packages/create-bangunweb-toko/dist/index.mjs
+          for v in 18.20.4 20.9.0 20.11.1 20.12.0; do
+            curl -sfL "https://nodejs.org/dist/v$v/node-v$v-linux-x64.tar.xz" | tar xJ -C "$RUNNER_TEMP"
+            n="$RUNNER_TEMP/node-v$v-linux-x64/bin/node"
+            if [ "$v" = 20.12.0 ]; then
+              "$n" "$cli" --help | grep -q 'npx create-bangunweb-toko'
+            else
+              if "$n" "$cli" --help > out.txt 2>&1; then echo "Node $v seharusnya ditolak"; exit 1; fi
+              grep -q 'butuh Node.js 20.12' out.txt || { cat out.txt; exit 1; }
+            fi
+            echo "Node $v OK"
+          done
+
   periksa:
     name: Lint, uji, build
     runs-on: ubuntu-24.04
@@ -59,6 +88,8 @@ jobs:
           pnpm --filter toko-next build
       - name: Build dokumentasi
         run: pnpm --filter mitra-kit-docs build
+      - name: Tipe SDK benar untuk ESM dan CJS (are-the-types-wrong)
+        run: pnpm dlx @arethetypeswrong/cli@0.18 --pack packages/toko
       - name: Simpan build Next untuk E2E
         uses: actions/upload-artifact@v4
         with:
