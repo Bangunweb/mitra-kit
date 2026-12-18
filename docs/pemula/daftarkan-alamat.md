@@ -13,7 +13,8 @@ memakai kunci toko Anda.
 
 ## Aturan alamat
 
-- Harus diawali `https://`.
+- Harus `https://`. Tanpa awalan pun boleh (`tokosaya.netlify.app`): `https://` ditambahkan otomatis. Alamat `http://` ditolak
+  (kecuali localhost).
 - Cukup alamat utama **tanpa** `/halaman` di belakangnya. Untuk GitHub Pages `https://namaanda.github.io/toko/`,
   daftarkan `https://namaanda.github.io`.
 - `www.tokosaya.com` dan `tokosaya.com` dianggap berbeda: daftarkan keduanya bila website bisa dibuka dari keduanya.

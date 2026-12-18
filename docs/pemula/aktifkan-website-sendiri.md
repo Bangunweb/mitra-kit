@@ -6,7 +6,8 @@ Sesudah website online dan alamatnya terdaftar, Anda bisa membuat **semua pengun
 ## Langkah
 
 1. Panel → **Saluran → Website sendiri** → kartu **Tampilan toko**.
-2. Pilih **Website sendiri**, isi **Alamat website Anda** (harus `https://`).
+2. Pilih **Website sendiri**, isi **Alamat website Anda**. Boleh ditempel apa adanya dari dasbor Netlify/Vercel (misalnya `tokosaya.netlify.app`):
+   `https://` ditambahkan otomatis dan panel menampilkan alamat yang disimpan. Alamat `http://` ditolak.
 3. Klik **Simpan tampilan**. Server kami mencoba membuka alamat itu dulu; bila tidak bisa dibuka, perubahan ditolak dengan pesan jelas.
 
 ![Kartu Tampilan toko](/gambar/panel-tampilan.png)
