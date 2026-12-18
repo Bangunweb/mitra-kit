@@ -8,7 +8,8 @@ Petunjuk lengkap ini hanya tampil di komputer Anda (localhost) atau bila alamat 
 (contoh `https://toko-ai-anda.vercel.app/?debug`). Pengunjung biasa hanya melihat
 "Toko sedang disiapkan. Silakan coba lagi beberapa saat lagi."
 
-- Tambahkan alamat **persis** seperti di bilah alamat browser (perhatikan `www.` dan `https://`).
+- Salin alamat dari bilah alamat browser (perhatikan `www.`). Panel otomatis menambah `https://` dan membuang
+  `/halaman` di belakangnya, lalu menampilkan alamat yang disimpan, mis. `https://nama.github.io`.
 - Tunggu sekitar 30 detik, lalu muat ulang halaman.
 
 ## "Website ini dibuka langsung dari komputer" (index.html diklik dua kali)
@@ -31,6 +32,15 @@ Kunci toko belum terisi.
 
 - Kunci publik salah salin (harus diawali `pk_live_`), atau sudah diganti lewat **Ganti kunci publik** di panel.
 - `apiUrl` harus alamat toko yang **sama** dengan pemilik kunci. Salin keduanya dari kartu yang sama di panel.
+
+## Pesan "Endpoint /v1/toko/v1/... tidak ada" / API 404
+
+`apiUrl` (HTML: `config.js`) atau `NEXT_PUBLIC_TOKO_API_URL` (Next.js) berisi **alamat gerbang AI** yang diakhiri `/v1`.
+Isi dengan **Alamat API** dari kartu **Kunci & alamat API** di menu **Website sendiri**, tanpa `/v1`, contoh
+`https://namatoko.bangunweb.com`. Alamat yang berakhiran `/v1` di menu **Saluran** adalah alamat gerbang AI (base URL)
+untuk aplikasi seperti Cursor atau SDK OpenAI, bukan untuk website.
+
+SDK versi terbaru otomatis membuang `/v1` di akhir alamat; template yang diunduh sebelumnya perlu diperbaiki manual.
 
 ## Email verifikasi atau atur sandi tidak masuk
 

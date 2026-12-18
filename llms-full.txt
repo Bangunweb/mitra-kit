@@ -103,7 +103,7 @@ const toko = createToko({ apiUrl, publishableKey });
 
 | Opsi | Tipe | Keterangan |
 |---|---|---|
-| `apiUrl` | `string` | Alamat toko dari panel, mis. `https://sumberai.web.id` (boleh dengan `/toko/v1`, dinormalkan) |
+| `apiUrl` | `string` | Alamat toko dari panel, mis. `https://sumberai.web.id` (boleh dengan `/toko/v1` atau `/v1`, dinormalkan) |
 | `publishableKey` | `string` | `pk_live_…`. Tanpa ini (dan tanpa `secretKey`) → **mode contoh** |
 | `secretKey` | `string` | `sk_live_…` **khusus server**. Di browser SDK melempar `secret_key_in_browser` |
 | `clientIp` | `string` | IP pengunjung asli (dipakai bersama `secretKey`, header `X-Client-IP`) |

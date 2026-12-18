@@ -178,6 +178,9 @@ describe('opsi & kunci', () => {
   it('normalizeApiUrl', () => {
     expect(normalizeApiUrl(' https://a.b/ ')).toBe('https://a.b');
     expect(normalizeApiUrl('https://a.b/toko/v1/')).toBe('https://a.b');
+    expect(normalizeApiUrl('https://a.b/v1')).toBe('https://a.b');
+    expect(normalizeApiUrl(' https://a.b/V1/ ')).toBe('https://a.b');
+    expect(normalizeApiUrl('https://a.b/tokov1')).toBe('https://a.b/tokov1');
     expect(() => normalizeApiUrl('a.b')).toThrow(TokoError);
     expect(() => normalizeApiUrl('ftp://a.b')).toThrow(TokoError);
   });

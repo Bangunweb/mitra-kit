@@ -135,10 +135,14 @@ const PKCE_MS = 15 * 60_000;
 
 let infoContohTercetak = false;
 
-/** Bersihkan `apiUrl`: tanpa spasi, tanpa garis miring akhir, tanpa `/toko/v1`. */
+/**
+ * Bersihkan `apiUrl`: tanpa spasi, tanpa garis miring akhir, tanpa `/toko/v1`, dan tanpa `/v1`
+ * (alamat gerbang AI yang sering tertempel dari panel).
+ */
 export function normalkanApiUrl(apiUrl: string): string {
   let u = apiUrl.trim().replace(/\/+$/, '');
   u = u.replace(/\/toko\/v1$/i, '').replace(/\/+$/, '');
+  u = u.replace(/\/v1$/i, '').replace(/\/+$/, '');
   let url: URL;
   try {
     url = new URL(u);
