@@ -1,0 +1,95 @@
+# Rilis: changesets membuka PR versi; saat PR itu digabung → terbit ke npm (provenance), GitHub Release + toko-html.zip,
+# lalu salinan starter didorong ke repo template Bangunweb/toko-next dan Bangunweb/toko-html (tag vX.Y.Z).
+name: Rilis
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  id-token: write # provenance npm
+
+concurrency:
+  group: rilis
+  cancel-in-progress: false
+
+jobs:
+  rilis:
+    name: Versi & terbit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          registry-url: https://registry.npmjs.org
+      - run: pnpm install --frozen-lockfile
+      - name: PR versi atau terbit ke npm
+        id: cs
+        uses: changesets/action@v1
+        with:
+          version: pnpm version-packages
+          publish: pnpm release
+          title: 'rilis: versi baru Mitra Kit'
+          commit: 'rilis: versi baru Mitra Kit'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+      - name: Versi terbit
+        if: steps.cs.outputs.published == 'true'
+        id: versi
+        run: echo "v=$(node -p "require('./packages/toko/package.json').version")" >> "$GITHUB_OUTPUT"
+
+      - name: Siapkan template + ZIP
+        if: steps.cs.outputs.published == 'true'
+        run: |
+          node scripts/siapkan-template.mjs next "$RUNNER_TEMP/toko-next"
+          node scripts/siapkan-template.mjs html "$RUNNER_TEMP/toko-html" --zip "$RUNNER_TEMP/toko-html.zip"
+
+      - name: GitHub Release monorepo
+        if: steps.cs.outputs.published == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          V: ${{ steps.versi.outputs.v }}
+        run: |
+          gh release view "v$V" >/dev/null 2>&1 || gh release create "v$V" "$RUNNER_TEMP/toko-html.zip" \
+            --title "Mitra Kit v$V" --notes-file packages/toko/CHANGELOG.md
+
+      - name: Dorong ke repo template
+        if: steps.cs.outputs.published == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.TEMPLATE_PUSH_TOKEN }}
+          V: ${{ steps.versi.outputs.v }}
+        run: |
+          set -euo pipefail
+          git config --global user.name "mitra-kit-bot"
+          git config --global user.email "mitra-kit-bot@users.noreply.github.com"
+          for t in toko-next toko-html; do
+            kerja="$RUNNER_TEMP/repo-$t"
+            git clone --depth 1 "https://x-access-token:${GH_TOKEN}@github.com/Bangunweb/$t.git" "$kerja"
+            # Ganti seluruh isi (kecuali .git) dengan salinan starter terbaru.
+            find "$kerja" -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+            cp -a "$RUNNER_TEMP/$t/." "$kerja/"
+            cd "$kerja"
+            git add -A
+            git commit -m "Rilis v$V" || echo "tidak ada perubahan"
+            git tag -f "v$V"
+            git push origin HEAD:main
+            git push -f origin "v$V"
+            aset=()
+            [ "$t" = toko-html ] && aset=("$RUNNER_TEMP/toko-html.zip")
+            gh release view "v$V" -R "Bangunweb/$t" >/dev/null 2>&1 || \
+              gh release create "v$V" "${aset[@]}" -R "Bangunweb/$t" --title "v$V" \
+                --notes "Pembaruan template Mitra Kit v$V. Catatan lengkap: https://github.com/Bangunweb/mitra-kit/releases/tag/v$V"
+            cd - >/dev/null
+          done

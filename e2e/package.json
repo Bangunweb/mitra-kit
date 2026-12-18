@@ -1,0 +1,17 @@
+{
+  "name": "mitra-kit-e2e",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Uji E2E Playwright untuk starter Next dan HTML (mode contoh dan toko nyata).",
+  "type": "module",
+  "scripts": {
+    "test": "playwright test",
+    "test:html": "playwright test --project=html-hp --project=html-pc",
+    "test:next": "playwright test --project=next-hp --project=next-pc",
+    "tinjau": "node tinjau.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.58.2",
+    "serve": "14.2.8"
+  }
+}

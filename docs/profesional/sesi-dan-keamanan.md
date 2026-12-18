@@ -1,0 +1,45 @@
+# Sesi & keamanan
+
+## Kunci
+
+| Kunci | Tempat | Untuk |
+|---|---|---|
+| `pk_live_…` publik | browser | semua endpoint, **hanya dari origin terdaftar** (`http://localhost:*` dan `http://127.0.0.1:*` selalu boleh). Tanpa header `Origin` hanya `GET /store`, `/packages`, `/models` (SSR). |
+| `sk_live_…` rahasia | **hanya server** | semua endpoint tanpa cek origin, wajib `X-Client-IP`. Ditolak bila request membawa `Origin` (tanda bocor ke browser). |
+| `whsec_…` | server penerima webhook | memeriksa `BW-Signature` |
+
+Keduanya dikirim di header `X-Toko-Key`. Token pelanggan dikirim di `Authorization: Bearer ct_…`.
+
+## Token pelanggan
+
+- **Akses** `ct_…` berlaku 60 menit.
+- **Refresh** `rt_…` berlaku 30 hari, **sekali pakai, dirotasi** setiap refresh.
+- Refresh token lama dipakai lagi dalam 30 detik → `401 session_rotated` (tab lain sudah memperbarui). Lebih dari 30 detik →
+  dianggap dicuri: **seluruh keluarga sesi dicabut**.
+- Server hanya menyimpan **hash** token.
+
+SDK mengurus semuanya: refresh proaktif 60 detik sebelum habis, satu refresh walau banyak request paralel, kunci antartab
+lewat Web Locks, membaca ulang storage saat `session_rotated`, dan sinkron antartab lewat event `storage`.
+
+## Yang dijaga server
+
+- **Harga** selalu dihitung server dari skema harga toko. Klien tidak pernah mengirim harga.
+- Akun pelanggan **terikat ke toko**: sandi yang bocor di satu toko tidak membuka toko lain.
+- Ganti sandi lewat tautan email; ganti kunci publik di panel mencabut semua sesi pelanggan website.
+- Pembatas laju per IP + per toko (429 + `Retry-After`), rem anomali (daftar/login massal) per toko.
+- Semua jawaban `Cache-Control: no-store`.
+
+## Yang menjadi tanggung jawab website Anda
+
+- Jangan menaruh `sk_live_…` di kode browser atau variabel `NEXT_PUBLIC_*`.
+- Jangan menulis token ke URL, log, atau analitik.
+- Tampilkan HTML dari jawaban AI hanya lewat renderer yang meng-escape (template memakai `inti/markdown`).
+- Content-Security-Policy: template Next.js memasang CSP dasar di `next.config.mjs`
+  (`connect-src` hanya alamat API toko, `frame-ancestors 'none'`). Perketat bila Anda tidak memakai gaya/skrip inline.
+- `localStorage` menyimpan sesi (default). Bila website Anda memuat skrip pihak ketiga yang tidak tepercaya, pertimbangkan
+  `storage: 'session'` atau adapter sendiri.
+
+## CORS
+
+Preflight `OPTIONS` mengizinkan header SDK. Origin tak terdaftar mendapat `403 origin_not_allowed` (dengan
+`Access-Control-Allow-Origin` origin itu sendiri agar pesan galat terbaca di browser).

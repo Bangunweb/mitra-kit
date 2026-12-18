@@ -1,0 +1,733 @@
+# BangunWeb Mitra Kit — dokumentasi Profesional lengkap
+
+<!-- https://bangunweb.github.io/mitra-kit/profesional/mulai-cepat -->
+# Mulai cepat
+
+## Opsi A — CLI (disarankan)
+
+```bash
+npx create-bangunweb-toko@latest toko-saya
+```
+
+CLI menanyakan template (**Next.js** atau **HTML polos**), lalu menawarkan login dengan akun BangunWeb lewat **kode perangkat**:
+browser terbuka, Anda menyetujui, CLI memilih toko Anda, membuat kunci publik bila belum ada, dan menulis
+`.env.local` (Next.js) atau `config.js` (HTML). Alamat `localhost` otomatis diizinkan.
+
+```bash
+cd toko-saya
+npm run dev            # Next.js → http://localhost:3000
+npx serve -l 4173 .    # HTML    → http://localhost:4173
+```
+
+Opsi CLI: `--template next|html`, `--store <id>`, `--no-login` (mode contoh), `--yes`, `--no-open`.
+
+>  Batas CLI
+Token CLI hanya bisa **membaca daftar toko dan membuat kunci publik**. Kunci rahasia, alamat website (origin), webhook,
+dan mode tampilan hanya bisa diatur di panel. Ini mencegah penyalahgunaan kode perangkat.
+
+## Opsi B — Template di GitHub
+
+- Next.js: [Bangunweb/toko-next](https://github.com/Bangunweb/toko-next) → **Use this template**.
+- HTML: [Bangunweb/toko-html](https://github.com/Bangunweb/toko-html) → **Use this template**.
+
+Isi `.env.local` (salin dari `.env.example`) atau `config.js` dengan nilai dari panel (**Saluran → Website sendiri → Kunci & alamat API**).
+
+## Opsi C — Pakai SDK di proyek Anda sendiri
+
+```bash
+npm install @bangunweb/toko
+```
+
+```ts
+import { createToko, TokoError } from '@bangunweb/toko';
+
+const toko = createToko({
+  apiUrl: 'https://namatoko.bangunweb.com', // Alamat API dari panel
+  publishableKey: 'pk_live_…',              // kunci publik
+  appVersion: 'situs-saya/1.0.0',           // opsional: tampil di panel
+});
+
+const info = await toko.store.get();
+const { packages } = await toko.store.packages();
+await toko.auth.login({ email, password });
+const tagihan = await toko.orders.create({ package: packages[0].slug });
+const akhir = await toko.orders.waitForPayment(tagihan.id);
+```
+
+Tanpa bundler:
+
+```html
+<script src="https://cdn.jsdelivr.net/npm/@bangunweb/toko@1/dist/toko.global.js"></script>
+<script>
+  const toko = BangunWebToko.createToko({ apiUrl: 'https://namatoko.bangunweb.com', publishableKey: 'pk_live_…' });
+</script>
+```
+
+## Struktur template
+
+```text
+toko-next/                          toko-html/
+  src/inti/     logika (jangan diedit)   inti/        logika (jangan diedit)
+  src/tema/     tampilan + teks (milik)  tema/        gaya.css, teks.js, ikon.js, tema.js
+  src/app/      rute tipis               */index.html halaman (cangkang tipis)
+  .env.example                           config.js    SATU-SATUNYA yang wajib diisi
+  .mitra-kit-version                     .mitra-kit-version
+  .github/workflows/perbarui-template.yml
+```
+
+## Alur pengembangan
+
+1. Kerjakan tampilan dalam **[mode contoh](./mode-contoh)** (tanpa kunci): semua alur termasuk QR dan chat bisa dicoba.
+2. Isi kunci → uji di `http://localhost` (selalu diizinkan).
+3. Deploy → [daftarkan alamat](/pemula/daftarkan-alamat) → [aktifkan Website sendiri](/pemula/aktifkan-website-sendiri).
+
+---
+
+<!-- https://bangunweb.github.io/mitra-kit/profesional/sdk -->
+# SDK `@bangunweb/toko`
+
+TypeScript, **0 dependensi**, ESM + CJS + IIFE (global `BangunWebToko`, ±13 KB gzip). Berjalan di browser modern,
+Node ≥ 18, Deno, Bun, dan edge runtime.
+
+```ts
+import { createToko } from '@bangunweb/toko';
+const toko = createToko({ apiUrl, publishableKey });
+```
+
+## Opsi `createToko`
+
+| Opsi | Tipe | Keterangan |
+|---|---|---|
+| `apiUrl` | `string` | Alamat toko dari panel, mis. `https://sumberai.web.id` (boleh dengan `/toko/v1`, dinormalkan) |
+| `publishableKey` | `string` | `pk_live_…`. Tanpa ini (dan tanpa `secretKey`) → **mode contoh** |
+| `secretKey` | `string` | `sk_live_…` **khusus server**. Di browser SDK melempar `secret_key_in_browser` |
+| `clientIp` | `string` | IP pengunjung asli (dipakai bersama `secretKey`, header `X-Client-IP`) |
+| `demo` | `boolean` | Paksa mode contoh |
+| `storage` | `'local' \| 'session' \| 'memory' \| StorageAdapter` | Tempat sesi. Bawaan `local` (browser), `memory` (server) |
+| `storageKey` | `string` | Awalan kunci storage |
+| `fetch` | `typeof fetch` | Ganti `fetch` (mis. Next.js `next: { revalidate }`) |
+| `timeoutMs` | `number` | Bawaan 15000 |
+| `appVersion` | `string` | Mis. `toko-next/1.0.0`, ikut di header `X-Mitra-Kit-Version` |
+| `onSessionChange` | `(s) => void` | Dipanggil saat masuk/keluar/refresh |
+
+## `toko.store` — data publik (memo 60 detik)
+
+```ts
+const store = await toko.store.get();          // nama, logo, warna, kontak, fitur, ai_base_url, balance_unit
+const { packages, custom_amount, coupons_enabled } = await toko.store.packages();
+const models = await toko.store.models({ kind: 'text' });
+const kupon = await toko.store.checkCoupon('HEMAT10', 'hemat-50'); // { valid, total, … }
+```
+
+Harga di `Package` sudah final (`price`, `fee` biaya QRIS, `total`). **Jangan pernah menghitung harga sendiri.**
+
+## `toko.auth`
+
+```ts
+await toko.auth.register({ name, email, password, referral: '?ref', source: '?dari' });
+await toko.auth.login({ email, password });
+await toko.auth.verifyEmail('123456');
+await toko.auth.resendVerification();
+await toko.auth.forgotPassword(email);                 // selalu sukses (tidak membocorkan email terdaftar)
+await toko.auth.resetPassword({ token, password });    // langsung masuk
+await toko.auth.loginWithGoogle({ returnTo });         // navigasi ke Google
+await toko.auth.handleRedirect();                      // di halaman kembali → Customer | null
+await toko.auth.logout({ all: true });                 // selalu hapus sesi lokal
+
+toko.auth.session();      // { customer, expiresAt } | null  (sinkron)
+toko.auth.isLoggedIn();
+const lepas = toko.auth.onChange((s) => render(s)); // termasuk perubahan dari tab lain
+await toko.auth.ready();  // tunggu storage async dimuat
+```
+
+## `toko.me`
+
+```ts
+const saya = await toko.me.get();                // saldo: saya.balance.display, days_left
+await toko.me.update({ name: 'Budi' });
+const pakai = await toko.me.usage({ days: 30 }); // by_day, by_model
+```
+
+## `toko.keys` — kunci API pelanggan (gerbang AI)
+
+```ts
+const daftar = await toko.keys.list();            // masked
+const baru = await toko.keys.create({ name: 'Laptop', tokenLimit: null });
+baru.secret;                                       // tampil SEKALI
+await toko.keys.revoke(baru.id);
+```
+
+## `toko.orders` — pembelian saldo
+
+```ts
+const o = await toko.orders.create({ package: 'hemat-50', coupon: 'HEMAT10' });
+// atau nominal bebas: { amount: 25000 }
+o.payment.qris_png_url;  // <img src> bertanda tangan
+const akhir = await toko.orders.waitForPayment(o.id, { onUpdate, signal, timeoutMs });
+await toko.orders.cancel(o.id);
+const { orders, hasMore } = await toko.orders.list({ limit: 20, before: lastId });
+```
+
+Lihat [Pembayaran QRIS](./pembayaran-qris).
+
+## `toko.ai`
+
+```ts
+const base = await toko.ai.baseUrl(); // = store.ai_base_url (OpenAI-compatible)
+for await (const potongan of toko.ai.chatStream({ apiKey, model, messages, signal })) tulis(potongan);
+```
+
+Lihat [Chat AI streaming](./chat-ai-streaming).
+
+## Galat
+
+Semua galat adalah `TokoError` dengan `code`, `status`, `message` (bahasa Indonesia, aman ditampilkan), `fields` (per isian),
+`retryAfter` (detik), `requestId`.
+
+```ts
+import { isTokoError } from '@bangunweb/toko';
+try { … } catch (e) {
+  if (isTokoError(e) && e.code === 'email_unverified') arahkanKeVerifikasi();
+  else tampilkan(e.message);
+}
+```
+
+Daftar lengkap: [Kode galat](./galat). Klien wajib menerima kode baru yang belum dikenal (perlakukan seperti `internal`).
+
+## Ekspor lain
+
+`VERSION`, `isTokoError`, `headerVersi`, `normalizeApiUrl`, `pkceChallenge`, `memoryStorage`, dan semua tipe
+(`Store`, `Package`, `PackageList`, `Model`, `Customer`, `Balance`, `Usage`, `ApiKey`, `ApiKeyCreated`, `Order`,
+`OrderStatus`, `CouponResult`, `ChatMessage`, `SessionInfo`, `WebhookEvent`, …).
+
+---
+
+<!-- https://bangunweb.github.io/mitra-kit/profesional/mode-contoh -->
+# Mode contoh
+
+Tanpa `publishableKey`, SDK melayani semua metode dari **backend contoh di browser** (tanpa request ke server).
+Template menampilkan banner kuning "Mode contoh: data bukan sungguhan."
+
+| Hal | Perilaku di mode contoh |
+|---|---|
+| Toko | "Toko Contoh", warna `#1f4fd8`, 4 paket, 6 model |
+| Daftar / masuk | email apa pun, sandi minimal 8 karakter |
+| Kode verifikasi | `123456` |
+| Kupon | `HEMAT10` (potongan 10%) |
+| Tagihan | QR bertuliskan **CONTOH** (bukan QRIS), otomatis **lunas 15 detik** kemudian, saldo bertambah |
+| Kunci API | dibuat/dicabut seperti sungguhan |
+| Chat | jawaban contoh dialirkan kata per kata; butuh saldo (isi saldo dulu) |
+| Masuk Google | langsung masuk sebagai "Pengguna Contoh" |
+| Penyimpanan | `localStorage` kunci `bwtoko-demo:*` (hapus untuk mengulang) |
+
+Mode contoh cocok untuk mendesain, menguji E2E di CI, dan dipakai agen AI.
+
+```ts
+const toko = createToko({ demo: true }); // paksa mode contoh walau ada kunci
+toko.isDemo; // true
+```
+
+---
+
+<!-- https://bangunweb.github.io/mitra-kit/profesional/sesi-dan-keamanan -->
+# Sesi & keamanan
+
+## Kunci
+
+| Kunci | Tempat | Untuk |
+|---|---|---|
+| `pk_live_…` publik | browser | semua endpoint, **hanya dari origin terdaftar** (`http://localhost:*` dan `http://127.0.0.1:*` selalu boleh). Tanpa header `Origin` hanya `GET /store`, `/packages`, `/models` (SSR). |
+| `sk_live_…` rahasia | **hanya server** | semua endpoint tanpa cek origin, wajib `X-Client-IP`. Ditolak bila request membawa `Origin` (tanda bocor ke browser). |
+| `whsec_…` | server penerima webhook | memeriksa `BW-Signature` |
+
+Keduanya dikirim di header `X-Toko-Key`. Token pelanggan dikirim di `Authorization: Bearer ct_…`.
+
+## Token pelanggan
+
+- **Akses** `ct_…` berlaku 60 menit.
+- **Refresh** `rt_…` berlaku 30 hari, **sekali pakai, dirotasi** setiap refresh.
+- Refresh token lama dipakai lagi dalam 30 detik → `401 session_rotated` (tab lain sudah memperbarui). Lebih dari 30 detik →
+  dianggap dicuri: **seluruh keluarga sesi dicabut**.
+- Server hanya menyimpan **hash** token.
+
+SDK mengurus semuanya: refresh proaktif 60 detik sebelum habis, satu refresh walau banyak request paralel, kunci antartab
+lewat Web Locks, membaca ulang storage saat `session_rotated`, dan sinkron antartab lewat event `storage`.
+
+## Yang dijaga server
+
+- **Harga** selalu dihitung server dari skema harga toko. Klien tidak pernah mengirim harga.
+- Akun pelanggan **terikat ke toko**: sandi yang bocor di satu toko tidak membuka toko lain.
+- Ganti sandi lewat tautan email; ganti kunci publik di panel mencabut semua sesi pelanggan website.
+- Pembatas laju per IP + per toko (429 + `Retry-After`), rem anomali (daftar/login massal) per toko.
+- Semua jawaban `Cache-Control: no-store`.
+
+## Yang menjadi tanggung jawab website Anda
+
+- Jangan menaruh `sk_live_…` di kode browser atau variabel `NEXT_PUBLIC_*`.
+- Jangan menulis token ke URL, log, atau analitik.
+- Tampilkan HTML dari jawaban AI hanya lewat renderer yang meng-escape (template memakai `inti/markdown`).
+- Content-Security-Policy: template Next.js memasang CSP dasar di `next.config.mjs`
+  (`connect-src` hanya alamat API toko, `frame-ancestors 'none'`). Perketat bila Anda tidak memakai gaya/skrip inline.
+- `localStorage` menyimpan sesi (default). Bila website Anda memuat skrip pihak ketiga yang tidak tepercaya, pertimbangkan
+  `storage: 'session'` atau adapter sendiri.
+
+## CORS
+
+Preflight `OPTIONS` mengizinkan header SDK. Origin tak terdaftar mendapat `403 origin_not_allowed` (dengan
+`Access-Control-Allow-Origin` origin itu sendiri agar pesan galat terbaca di browser).
+
+---
+
+<!-- https://bangunweb.github.io/mitra-kit/profesional/google-login -->
+# Masuk dengan Google
+
+Google OAuth butuh alamat kembali milik server toko, jadi alurnya **redirect** dan SDK mengurus PKCE (S256) + `state`.
+
+```ts
+// Tombol "Masuk dengan Google"
+if (store.features.google_login) {
+  await toko.auth.loginWithGoogle({ returnTo: `${location.origin}/masuk?ke=/dasbor` });
+}
+
+// Halaman /masuk (dipanggil saat dimuat)
+const pelanggan = await toko.auth.handleRedirect(); // null bila tidak ada ?code / ?error
+if (pelanggan) router.replace('/dasbor');
+```
+
+Alur:
+
+1. SDK membuat `code_verifier` 64 karakter + `state` 32 karakter, disimpan di **sessionStorage** (15 menit).
+2. Browser ke `https://<toko>/toko/v1/auth/google?…&code_challenge_method=S256` → Google → kembali ke `returnTo?code&state`.
+3. `handleRedirect()` memeriksa `state`, menukar kode di `POST /auth/exchange` dengan verifier, menyimpan sesi, lalu
+   membersihkan `code/state/error` dari URL (`history.replaceState`).
+
+Galat dikembalikan sebagai `?error=` dan dilempar sebagai `TokoError` berpesan Indonesia:
+`access_denied` → "Masuk Google dibatalkan.", `google_unavailable` → "Masuk dengan Google belum tersedia di toko ini.",
+state tidak cocok → `invalid_code`.
+
+`returnTo` harus berada di origin yang terdaftar. Di mode contoh, Google langsung masuk sebagai "Pengguna Contoh".
+
+---
+
+<!-- https://bangunweb.github.io/mitra-kit/profesional/pembayaran-qris -->
+# Pembayaran QRIS
+
+```ts
+const o = await toko.orders.create({ package: 'hemat-50', coupon: 'HEMAT10' });
+// nominal bebas (bila store.features.custom_amount): { amount: 25000 }
+```
+
+- Jawaban **201** = pesanan baru, **200** = pesanan menunggu yang sama (Idempotency-Key sama atau tagihan aktif yang identik).
+  SDK mengirim `Idempotency-Key` acak per panggilan; berikan `idempotencyKey` sendiri bila ingin aman dari klik ganda lintas muat ulang.
+- `403 email_unverified`: pelanggan wajib verifikasi email dulu.
+- `503 payment_unavailable`: gerbang pembayaran sedang gangguan.
+
+## Menampilkan tagihan
+
+```ts
+const p = o.payment; // hanya ada saat status 'pending'
+p.qris_png_url;      // URL gambar bertanda tangan (pakai langsung di <img>)
+p.qris_svg;          // cadangan: SVG (tampilkan lewat <img src="data:image/svg+xml,…">, jangan innerHTML)
+p.qris_string;       // isi QR mentah, bila ingin menggambar sendiri
+p.fallback_url;      // halaman bayar cadangan, selalu ada
+p.merchant_name; p.nmid;
+p.qris_expires_at;   // QR diperbarui sesudah ini → ambil ulang pesanan
+o.expires_at;        // batas bayar
+```
+
+## Menunggu lunas
+
+```ts
+const akhir = await toko.orders.waitForPayment(o.id, {
+  intervalMs: 4000,            // min 1000, bawaan 5000
+  timeoutMs: 30 * 60_000,      // lempar TokoError('timeout') bila lewat
+  signal: abort.signal,
+  onUpdate: (x) => render(x),
+});
+if (akhir.status === 'paid') {
+  const saya = await toko.me.get(); // saldo terbaru
+}
+```
+
+`waitForPayment` tidak berhenti karena gangguan sementara (jaringan/429/5xx) dan **jeda otomatis saat tab tersembunyi**.
+Pesanan hanya menjadi `paid` lewat callback gateway kami — website tidak bisa menandai lunas.
+
+Status: `pending` → `paid` | `expired` | `cancelled` | `refunded`. Pembayaran terlambat (≤ 180 menit) bisa membuat
+pesanan `expired` berubah `paid`: andalkan webhook `order.paid` di server.
+
+## Membatalkan
+
+```ts
+await toko.orders.cancel(o.id); // 204; lagi → 409 conflict
+```
+
+---
+
+<!-- https://bangunweb.github.io/mitra-kit/profesional/chat-ai-streaming -->
+# Chat AI streaming
+
+Gerbang AI toko kompatibel OpenAI di `store.ai_base_url` (`https://<toko>/v1`). Pelanggan memakai **kunci API mereka
+sendiri** (`toko.keys`), dan saldo terpotong sesuai pemakaian.
+
+```ts
+const kunci = await toko.keys.create({ name: 'Chat website' }); // simpan kunci.secret
+const ac = new AbortController();
+let teks = '';
+for await (const potongan of toko.ai.chatStream({
+  apiKey: kunci.secret,
+  model: 'deepseek-v4-flash',
+  messages: [{ role: 'user', content: 'Halo!' }],
+  signal: ac.signal,          // tombol Berhenti → ac.abort()
+})) {
+  teks += potongan;
+  render(teks);
+}
+```
+
+- SDK mem-parse SSE (potongan terbelah, multibyte, `[DONE]`) dan melempar `TokoError` dari JSON galat gerbang
+  (mis. saldo kurang → `402 insufficient_balance`).
+- `chatStream` hanya mengirim `Authorization` + `Content-Type` ke gerbang (tanpa `X-Toko-Key`).
+
+## Pola di template
+
+`inti/chat` memakai satu kunci bernama **"Chat website"** per pelanggan: kunci lama bernama sama dicabut, kunci baru dibuat
+dan disimpan di `localStorage`. Bila kunci dicabut di tempat lain (401), kunci dibuat ulang sekali.
+Riwayat percakapan disimpan lokal (60 pesan terakhir); hanya 20 pesan terakhir yang dikirim ke model.
+
+Tampilkan jawaban AI lewat renderer yang meng-escape HTML (`inti/markdown`): blok kode, tebal, miring, daftar, tautan http(s).
+
+## Dari aplikasi lain
+
+Kunci yang sama dipakai di SDK OpenAI mana pun:
+
+```python
+from openai import OpenAI
+klien = OpenAI(base_url="https://namatoko.bangunweb.com/v1", api_key="sk-…")
+```
+
+---
+
+<!-- https://bangunweb.github.io/mitra-kit/profesional/webhook -->
+# Webhook
+
+Server Anda dikabari saat ada kejadian di toko. Atur di panel: **Saluran → Website sendiri → Webhook**
+(URL tujuan, kejadian, rahasia tanda tangan `whsec_…`, tombol **Kirim uji**, log 20 pengiriman terakhir).
+
+
+## Kejadian
+
+| `type` | Kapan |
+|---|---|
+| `order.paid` | Pesanan lunas, saldo sudah masuk |
+| `order.expired` | Tagihan kedaluwarsa tanpa dibayar |
+| `order.cancelled` | Tagihan dibatalkan pelanggan |
+| `customer.created` | Pelanggan baru (website sendiri, tema bawaan, Google, atau bot) |
+| `balance.low` | Saldo < 10% dari paket terakhir (maks sekali per 24 jam per pelanggan) |
+| `webhook.test` | Tombol **Kirim uji** di panel |
+
+```json
+{
+  "id": "evt_9f2c1a7b3d4e5f60718293a4",
+  "type": "order.paid",
+  "created_at": "2026-12-18T09:30:00+00:00",
+  "store": { "id": 6, "name": "SumberAI" },
+  "data": { "order": { "id": 5701, "status": "paid", "total": 50349, "…": "…" },
+            "customer": { "id": 42, "name": "Budi", "email": "budi@contoh.id", "balance": { "display": "Rp55.000" } } }
+}
+```
+
+## Header
+
+```text
+BW-Signature: t=1797600000,v1=5f8c…(hex)
+BW-Event: order.paid
+BW-Delivery: evt_9f2c1a7b3d4e5f60718293a4
+```
+
+`v1 = hex(HMAC-SHA256(whsec, "<t>.<body mentah>"))`. **Tolak bila selisih waktu > 5 menit.**
+
+## Pengiriman ulang & idempoten
+
+Jawab **2xx dalam 10 detik**. Selain itu dikirim ulang pada +1 mnt, +5 mnt, +15 mnt, +1 jam, +3 jam, +6 jam, +12 jam
+(total 8 percobaan). Event bisa datang **lebih dari sekali** dan **tidak berurutan**: simpan `id` yang sudah diproses dan
+abaikan duplikat. Webhook yang gagal terus dimatikan otomatis (simpan lagi di panel untuk menyalakan).
+
+## Verifikasi tanda tangan
+
+Selalu pakai **body mentah** (sebelum di-parse JSON) dan perbandingan waktu-konstan.
+
+
+```js [Node.js (Express)]
+import crypto from 'node:crypto';
+import express from 'express';
+
+const RAHASIA = process.env.WEBHOOK_SECRET; // whsec_…
+const app = express();
+
+function sahkan(bodyMentah, header, rahasia, toleransiDetik = 300) {
+  const bagian = Object.fromEntries(
+    String(header || '').split(',').map((x) => x.trim().split('=')),
+  );
+  const t = Number(bagian.t);
+  if (!t || Math.abs(Date.now() / 1000 - t) > toleransiDetik) return false;
+  const harap = crypto.createHmac('sha256', rahasia).update(`${t}.${bodyMentah}`).digest('hex');
+  const a = Buffer.from(harap, 'hex');
+  const b = Buffer.from(String(bagian.v1 || ''), 'hex');
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
+
+const sudah = new Set(); // ganti dengan tabel/Redis di produksi
+app.post('/webhook/toko', express.raw({ type: 'application/json' }), (req, res) => {
+  const mentah = req.body.toString('utf8');
+  if (!sahkan(mentah, req.get('BW-Signature'), RAHASIA)) return res.status(400).send('tanda tangan salah');
+  const ev = JSON.parse(mentah);
+  if (sudah.has(ev.id)) return res.sendStatus(200); // duplikat
+  sudah.add(ev.id);
+  if (ev.type === 'order.paid') {
+    // kirim WhatsApp, catat ke spreadsheet, dst. (kerjakan di latar agar jawab < 10 detik)
+  }
+  res.sendStatus(200);
+});
+app.listen(8787);
+```
+
+```php [PHP]
+<?php
+$rahasia = getenv('WEBHOOK_SECRET'); // whsec_…
+$mentah = file_get_contents('php://input');
+$header = $_SERVER['HTTP_BW_SIGNATURE'] ?? '';
+
+$bagian = [];
+foreach (explode(',', $header) as $x) {
+    [$k, $v] = array_pad(explode('=', trim($x), 2), 2, '');
+    $bagian[$k] = $v;
+}
+$t = (int) ($bagian['t'] ?? 0);
+$harap = hash_hmac('sha256', $t . '.' . $mentah, $rahasia);
+if (!$t || abs(time() - $t) > 300 || !hash_equals($harap, $bagian['v1'] ?? '')) {
+    http_response_code(400);
+    exit('tanda tangan salah');
+}
+$ev = json_decode($mentah, true);
+// Cek duplikat: simpan $ev['id'] di database, abaikan bila sudah ada.
+if ($ev['type'] === 'order.paid') {
+    // ...
+}
+http_response_code(200);
+```
+
+```python [Python (Flask)]
+import hashlib, hmac, json, os, time
+from flask import Flask, request, abort
+
+RAHASIA = os.environ["WEBHOOK_SECRET"].encode()  # whsec_…
+app = Flask(__name__)
+
+def sahkan(mentah: bytes, header: str, toleransi: int = 300) -> bool:
+    bagian = dict(x.strip().split("=", 1) for x in (header or "").split(",") if "=" in x)
+    try:
+        t = int(bagian.get("t", "0"))
+    except ValueError:
+        return False
+    if not t or abs(time.time() - t) > toleransi:
+        return False
+    harap = hmac.new(RAHASIA, f"{t}.".encode() + mentah, hashlib.sha256).hexdigest()
+    return hmac.compare_digest(harap, bagian.get("v1", ""))
+
+@app.post("/webhook/toko")
+def webhook():
+    mentah = request.get_data()  # body mentah
+    if not sahkan(mentah, request.headers.get("BW-Signature", "")):
+        abort(400)
+    ev = json.loads(mentah)
+    # Cek duplikat dengan ev["id"].
+    if ev["type"] == "order.paid":
+        pass
+    return "", 200
+```
+
+
+Uji dari panel dengan **Kirim uji** (`webhook.test`). URL tujuan harus `https://` publik (alamat internal/IP privat ditolak).
+
+---
+
+<!-- https://bangunweb.github.io/mitra-kit/profesional/server-side -->
+# Server-side (`sk_live_…`)
+
+Kebanyakan website cukup memakai kunci publik dari browser. Kunci rahasia dibutuhkan bila **server Anda** memanggil API
+atas nama pengunjung, misalnya backend sendiri, aplikasi tanpa browser, atau login yang diproses server.
+
+```ts
+// HANYA di server (Node, edge function, API route). Jangan pernah di browser.
+import { createToko } from '@bangunweb/toko';
+
+export async function POST(req: Request) {
+  const toko = createToko({
+    apiUrl: process.env.TOKO_API_URL,
+    secretKey: process.env.TOKO_SECRET_KEY,                  // sk_live_…
+    clientIp: req.headers.get('x-forwarded-for')?.split(',')[0]?.trim(), // IP pengunjung asli
+    storage: 'memory',
+  });
+  const { email, password } = await req.json();
+  const pelanggan = await toko.auth.login({ email, password });
+  return Response.json({ nama: pelanggan.name });
+}
+```
+
+Aturan:
+
+- Header `X-Toko-Key: sk_live_…` + `X-Client-IP` (wajib untuk endpoint auth; dipakai pembatas laju).
+- Request ber-`Origin` dengan `sk_` ditolak `403 secret_key_in_browser`.
+- Buat/ganti/hapus kunci rahasia di panel (**Kunci & alamat API**). Kunci tampil **sekali**.
+
+## SSR tanpa kunci rahasia
+
+`GET /store`, `/packages`, `/models` boleh dipanggil dari server dengan **kunci publik** tanpa `Origin`. Template Next.js
+memakai ini di `src/inti/server.ts` untuk SEO dengan `revalidate: 60`:
+
+```ts
+const toko = createToko({
+  apiUrl, publishableKey, storage: 'memory',
+  fetch: (url, init) => fetch(url, { ...init, next: { revalidate: 60 } }),
+});
+```
+
+---
+
+<!-- https://bangunweb.github.io/mitra-kit/profesional/api-referensi -->
+# Referensi API
+
+Kontrak resmi ada di [`openapi.yaml`](https://github.com/Bangunweb/mitra-kit/blob/main/openapi.yaml) (OpenAPI 3.1).
+
+- **[Buka referensi interaktif](https://bangunweb.github.io/mitra-kit/api/)** (Redoc)
+- **[Unduh openapi.yaml](https://bangunweb.github.io/mitra-kit/openapi.yaml)**
+
+## Ringkas
+
+Alamat dasar: `https://<host-toko>/toko/v1` (host toko = `https://<domain>` atau `https://<nama>.bangunweb.com`).
+
+| Metode | Jalur | Kunci | Fungsi |
+|---|---|---|---|
+| GET | `/store` | pk/sk | info toko |
+| GET | `/packages` | pk/sk | paket + nominal bebas |
+| GET | `/models` | pk/sk | model + harga per 1 jt token |
+| POST | `/coupons/check` | pk/sk (+ct) | cek kupon |
+| POST | `/auth/register` · `/auth/login` | pk/sk | daftar · masuk → sesi |
+| GET | `/auth/google` | — | mulai OAuth (PKCE S256) |
+| POST | `/auth/exchange` · `/auth/refresh` | pk/sk | tukar kode Google · perbarui sesi |
+| POST | `/auth/logout` | pk + ct | keluar (`{all}`) |
+| POST | `/auth/password/forgot` · `/auth/password/reset` | pk/sk | lupa · atur sandi |
+| POST | `/auth/email/verify` · `/auth/email/resend` | pk + ct | verifikasi email |
+| GET/PATCH | `/me` | pk + ct | profil (hanya `name`) |
+| GET | `/me/usage` | pk + ct | pemakaian |
+| GET/POST | `/me/keys` · DELETE `/me/keys/{id}` | pk + ct | kunci API |
+| GET/POST | `/me/orders` · GET/DELETE `/me/orders/{id}` | pk + ct | pesanan QRIS |
+| GET | `/qris/{id}.png?exp&sig` | — | gambar QR bertanda tangan |
+
+Semua galat: `{ "error": { "code", "message", "fields?" } }`. Lihat [Kode galat](./galat).
+
+---
+
+<!-- https://bangunweb.github.io/mitra-kit/profesional/galat -->
+# Kode galat
+
+Bentuk: `{ "error": { "code": "…", "message": "…", "fields": { "email": "…" } } }`. `message` selalu bahasa Indonesia dan
+aman ditampilkan ke pelanggan. SDK melemparnya sebagai `TokoError`. **Kode baru bisa ditambah kapan saja**: perlakukan kode
+yang tidak dikenal seperti `internal`.
+
+| `code` | HTTP | Arti | Tindakan di website |
+|---|---|---|---|
+| `invalid_request` | 400/422 | Isian tidak valid | Tampilkan `fields` di bawah tiap isian |
+| `invalid_key` | 401 | Kunci salah, dicabut, atau milik toko lain | Periksa `apiUrl` + kunci dari panel |
+| `unauthorized` | 401 | Token pelanggan tidak sah/kedaluwarsa | SDK refresh otomatis; bila tetap gagal → ke halaman masuk |
+| `session_rotated` | 401 | Refresh token sudah diputar tab lain | Ditangani SDK (baca ulang storage) |
+| `invalid_credentials` | 401 | Email/sandi salah | Tampilkan pesan |
+| `invalid_code` | 400/422 | Kode verifikasi/Google salah | Minta ulang |
+| `invalid_token` | 400 | Tautan atur sandi salah/kedaluwarsa | Arahkan ke lupa sandi |
+| `email_taken` | 422 | Email sudah terdaftar | Arahkan ke masuk |
+| `email_unverified` | 403 | Wajib verifikasi email (beli, kunci) | Arahkan ke `/verifikasi` |
+| `already_verified` | 409 | Email sudah terverifikasi | Lanjut ke dasbor |
+| `account_disabled` | 403 | Akun dinonaktifkan | Tampilkan pesan |
+| `registration_closed` | 403 | Pendaftaran ditutup sementara | Tampilkan pesan |
+| `not_found` | 404 | Data tidak ada | Halaman 404 |
+| `conflict` | 409 | Bentrok status (mis. batal dua kali) | Muat ulang data |
+| `rate_limited` | 429 | Terlalu banyak percobaan | Tunggu `retryAfter` detik |
+| `store_closed` | 503 | Toko sedang tutup | Tampilkan pesan |
+| `api_disabled` | 403 | Website sendiri dimatikan (panel/pusat) | Tampilkan pesan |
+| `origin_not_allowed` | 403 | Alamat website belum didaftarkan | [Daftarkan alamat](/pemula/daftarkan-alamat) |
+| `origin_required` | 403 | Endpoint ini butuh header `Origin` (pk dari server) | Pakai `sk_` di server |
+| `secret_key_in_browser` | 403 | `sk_` dipakai dari browser | Buat kunci rahasia baru, pindahkan ke server |
+| `google_unavailable` | 400 | Masuk Google tidak aktif di toko | Sembunyikan tombol (`features.google_login`) |
+| `payment_unavailable` | 503 | Gerbang pembayaran gangguan | Coba lagi nanti |
+| `internal` | 500 | Gangguan server | Coba lagi; sertakan `requestId` saat lapor |
+
+Galat khusus SDK: `network_error` (tidak tersambung), `timeout` (melewati `timeoutMs`), `aborted`/`AbortError`
+(dibatalkan `signal`). Galat gerbang AI (mis. `insufficient_balance` 402) diteruskan dari `chatStream`.
+
+---
+
+<!-- https://bangunweb.github.io/mitra-kit/profesional/pembaruan-template -->
+# Pembaruan template
+
+Template memisahkan **logika** (`src/inti/**` di Next.js, `inti/**` di HTML) dari **tampilan** (`src/tema/**`, `tema/**`,
+halaman `src/app/**` / `*.html`). Pembaruan hanya menyentuh logika.
+
+## Otomatis lewat Pull Request
+
+Repo hasil template membawa `.github/workflows/perbarui-template.yml`:
+
+- Jalan setiap **Senin 02.23 UTC** dan bisa dijalankan manual (**Actions → Perbarui template → Run workflow**).
+- Membandingkan `.mitra-kit-version` dengan rilis terbaru `Bangunweb/toko-next` / `Bangunweb/toko-html`.
+- Bila ada versi baru: mengganti **hanya** `src/inti/**` (HTML: `inti/**`), versi `@bangunweb/toko` di `package.json`,
+  dan `.mitra-kit-version`, lalu membuka PR `perbarui/mitra-kit-vX.Y.Z` berisi catatan rilis.
+- Bila Actions tidak diizinkan membuat PR, workflow membuat **issue** berisi langkah manual.
+
+Aktifkan sekali: **Settings → Actions → General → Workflow permissions → Read and write** dan centang
+**Allow GitHub Actions to create and approve pull requests**.
+
+## Manual
+
+```bash
+# Next.js
+npx degit Bangunweb/toko-next#v1.2.0 /tmp/toko-baru
+rm -rf src/inti && cp -r /tmp/toko-baru/src/inti src/inti
+npm install @bangunweb/toko@1.2.0
+echo 1.2.0 > .mitra-kit-version
+```
+
+Untuk HTML ganti folder `inti/` dengan cara yang sama.
+
+## Bila Anda terlanjur mengubah `inti`
+
+PR akan menimpa perubahan itu. Pindahkan perubahan ke `tema` (komponen/halaman milik Anda) atau ke `tema/tema.js`
+(kait `sesudahRender` di HTML) sebelum menggabungkan PR.
+
+---
+
+<!-- https://bangunweb.github.io/mitra-kit/profesional/versi-dan-kompatibilitas -->
+# Versi & kompatibilitas
+
+- **Satu nomor versi** untuk `@bangunweb/toko`, `create-bangunweb-toko`, `toko-next`, dan `toko-html` (SemVer, mulai 1.0.0).
+- **API `/toko/v1` tidak pernah dipatahkan**: hanya field/endpoint/kode galat baru yang ditambahkan. Perubahan yang mematahkan
+  memakai `/toko/v2` dengan masa transisi.
+- Klien wajib mengabaikan field dan nilai `code` yang tidak dikenal.
+- SDK mengirim `X-Mitra-Kit-Version: @bangunweb/toko/<versi> <appVersion>`; panel menampilkan versi website Anda
+  (tidak dicatat saat masih di `localhost`) dan versi terbaru.
+- Rilis buruk tidak pernah di-unpublish: ditandai `npm deprecate` lalu diganti patch.
+
+| Lingkungan | Dukungan |
+|---|---|
+| Browser | Chrome/Edge/Firefox/Safari 2 versi terakhir (butuh `fetch`, `crypto.subtle`) |
+| Node.js | ≥ 18 (SDK), ≥ 20.9 (template Next.js) |
+| Next.js | 16 (App Router, React 19) |
+| Deno / Bun / edge | ya (SDK) |
+
+Kunci versi CDN untuk produksi (dengan SRI):
+
+```html
+<script src="https://cdn.jsdelivr.net/npm/@bangunweb/toko@1.0.0/dist/toko.global.js"
+        integrity="sha384-…" crossorigin="anonymous"></script>
+```
+
+Hitung `integrity` dengan `curl -s <url> | openssl dgst -sha384 -binary | openssl base64 -A`, atau salin berkasnya ke
+`inti/vendor/` dan tambahkan `data-sdk="lokal"` pada tag `<html>` di starter HTML (tanpa CDN pihak ketiga).

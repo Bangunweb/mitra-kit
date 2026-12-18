@@ -2,3 +2,4 @@ packages:
   - packages/*
   - starters/*
   - docs
+  - e2e

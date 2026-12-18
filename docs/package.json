@@ -1,0 +1,16 @@
+{
+  "name": "mitra-kit-docs",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Dokumentasi BangunWeb Mitra Kit (VitePress) → https://bangunweb.github.io/mitra-kit/",
+  "type": "module",
+  "scripts": {
+    "siapkan": "node siapkan.mjs",
+    "dev": "node siapkan.mjs && vitepress dev",
+    "build": "node siapkan.mjs && vitepress build",
+    "preview": "vitepress preview"
+  },
+  "devDependencies": {
+    "vitepress": "1.6.4"
+  }
+}

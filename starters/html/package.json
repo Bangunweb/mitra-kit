@@ -1,0 +1,11 @@
+{
+  "name": "toko-html",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Website toko AI tanpa build (HTML + JavaScript). Isi config.js lalu unggah ke hosting apa pun.",
+  "license": "MIT",
+  "scripts": {
+    "dev": "npx --yes serve@14 -l 4173 .",
+    "start": "npx --yes serve@14 -l 4173 ."
+  }
+}

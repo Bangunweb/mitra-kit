@@ -1,0 +1,72 @@
+# Pages: build dokumentasi + demo hidup starter HTML (/demo/, tersambung ke toko demo SumberAI) → GitHub Pages.
+name: Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - docs/**
+      - starters/html/**
+      - openapi.yaml
+      - llms.txt
+      - llms-full.txt
+      - CHANGELOG.md
+      - .github/workflows/pages.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+env:
+  # Toko demo SumberAI (#6). Kunci publik memang aman di website; origin https://bangunweb.github.io sudah terdaftar.
+  DEMO_API_URL: ${{ vars.DEMO_API_URL || 'https://sumberai.web.id' }}
+  DEMO_PK: ${{ vars.DEMO_PK || 'pk_live_8HHTDVkyzPebHdi4MeFLvdwk5wIb' }}
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Build dokumentasi
+        run: pnpm --filter mitra-kit-docs build
+      - name: Salin demo starter HTML
+        run: |
+          set -euo pipefail
+          node scripts/siapkan-template.mjs html "$RUNNER_TEMP/demo"
+          rm -rf "$RUNNER_TEMP/demo/.github" "$RUNNER_TEMP/demo/package.json"
+          node -e "
+            const fs = require('fs');
+            fs.writeFileSync(process.argv[1], '/* Demo: toko SumberAI */\nwindow.TOKO_CONFIG = ' +
+              JSON.stringify({ apiUrl: process.env.DEMO_API_URL, publishableKey: process.env.DEMO_PK }, null, 2) + ';\n');
+          " "$RUNNER_TEMP/demo/config.js"
+          # 404.html demo memakai <base href="/">: di Pages akar demo adalah /mitra-kit/demo/.
+          sed -i 's#<base href="/">#<base href="/mitra-kit/demo/">#' "$RUNNER_TEMP/demo/404.html"
+          cp -a "$RUNNER_TEMP/demo" docs/.vitepress/dist/demo
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs/.vitepress/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

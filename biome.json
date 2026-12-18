@@ -18,7 +18,14 @@
       "!docs/.vitepress/dist",
       "!**/*.yaml",
       "!**/*.yml",
-      "!**/*.md"
+      "!**/*.md",
+      "!**/inti/vendor",
+      "!e2e/hasil",
+      "!e2e/laporan",
+      "!e2e/test-results",
+      "!starters/next/src/tema/tokens.css",
+      "!starters/next/src/tema/gaya.css",
+      "!starters/next/next-env.d.ts"
     ]
   },
   "formatter": {
@@ -61,6 +68,19 @@
         "rules": {
           "suspicious": {
             "noExplicitAny": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["starters/**/*.css"],
+      "linter": {
+        "rules": {
+          "complexity": {
+            "noImportantStyles": "off"
+          },
+          "style": {
+            "noDescendingSpecificity": "off"
           }
         }
       }

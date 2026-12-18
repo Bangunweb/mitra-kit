@@ -1,0 +1,34 @@
+# BangunWeb Mitra Kit
+
+> SDK, CLI, dan template untuk membuat website toko AI mitra BangunWeb di hosting mana pun. Harga, saldo pelanggan,
+> pembayaran QRIS, gerbang AI OpenAI-compatible, dan untung mitra tetap diproses server toko lewat Storefront API `/toko/v1`.
+
+Aturan penting: jangan menghitung harga di klien; pakai SDK `@bangunweb/toko` (bukan fetch manual); `pk_live_` untuk
+browser (origin terdaftar, localhost selalu boleh), `sk_live_` hanya server; tanpa kunci = mode contoh (kode verifikasi
+`123456`, QR contoh lunas 15 detik). Di template, jangan edit `src/inti` / `inti` (diperbarui otomatis).
+
+## Dokumentasi
+
+- [Mulai cepat](https://bangunweb.github.io/mitra-kit/profesional/mulai-cepat): CLI `npx create-bangunweb-toko`, template, SDK
+- [SDK](https://bangunweb.github.io/mitra-kit/profesional/sdk): semua metode `createToko()`
+- [Sesi & keamanan](https://bangunweb.github.io/mitra-kit/profesional/sesi-dan-keamanan): pk/sk, token ct_/rt_, rotasi, CORS
+- [Google login](https://bangunweb.github.io/mitra-kit/profesional/google-login): loginWithGoogle + handleRedirect (PKCE)
+- [Pembayaran QRIS](https://bangunweb.github.io/mitra-kit/profesional/pembayaran-qris): orders.create, waitForPayment
+- [Chat AI streaming](https://bangunweb.github.io/mitra-kit/profesional/chat-ai-streaming): ai.chatStream
+- [Webhook](https://bangunweb.github.io/mitra-kit/profesional/webhook): BW-Signature HMAC, contoh Node/PHP/Python
+- [Server-side](https://bangunweb.github.io/mitra-kit/profesional/server-side): sk_live_ + X-Client-IP, SSR
+- [Kode galat](https://bangunweb.github.io/mitra-kit/profesional/galat)
+- [Mode contoh](https://bangunweb.github.io/mitra-kit/profesional/mode-contoh)
+- [Pembaruan template](https://bangunweb.github.io/mitra-kit/profesional/pembaruan-template)
+
+## Referensi
+
+- [openapi.yaml](https://bangunweb.github.io/mitra-kit/openapi.yaml): kontrak Storefront API (OpenAPI 3.1)
+- [Referensi API (Redoc)](https://bangunweb.github.io/mitra-kit/api/)
+- [llms-full.txt](https://bangunweb.github.io/mitra-kit/llms-full.txt): seluruh halaman Profesional dalam satu berkas
+- [AGENTS.md](https://github.com/Bangunweb/mitra-kit/blob/main/AGENTS.md)
+
+## Opsional
+
+- [Jalur Pemula](https://bangunweb.github.io/mitra-kit/pemula/): unduh ZIP, deploy Vercel/Netlify, daftarkan alamat
+- [Demo hidup](https://bangunweb.github.io/mitra-kit/demo/)

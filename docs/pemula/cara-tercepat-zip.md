@@ -1,0 +1,62 @@
+# Cara tercepat: unduh ZIP
+
+Cara ini **tanpa koding dan tanpa mengetik kunci**. ZIP dari panel sudah berisi alamat API dan kunci publik toko Anda.
+
+## 1. Unduh ZIP dari panel
+
+Buka panel mitra → **Saluran** → **Website sendiri** → kartu **Mulai dalam 3 langkah** → **HTML polos** → tombol **Unduh ZIP siap pakai**.
+
+![Kartu Mulai dalam 3 langkah](/gambar/panel-langkah.png)
+
+Isi ZIP adalah folder `toko-html` berisi halaman-halaman website. Satu-satunya berkas pengaturan, `config.js`, sudah terisi:
+
+```js
+window.TOKO_CONFIG = {
+  "apiUrl": "https://namatoko.bangunweb.com",
+  "publishableKey": "pk_live_…"
+};
+```
+
+::: info Kunci publik aman di website
+Kunci `pk_live_…` memang dibuat untuk dipasang di website. Ia hanya berfungsi dari alamat website yang Anda daftarkan
+(langkah 3). Yang **tidak boleh** dipasang di website adalah kunci rahasia `sk_live_…`.
+:::
+
+## 2. Unggah ke hosting
+
+Pilih salah satu. Semua isi folder `toko-html` (bukan foldernya) diunggah ke folder utama website.
+
+### cPanel / hosting biasa
+1. Buka **File Manager** → masuk folder `public_html` (atau folder domain/subdomain Anda).
+2. Klik **Upload** → pilih ZIP → setelah selesai, klik kanan ZIP → **Extract**.
+3. Pindahkan isi folder `toko-html` ke `public_html` bila perlu, lalu hapus ZIP-nya.
+
+### Netlify Drop (gratis, tanpa akun di awal)
+1. Buka [app.netlify.com/drop](https://app.netlify.com/drop).
+2. Ekstrak ZIP di komputer, lalu seret **folder** `toko-html` ke halaman itu.
+3. Netlify memberi alamat seperti `https://nama-acak.netlify.app`. Ganti namanya di **Site configuration** bila mau.
+
+### GitHub Pages
+1. Buat repositori baru di GitHub, unggah isi folder `toko-html` (tombol **Add file → Upload files**).
+2. **Settings → Pages → Branch: main / root → Save**.
+3. Alamat website: `https://namaanda.github.io/nama-repo/`. Semua halaman berfungsi di subfolder.
+
+## 3. Daftarkan alamat website
+
+Website baru bisa memakai kunci toko sesudah alamatnya didaftarkan. Lanjut ke **[Daftarkan alamat website](./daftarkan-alamat)**.
+
+## Hasilnya
+
+<div class="berdampingan">
+
+![Beranda di komputer](/gambar/nyata-beranda-pc.png)
+
+<div class="gambar-hp">
+
+![Beranda di HP](/gambar/nyata-beranda-hp.png)
+
+</div>
+</div>
+
+Mau mencoba dulu tanpa kunci? Kosongkan `apiUrl` dan `publishableKey` di `config.js`: website berjalan dalam
+**mode contoh** (data contoh, tidak tersambung ke toko mana pun).

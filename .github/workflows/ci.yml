@@ -1,0 +1,101 @@
+# CI: lint, typecheck, uji SDK/CLI, kontrak OpenAPI, build starter + docs, dan E2E mode contoh (Playwright).
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  periksa:
+    name: Lint, uji, build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - name: Pasang dependensi
+        run: pnpm install --frozen-lockfile
+      - name: Lint (biome)
+        run: pnpm lint
+      - name: Typecheck paket
+        run: pnpm typecheck
+      - name: Tipe OpenAPI tidak berubah (gen:types tanpa diff)
+        run: |
+          pnpm gen:types
+          git diff --exit-code -- packages/toko/src/openapi.d.ts
+      - name: Uji SDK + CLI (vitest)
+        run: pnpm test
+      - name: Build SDK + CLI
+        run: pnpm build
+      - name: Anggaran ukuran SDK (IIFE ≤ 14 KB gzip)
+        run: pnpm size
+      - name: Lint openapi.yaml (redocly)
+        run: pnpm lint:openapi
+      - name: Kontrak SDK vs mock Prism
+        run: pnpm --filter @bangunweb/toko test:prism
+      - name: Gaya HTML dan Next sinkron
+        run: node scripts/sinkron-gaya.mjs --cek
+      - name: llms-full.txt terbaru
+        run: node scripts/llms-full.mjs --cek
+      - name: Vendor SDK starter HTML sama dengan build
+        run: cmp packages/toko/dist/toko.global.js starters/html/inti/vendor/toko.global.js
+      - name: Cek tautan starter HTML
+        run: node scripts/cek-html.mjs
+      - name: Typecheck + build starter Next (mode contoh)
+        run: |
+          pnpm --filter toko-next typecheck
+          pnpm --filter toko-next build
+      - name: Build dokumentasi
+        run: pnpm --filter mitra-kit-docs build
+      - name: Simpan build Next untuk E2E
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-next
+          path: starters/next/.next
+          include-hidden-files: true
+          retention-days: 1
+
+  e2e:
+    name: E2E mode contoh (Playwright)
+    needs: periksa
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Build SDK (dipakai starter)
+        run: pnpm --filter @bangunweb/toko build
+      - uses: actions/download-artifact@v4
+        with:
+          name: build-next
+          path: starters/next/.next
+      - name: Pasang Chromium
+        run: pnpm --filter mitra-kit-e2e exec playwright install --with-deps chromium
+      - name: Jalankan E2E (HTML + Next, HP 390 & PC 1440)
+        run: pnpm --filter mitra-kit-e2e exec playwright test tests/contoh.spec.mjs
+      - name: Simpan laporan
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: laporan-e2e
+          path: |
+            e2e/laporan
+            e2e/test-results
+          retention-days: 7

@@ -1,0 +1,64 @@
+/* Warna merek dokumentasi: indigo SOLID (tanpa gradasi). */
+:root {
+  --vp-c-brand-1: #3f3ce0;
+  --vp-c-brand-2: #3330c4;
+  --vp-c-brand-3: #4f4ce6;
+  --vp-c-brand-soft: rgb(63 60 224 / 10%);
+  --vp-home-hero-name-color: var(--vp-c-text-1);
+}
+
+.dark {
+  --vp-c-brand-1: #8f8dff;
+  --vp-c-brand-2: #a3a1ff;
+  --vp-c-brand-3: #6f6cf0;
+}
+
+.VPHero .name,
+.VPHero .text {
+  letter-spacing: -0.02em;
+}
+
+/* Gambar langkah: bingkai tipis agar jelas di latar terang/gelap. */
+.vp-doc img {
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 10px;
+}
+
+.vp-doc .gambar-hp img {
+  max-width: 320px;
+}
+
+.vp-doc .berdampingan {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  align-items: start;
+}
+
+@media (max-width: 640px) {
+  .vp-doc .berdampingan {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Gambar hero beranda: tangkapan layar starter lebih besar dan berbingkai. */
+@media (min-width: 960px) {
+  .VPHero .image-container {
+    width: 560px;
+    height: auto;
+  }
+
+  .VPHero .image-bg {
+    display: none;
+  }
+
+  .VPHero .image-src {
+    position: static;
+    transform: none;
+    max-width: 100%;
+    max-height: none;
+    border: 1px solid var(--vp-c-divider);
+    border-radius: 12px;
+    box-shadow: 0 24px 48px -24px rgb(15 23 42 / 30%);
+  }
+}

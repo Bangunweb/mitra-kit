@@ -1,0 +1,45 @@
+# Quick start (English)
+
+**BangunWeb Mitra Kit** lets BangunWeb AI-store partners run their own storefront website on any hosting while pricing,
+customer balances, QRIS payments, the AI gateway, and partner margins stay handled by their partner account.
+
+## Start
+
+```bash
+npx create-bangunweb-toko@latest my-store      # pick Next.js or plain HTML, sign in with a device code
+cd my-store && npm run dev
+```
+
+Or deploy the Next.js template in one click:
+[Vercel](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FBangunweb%2Ftoko-next&env=NEXT_PUBLIC_TOKO_API_URL,NEXT_PUBLIC_TOKO_KEY) ·
+[Netlify](https://app.netlify.com/start/deploy?repository=https://github.com/Bangunweb/toko-next).
+Then add your site's origin in the partner panel (**Saluran → Website sendiri → Alamat website yang diizinkan**).
+
+Without keys everything runs in **demo mode** (sample data, verification code `123456`, sample QR paid after 15 s).
+
+## SDK
+
+```ts
+import { createToko } from '@bangunweb/toko';
+
+const toko = createToko({ apiUrl: 'https://yourstore.bangunweb.com', publishableKey: 'pk_live_…' });
+const store = await toko.store.get();
+const { packages } = await toko.store.packages();          // final prices from the server
+await toko.auth.login({ email, password });               // or auth.loginWithGoogle() + auth.handleRedirect()
+const order = await toko.orders.create({ package: packages[0].slug });
+// <img src={order.payment.qris_png_url}>
+const done = await toko.orders.waitForPayment(order.id);
+const key = await toko.keys.create({ name: 'My app' });   // OpenAI-compatible key for store.ai_base_url
+for await (const chunk of toko.ai.chatStream({ apiKey: key.secret, model: 'deepseek-v4-flash', messages })) print(chunk);
+```
+
+Zero dependencies, ESM/CJS/IIFE, Node ≥ 18, Deno, Bun, edge. Sessions (60-min access token + rotating refresh token) are
+refreshed automatically and synced across tabs. Errors are `TokoError` with Indonesian, customer-safe messages.
+
+- `pk_live_…` publishable key: browser, registered origins only (`localhost` always allowed).
+- `sk_live_…` secret key: server only, with `X-Client-IP`. Rejected when an `Origin` header is present.
+- Webhooks: `BW-Signature: t=<unix>,v1=<hex HMAC-SHA256(whsec, "<t>.<raw body>")>`, reject if older than 5 minutes,
+  deduplicate by event `id`. Examples (Node/PHP/Python): [Webhook](/profesional/webhook).
+
+API reference: [OpenAPI (Redoc)](https://bangunweb.github.io/mitra-kit/api/) · Full docs are in Indonesian:
+[Profesional](/profesional/mulai-cepat).

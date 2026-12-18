@@ -1,0 +1,115 @@
+# SDK `@bangunweb/toko`
+
+TypeScript, **0 dependensi**, ESM + CJS + IIFE (global `BangunWebToko`, ±13 KB gzip). Berjalan di browser modern,
+Node ≥ 18, Deno, Bun, dan edge runtime.
+
+```ts
+import { createToko } from '@bangunweb/toko';
+const toko = createToko({ apiUrl, publishableKey });
+```
+
+## Opsi `createToko`
+
+| Opsi | Tipe | Keterangan |
+|---|---|---|
+| `apiUrl` | `string` | Alamat toko dari panel, mis. `https://sumberai.web.id` (boleh dengan `/toko/v1`, dinormalkan) |
+| `publishableKey` | `string` | `pk_live_…`. Tanpa ini (dan tanpa `secretKey`) → **mode contoh** |
+| `secretKey` | `string` | `sk_live_…` **khusus server**. Di browser SDK melempar `secret_key_in_browser` |
+| `clientIp` | `string` | IP pengunjung asli (dipakai bersama `secretKey`, header `X-Client-IP`) |
+| `demo` | `boolean` | Paksa mode contoh |
+| `storage` | `'local' \| 'session' \| 'memory' \| StorageAdapter` | Tempat sesi. Bawaan `local` (browser), `memory` (server) |
+| `storageKey` | `string` | Awalan kunci storage |
+| `fetch` | `typeof fetch` | Ganti `fetch` (mis. Next.js `next: { revalidate }`) |
+| `timeoutMs` | `number` | Bawaan 15000 |
+| `appVersion` | `string` | Mis. `toko-next/1.0.0`, ikut di header `X-Mitra-Kit-Version` |
+| `onSessionChange` | `(s) => void` | Dipanggil saat masuk/keluar/refresh |
+
+## `toko.store` — data publik (memo 60 detik)
+
+```ts
+const store = await toko.store.get();          // nama, logo, warna, kontak, fitur, ai_base_url, balance_unit
+const { packages, custom_amount, coupons_enabled } = await toko.store.packages();
+const models = await toko.store.models({ kind: 'text' });
+const kupon = await toko.store.checkCoupon('HEMAT10', 'hemat-50'); // { valid, total, … }
+```
+
+Harga di `Package` sudah final (`price`, `fee` biaya QRIS, `total`). **Jangan pernah menghitung harga sendiri.**
+
+## `toko.auth`
+
+```ts
+await toko.auth.register({ name, email, password, referral: '?ref', source: '?dari' });
+await toko.auth.login({ email, password });
+await toko.auth.verifyEmail('123456');
+await toko.auth.resendVerification();
+await toko.auth.forgotPassword(email);                 // selalu sukses (tidak membocorkan email terdaftar)
+await toko.auth.resetPassword({ token, password });    // langsung masuk
+await toko.auth.loginWithGoogle({ returnTo });         // navigasi ke Google
+await toko.auth.handleRedirect();                      // di halaman kembali → Customer | null
+await toko.auth.logout({ all: true });                 // selalu hapus sesi lokal
+
+toko.auth.session();      // { customer, expiresAt } | null  (sinkron)
+toko.auth.isLoggedIn();
+const lepas = toko.auth.onChange((s) => render(s)); // termasuk perubahan dari tab lain
+await toko.auth.ready();  // tunggu storage async dimuat
+```
+
+## `toko.me`
+
+```ts
+const saya = await toko.me.get();                // saldo: saya.balance.display, days_left
+await toko.me.update({ name: 'Budi' });
+const pakai = await toko.me.usage({ days: 30 }); // by_day, by_model
+```
+
+## `toko.keys` — kunci API pelanggan (gerbang AI)
+
+```ts
+const daftar = await toko.keys.list();            // masked
+const baru = await toko.keys.create({ name: 'Laptop', tokenLimit: null });
+baru.secret;                                       // tampil SEKALI
+await toko.keys.revoke(baru.id);
+```
+
+## `toko.orders` — pembelian saldo
+
+```ts
+const o = await toko.orders.create({ package: 'hemat-50', coupon: 'HEMAT10' });
+// atau nominal bebas: { amount: 25000 }
+o.payment.qris_png_url;  // <img src> bertanda tangan
+const akhir = await toko.orders.waitForPayment(o.id, { onUpdate, signal, timeoutMs });
+await toko.orders.cancel(o.id);
+const { orders, hasMore } = await toko.orders.list({ limit: 20, before: lastId });
+```
+
+Lihat [Pembayaran QRIS](./pembayaran-qris).
+
+## `toko.ai`
+
+```ts
+const base = await toko.ai.baseUrl(); // = store.ai_base_url (OpenAI-compatible)
+for await (const potongan of toko.ai.chatStream({ apiKey, model, messages, signal })) tulis(potongan);
+```
+
+Lihat [Chat AI streaming](./chat-ai-streaming).
+
+## Galat
+
+Semua galat adalah `TokoError` dengan `code`, `status`, `message` (bahasa Indonesia, aman ditampilkan), `fields` (per isian),
+`retryAfter` (detik), `requestId`.
+
+```ts
+import { isTokoError } from '@bangunweb/toko';
+try { … } catch (e) {
+  if (isTokoError(e) && e.code === 'email_unverified') arahkanKeVerifikasi();
+  else tampilkan(e.message);
+}
+```
+
+Daftar lengkap: [Kode galat](./galat). Klien wajib menerima kode baru yang belum dikenal (perlakukan seperti `internal`).
+
+## Ekspor lain
+
+`VERSION`, `isTokoError`, `headerVersi`, `normalizeApiUrl`, `pkceChallenge`, `memoryStorage`, dan semua tipe
+(`Store`, `Package`, `PackageList`, `Model`, `Customer`, `Balance`, `Usage`, `ApiKey`, `ApiKeyCreated`, `Order`,
+`OrderStatus`, `CouponResult`, `ChatMessage`, `SessionInfo`, `WebhookEvent`, …).
