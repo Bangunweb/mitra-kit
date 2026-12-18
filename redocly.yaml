@@ -1,0 +1,5 @@
+extends:
+  - recommended
+rules:
+  # /auth/google hanya mengalihkan browser (302), tidak punya jawaban 2xx.
+  operation-2xx-response: off

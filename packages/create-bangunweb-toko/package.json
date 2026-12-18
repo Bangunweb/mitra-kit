@@ -1,0 +1,40 @@
+{
+  "name": "create-bangunweb-toko",
+  "version": "1.0.0",
+  "description": "Buat website toko AI mitra BangunWeb dalam satu perintah: npx create-bangunweb-toko",
+  "license": "MIT",
+  "author": "BangunWeb",
+  "homepage": "https://bangunweb.github.io/mitra-kit/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Bangunweb/mitra-kit.git",
+    "directory": "packages/create-bangunweb-toko"
+  },
+  "bugs": "https://github.com/Bangunweb/mitra-kit/issues",
+  "keywords": ["bangunweb", "create", "toko", "starter", "cli"],
+  "type": "module",
+  "bin": {
+    "create-bangunweb-toko": "./dist/index.mjs"
+  },
+  "files": ["dist", "templates", "README.md"],
+  "engines": {
+    "node": ">=18"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "scripts": {
+    "build": "tsup && node scripts/salin-template.mjs",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "prepublishOnly": "pnpm run build"
+  },
+  "dependencies": {
+    "@clack/prompts": "^1.9.0",
+    "picocolors": "^1.1.1"
+  },
+  "devDependencies": {
+    "tsup": "^9.0.0"
+  }
+}
