@@ -199,6 +199,7 @@ paths:
               schema: { $ref: '#/components/schemas/Session' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/Invalid' }
         '429': { $ref: '#/components/responses/TooMany' }
 
   /auth/google:
@@ -613,6 +614,7 @@ paths:
                   verification_url: { type: string, format: uri }
                   interval: { type: integer, example: 3 }
                   expires_in: { type: integer, example: 600 }
+        '422': { $ref: '#/components/responses/Invalid' }
         '429': { $ref: '#/components/responses/TooMany' }
 
   /device/poll:
@@ -646,10 +648,10 @@ paths:
                   expires_in: { type: integer }
                   account: { type: object, properties: { name: { type: string }, email: { type: string } } }
         '403':
-          description: Ditolak pengguna (status denied)
+          description: 'Ditolak pengguna (code: denied)'
           content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
         '410':
-          description: Kode kedaluwarsa (status expired)
+          description: 'Kode kedaluwarsa atau sudah dipakai (code: expired)'
           content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
 
   /stores:
@@ -790,7 +792,7 @@ components:
       description: Isian tidak valid (invalid_request, fields per isian)
       content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
     Unauthorized:
-      description: 'Belum masuk / token kedaluwarsa (unauthorized, session_rotated) / email-sandi salah (invalid_credentials)'
+      description: 'Belum masuk / token kedaluwarsa (unauthorized, session_rotated) / email-sandi salah (invalid_credentials) / header X-Toko-Key kosong (invalid_key; boleh muncul di endpoint mana pun)'
       content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
     Forbidden:
       description: 'Ditolak: origin_not_allowed, origin_required, secret_key_in_browser, invalid_key, api_disabled, email_unverified, account_disabled, registration_closed'
@@ -828,7 +830,7 @@ components:
                      invalid_token, email_taken, email_unverified, already_verified, account_disabled,
                      registration_closed, not_found, conflict, rate_limited, store_closed, api_disabled,
                      origin_not_allowed, origin_required, secret_key_in_browser, google_unavailable,
-                     payment_unavailable, internal]
+                     payment_unavailable, internal, expired, denied]
             message: { type: string }
             fields: { type: object, additionalProperties: { type: string }, description: galat per isian }
 

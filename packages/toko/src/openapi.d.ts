@@ -582,7 +582,7 @@ export interface components {
                  * @description Klien wajib menerima code baru yang belum dikenal (perlakukan seperti `internal`).
                  * @enum {string}
                  */
-                code: "invalid_request" | "invalid_key" | "unauthorized" | "session_rotated" | "invalid_credentials" | "invalid_code" | "invalid_token" | "email_taken" | "email_unverified" | "already_verified" | "account_disabled" | "registration_closed" | "not_found" | "conflict" | "rate_limited" | "store_closed" | "api_disabled" | "origin_not_allowed" | "origin_required" | "secret_key_in_browser" | "google_unavailable" | "payment_unavailable" | "internal";
+                code: "invalid_request" | "invalid_key" | "unauthorized" | "session_rotated" | "invalid_credentials" | "invalid_code" | "invalid_token" | "email_taken" | "email_unverified" | "already_verified" | "account_disabled" | "registration_closed" | "not_found" | "conflict" | "rate_limited" | "store_closed" | "api_disabled" | "origin_not_allowed" | "origin_required" | "secret_key_in_browser" | "google_unavailable" | "payment_unavailable" | "internal" | "expired" | "denied";
                 message: string;
                 /** @description galat per isian */
                 fields?: {
@@ -875,7 +875,7 @@ export interface components {
                 "application/json": components["schemas"]["Error"];
             };
         };
-        /** @description Belum masuk / token kedaluwarsa (unauthorized, session_rotated) / email-sandi salah (invalid_credentials) */
+        /** @description Belum masuk / token kedaluwarsa (unauthorized, session_rotated) / email-sandi salah (invalid_credentials) / header X-Toko-Key kosong (invalid_key; boleh muncul di endpoint mana pun) */
         Unauthorized: {
             headers: {
                 [name: string]: unknown;
@@ -1112,6 +1112,7 @@ export interface operations {
             };
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            422: components["responses"]["Invalid"];
             429: components["responses"]["TooMany"];
         };
     };
@@ -1676,6 +1677,7 @@ export interface operations {
                     };
                 };
             };
+            422: components["responses"]["Invalid"];
             429: components["responses"]["TooMany"];
         };
     };
@@ -1713,7 +1715,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description Ditolak pengguna (status denied) */
+            /** @description Ditolak pengguna (code: denied) */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -1722,7 +1724,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description Kode kedaluwarsa (status expired) */
+            /** @description Kode kedaluwarsa atau sudah dipakai (code: expired) */
             410: {
                 headers: {
                     [name: string]: unknown;

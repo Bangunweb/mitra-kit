@@ -9,6 +9,8 @@ import { VERSI } from './versi';
 
 export const DOKUMENTASI = 'https://bangunweb.github.io/mitra-kit/';
 export const PANEL_MITRA = 'https://bangunweb.com/akun/mitra';
+/** Halaman panel Saluran → Website sendiri (kunci publik, alamat yang diizinkan). */
+export const PANEL_WEBSITE = 'https://mitra.bangunweb.com/website';
 
 export interface Pilihan<T> {
   value: T;
@@ -318,13 +320,13 @@ export async function jalankan(l: Lingkungan): Promise<number> {
       'Alamat localhost sudah otomatis diizinkan untuk pengembangan.',
     ];
     if (kunci) {
-      baris.push(`Sesudah online, daftarkan alamat website di panel:\n  ${kunci.panel_url ?? PANEL_MITRA}`);
+      baris.push(`Sesudah online, daftarkan alamat website di panel:\n  ${kunci.panel_url ?? PANEL_WEBSITE}`);
     } else {
       baris.push(
         template === 'next'
           ? 'Untuk menyambungkan nanti: isi NEXT_PUBLIC_TOKO_API_URL dan NEXT_PUBLIC_TOKO_KEY di .env.local'
           : 'Untuk menyambungkan nanti: isi apiUrl dan publishableKey di config.js',
-        `(ambil dari panel mitra: Saluran > Website sendiri, ${PANEL_MITRA})`,
+        `(ambil dari panel mitra: Saluran > Website sendiri, ${PANEL_WEBSITE})`,
       );
     }
     ui.catatan(baris.join('\n'), 'Langkah berikut');
