@@ -144,7 +144,12 @@ Situs.halaman('daftar', async (ctx, isi) => {
             onclick: async (e) => {
               const pulih = Situs.sibuk(e.currentTarget);
               try {
-                await toko.auth.loginWithGoogle({ returnTo: tautan('masuk/?ke=dasbor%2F') });
+                await toko.auth.loginWithGoogle({
+                  returnTo: tautan('masuk/?ke=dasbor%2F'),
+                  // Dipakai hanya bila Google membuat akun baru (undangan/kampanye tetap tercatat).
+                  referral: ref || undefined,
+                  source: dari || undefined,
+                });
               } catch (err) {
                 pulih();
                 pesan.tampil('galat', Galat.pesan(err));

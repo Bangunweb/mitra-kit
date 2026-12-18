@@ -18,7 +18,7 @@
     "size": "pnpm --filter @bangunweb/toko run size",
     "lint:openapi": "redocly lint openapi.yaml",
     "changeset": "changeset",
-    "version-packages": "changeset version && node scripts/sinkron-versi.mjs && pnpm install --lockfile-only",
+    "version-packages": "changeset version && pnpm --filter @bangunweb/toko build && node scripts/sinkron-versi.mjs && pnpm install --lockfile-only",
     "release": "pnpm build && changeset publish",
     "vendor": "pnpm --filter @bangunweb/toko build && node scripts/sinkron-versi.mjs",
     "test:prism": "pnpm --filter @bangunweb/toko test:prism",

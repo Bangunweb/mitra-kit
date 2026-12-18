@@ -217,3 +217,29 @@ test('SDK cadangan lokal bila CDN gagal (HTML)', async ({ page }, info) => {
   await expect(page.getByRole('heading', { name: 'Harga' })).toBeVisible();
   await expect(page.getByText('Paket Hemat').first()).toBeVisible();
 });
+
+test('CDN menggantung → halaman tetap tampil ≤ 8 detik dengan SDK lokal (HTML)', async ({ page }, info) => {
+  test.skip(info.project.metadata.starter !== 'html', 'khusus starter HTML');
+  // Permintaan ke jsDelivr tidak pernah dijawab (meniru CDN yang menggantung, bukan gagal cepat).
+  await page.route('https://cdn.jsdelivr.net/**', () => {});
+  await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) =>
+    r.fulfill({ status: 200, contentType: 'text/css', body: '' }),
+  );
+  const mulai = Date.now();
+  await page.goto('harga/', { waitUntil: 'commit' });
+  await expect(page.getByRole('heading', { name: 'Harga' })).toBeVisible({ timeout: 8_000 });
+  await expect(page.getByText('Paket Hemat').first()).toBeVisible({ timeout: 8_000 - (Date.now() - mulai) });
+  expect(await page.evaluate(() => typeof window.BangunWebToko?.createToko)).toBe('function');
+});
+
+test('menu HP: tombol Daftar memakai teks tombol utama (warna merek gelap)', async ({ page }, info) => {
+  test.skip(!info.project.name.endsWith('-hp'), 'khusus layar HP');
+  await siapkan(page);
+  await page.goto('');
+  await page.addStyleTag({ content: ':root { --warna-merek: #0b1f3a !important; }' });
+  await page.locator('.tombol-menu').click();
+  const daftar = page.locator('.menu-hp .tombol-utama');
+  await expect(daftar).toBeVisible();
+  // Teks harus mengikuti --t-tinta tombol utama (putih), bukan warna tautan menu (--tinta, gelap).
+  expect(await daftar.evaluate((el) => getComputedStyle(el).color)).toBe('rgb(255, 255, 255)');
+});

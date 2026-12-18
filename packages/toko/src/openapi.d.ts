@@ -1129,6 +1129,10 @@ export interface operations {
                 code_challenge: string;
                 code_challenge_method: "S256";
                 state: string;
+                /** @description kode undangan (nilai ?ref=), hanya dipakai bila Google membuat akun BARU (opsional) */
+                referral?: string;
+                /** @description kanal promosi (nilai ?dari=), hanya untuk akun BARU; nilai di luar pola diabaikan (opsional) */
+                source?: string;
             };
             header?: never;
             path?: never;

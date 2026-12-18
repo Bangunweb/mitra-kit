@@ -192,6 +192,27 @@ describe('sesi & refresh', () => {
     expect(toko.auth.session()!.expiresAt).toBeGreaterThan(Date.now() + 3500_000);
   });
 
+  it('register merapikan source (?dari= bebas) agar tidak ditolak 422', async () => {
+    const srv = serverTiruan().on('POST', '/auth/register', (p) => {
+      expect(p.body).toEqual({
+        name: 'Ana',
+        email: 'ana@example.com',
+        password: '12345678',
+        referral: 'KODE1',
+        source: 'promo-ig_desember-2026-sangat',
+      });
+      return { status: 201, body: sesiContoh() };
+    });
+    const toko = createToko({ apiUrl: API, publishableKey: PK, fetch: srv.fetch, storage: 'memory' });
+    await toko.auth.register({
+      name: 'Ana',
+      email: 'ana@example.com',
+      password: '12345678',
+      referral: ' KODE1 ',
+      source: ' Promo IG_Desember 2026 sangat panjang ',
+    });
+  });
+
   it('logout saat jaringan mati tetap menghapus sesi lokal', async () => {
     const { storage } = siapkan(3600_000);
     const f = (async () => {

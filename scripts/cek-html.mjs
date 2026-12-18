@@ -3,7 +3,9 @@
 // 2. setiap <body data-halaman> punya inti/halaman/<nama>.js,
 // 3. setiap tautan('…') di inti/*.js menunjuk halaman yang ada,
 // 4. config.js hanya berisi apiUrl + publishableKey kosong (panel menimpanya),
-// 5. tidak ada kata "bangunweb" di teks pelanggan (tema/teks.js, *.html).
+// 5. tidak ada kata "bangunweb" di teks pelanggan (tema/teks.js, *.html),
+// 6. SDK_VERSI/SDK_SRI di inti/muat.js cocok dengan salinan lokal inti/vendor (bila tidak: CDN selalu ditolak).
+import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 
@@ -50,6 +52,16 @@ const teks = readFileSync(join(AKAR, 'tema/teks.js'), 'utf8');
 if (/bangunweb/i.test(teks)) galat.push('tema/teks.js menyebut bangunweb');
 if (!existsSync(join(AKAR, 'inti/vendor/toko.global.js')))
   galat.push('inti/vendor/toko.global.js tidak ada (jalankan pnpm vendor)');
+else {
+  const vendor = readFileSync(join(AKAR, 'inti/vendor/toko.global.js'));
+  const muat = readFileSync(join(AKAR, 'inti/muat.js'), 'utf8');
+  const sri = `sha384-${createHash('sha384').update(vendor).digest('base64')}`;
+  const versi = /const SDK_VERSI = '([^']*)'/.exec(muat)?.[1];
+  if (!muat.includes(`const SDK_SRI = '${sri}'`))
+    galat.push('inti/muat.js: SDK_SRI tidak cocok dengan inti/vendor/toko.global.js (jalankan pnpm vendor)');
+  if (!versi || !vendor.includes(`"${versi}"`))
+    galat.push(`inti/muat.js: SDK_VERSI '${versi}' bukan versi salinan lokal (jalankan pnpm vendor)`);
+}
 
 if (galat.length) {
   console.error(`[cek-html] ${galat.length} masalah:\n- ${galat.join('\n- ')}`);

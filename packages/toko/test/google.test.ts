@@ -48,6 +48,23 @@ describe('loginWithGoogle', () => {
     await vi.waitFor(() => expect(tujuan.length).toBe(1));
     expect(new URL(tujuan[0]!).searchParams.get('return_to')).toBe('http://localhost:3000/dasbor?tab=saldo');
   });
+
+  it('referral + source ikut ke URL (dirapikan); kosong tidak dikirim', async () => {
+    const tujuan = tangkapAssign();
+    const toko = createToko({ apiUrl: API, publishableKey: PK, storageKey: KUNCI, fetch: serverTiruan().fetch });
+    void toko.auth.loginWithGoogle({ returnTo: '/masuk', referral: ' AB12CD ', source: 'Promo IG!' });
+    await vi.waitFor(() => expect(tujuan.length).toBe(1));
+    const u = new URL(tujuan[0]!);
+    expect(u.searchParams.get('referral')).toBe('AB12CD');
+    expect(u.searchParams.get('source')).toBe('promo-ig');
+
+    const tujuan2 = tangkapAssign();
+    void toko.auth.loginWithGoogle({ referral: ' ', source: '!!!' });
+    await vi.waitFor(() => expect(tujuan2.length).toBe(1));
+    const u2 = new URL(tujuan2[0]!);
+    expect(u2.searchParams.has('referral')).toBe(false);
+    expect(u2.searchParams.has('source')).toBe(false);
+  });
 });
 
 describe('handleRedirect', () => {

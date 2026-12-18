@@ -28,8 +28,9 @@ Baca **[Toko dengan domain sendiri](./domain-sendiri)**.
 :::
 
 ::: info Template HTML tanpa build
-Untuk template HTML, Anda tidak perlu tombol ini: cukup seret folder ZIP ke [Netlify Drop](https://app.netlify.com/drop)
-(lihat [Cara tercepat](./cara-tercepat-zip)).
+Untuk template HTML, Anda tidak perlu tombol ini: masuk ke akun Netlify dulu, lalu seret folder hasil ekstrak ZIP ke
+[Netlify Drop](https://app.netlify.com/drop) (lihat [Cara tercepat](./cara-tercepat-zip)). Tanpa masuk akun, Netlify
+mengunci situs dengan kata sandi sementara sampai Anda mengklaimnya.
 :::
 
 ::: details Cloudflare Pages

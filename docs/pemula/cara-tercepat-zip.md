@@ -31,10 +31,18 @@ Pilih salah satu. Semua isi folder `toko-html` (bukan foldernya) diunggah ke fol
 2. Klik **Upload** → pilih ZIP → setelah selesai, klik kanan ZIP → **Extract**.
 3. Pindahkan isi folder `toko-html` ke `public_html` bila perlu, lalu hapus ZIP-nya.
 
-### Netlify Drop (gratis, tanpa akun di awal)
-1. Buka [app.netlify.com/drop](https://app.netlify.com/drop).
-2. Ekstrak ZIP di komputer, lalu seret **folder** `toko-html` ke halaman itu.
-3. Netlify memberi alamat seperti `https://nama-acak.netlify.app`. Ganti namanya di **Site configuration** bila mau.
+### Netlify Drop (gratis, perlu akun Netlify)
+1. **Masuk atau daftar dulu** di [app.netlify.com](https://app.netlify.com) (gratis, bisa pakai akun Google/GitHub).
+2. Buka [app.netlify.com/drop](https://app.netlify.com/drop).
+3. Ekstrak ZIP di komputer, lalu seret **folder** `toko-html` ke halaman itu.
+4. Netlify memberi alamat seperti `https://nama-acak.netlify.app`. Ganti namanya di **Site configuration** bila mau.
+5. Buka alamat itu di jendela penyamaran (incognito). Harus langsung tampil toko Anda, bukan halaman kata sandi Netlify.
+
+::: warning Sudah terlanjur menyeret folder tanpa masuk akun?
+Situs yang diunggah tanpa akun **dikunci kata sandi sementara** oleh Netlify sampai Anda mengklaimnya, jadi pengunjung
+hanya melihat halaman kata sandi. Tekan tombol **Claim** di halaman hasil unggah lalu masuk/daftar. Bila sesudah itu situs
+masih privat, ubah aksesnya menjadi publik di pengaturan proyek Netlify (bagian akses/visibilitas).
+:::
 
 ### GitHub Pages
 1. Buat repositori baru di GitHub, unggah isi folder `toko-html` (tombol **Add file → Upload files**).

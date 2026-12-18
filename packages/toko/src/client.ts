@@ -74,8 +74,11 @@ export interface Toko {
       source?: string;
     }): Promise<Customer>;
     login(i: { email: string; password: string }): Promise<Customer>;
-    /** Arahkan browser ke halaman masuk Google. `returnTo` bawaan = halaman sekarang. */
-    loginWithGoogle(o?: { returnTo?: string }): Promise<never>;
+    /**
+     * Arahkan browser ke halaman masuk Google. `returnTo` bawaan = halaman sekarang.
+     * `referral`/`source` (opsional) hanya dipakai bila Google membuat akun BARU (seperti `register`).
+     */
+    loginWithGoogle(o?: { returnTo?: string; referral?: string; source?: string }): Promise<never>;
     /** Panggil di halaman kembali: tukar `?code&state` menjadi sesi. `null` bila bukan kembalian Google. */
     handleRedirect(url?: string): Promise<Customer | null>;
     /** Keluar. Sesi lokal SELALU dihapus walau jaringan gagal. */
@@ -156,6 +159,23 @@ export function headerVersi(appVersion?: string): string {
 
 const bersih = (s: string | undefined | null): string | undefined => {
   const t = (s ?? '').trim();
+  return t ? t : undefined;
+};
+
+/** Kode undangan (?ref=): dipangkas, maks 40 karakter (batas API). */
+const rapikanReferral = (s: string | undefined | null): string | undefined => bersih(s)?.slice(0, 40);
+
+/**
+ * Sumber daftar (?dari=): API hanya menerima `^[a-z0-9_-]{1,30}$`. Nilai lain (mis. "Promo IG") dinormalkan menjadi
+ * "promo-ig" supaya pendaftaran tidak gagal 422 hanya karena tautan promosi ditulis bebas.
+ */
+const rapikanSumber = (s: string | undefined | null): string | undefined => {
+  const t = (s ?? '')
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9_-]+/g, '-')
+    .slice(0, 30)
+    .replace(/^-+|-+$/g, '');
   return t ? t : undefined;
 };
 
@@ -325,8 +345,10 @@ export function createToko(options: TokoOptions = {}): Toko {
   const auth: Toko['auth'] = {
     async register(i) {
       const body: Record<string, string> = { name: i.name, email: i.email, password: i.password };
-      if (bersih(i.referral)) body.referral = (i.referral as string).trim();
-      if (bersih(i.source)) body.source = (i.source as string).trim();
+      const referral = rapikanReferral(i.referral);
+      const source = rapikanSumber(i.source);
+      if (referral) body.referral = referral;
+      if (source) body.source = source;
       return pasangSesi(await publik<SessionResponse>('POST', '/auth/register', { body }));
     },
     async login(i) {
@@ -357,6 +379,10 @@ export function createToko(options: TokoOptions = {}): Toko {
         code_challenge_method: 'S256',
         state,
       });
+      const referral = rapikanReferral(o.referral);
+      const source = rapikanSumber(o.source);
+      if (referral) q.set('referral', referral);
+      if (source) q.set('source', source);
       location.assign(`${ctx.base}/auth/google?${q.toString()}`);
       return new Promise<never>(() => {});
     },

@@ -135,7 +135,7 @@ await toko.auth.verifyEmail('123456');
 await toko.auth.resendVerification();
 await toko.auth.forgotPassword(email);                 // selalu sukses (tidak membocorkan email terdaftar)
 await toko.auth.resetPassword({ token, password });    // langsung masuk
-await toko.auth.loginWithGoogle({ returnTo });         // navigasi ke Google
+await toko.auth.loginWithGoogle({ returnTo, referral, source }); // navigasi ke Google (referral/source opsional)
 await toko.auth.handleRedirect();                      // di halaman kembali → Customer | null
 await toko.auth.logout({ all: true });                 // selalu hapus sesi lokal
 
@@ -314,6 +314,14 @@ if (store.features.google_login) {
 // Halaman /masuk (dipanggil saat dimuat)
 const pelanggan = await toko.auth.handleRedirect(); // null bila tidak ada ?code / ?error
 if (pelanggan) router.replace('/dasbor');
+```
+
+Pelanggan dari tautan undangan/promosi (`?ref=KODE`, `?dari=kanal`) yang memilih Google tetap tercatat: teruskan nilainya.
+Keduanya hanya dipakai bila Google membuat akun **baru** (akun lama tidak berubah). `source` dirapikan SDK ke
+`^[a-z0-9_-]{1,30}$` (mis. `Promo IG` → `promo-ig`). Kedua starter sudah melakukannya di halaman daftar dan masuk.
+
+```ts
+await toko.auth.loginWithGoogle({ returnTo, referral: ref || undefined, source: dari || undefined });
 ```
 
 Alur:

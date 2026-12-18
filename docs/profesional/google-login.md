@@ -13,6 +13,14 @@ const pelanggan = await toko.auth.handleRedirect(); // null bila tidak ada ?code
 if (pelanggan) router.replace('/dasbor');
 ```
 
+Pelanggan dari tautan undangan/promosi (`?ref=KODE`, `?dari=kanal`) yang memilih Google tetap tercatat: teruskan nilainya.
+Keduanya hanya dipakai bila Google membuat akun **baru** (akun lama tidak berubah). `source` dirapikan SDK ke
+`^[a-z0-9_-]{1,30}$` (mis. `Promo IG` → `promo-ig`). Kedua starter sudah melakukannya di halaman daftar dan masuk.
+
+```ts
+await toko.auth.loginWithGoogle({ returnTo, referral: ref || undefined, source: dari || undefined });
+```
+
 Alur:
 
 1. SDK membuat `code_verifier` 64 karakter + `state` 32 karakter, disimpan di **sessionStorage** (15 menit).

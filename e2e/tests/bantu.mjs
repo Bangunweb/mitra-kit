@@ -4,7 +4,8 @@ import { fileURLToPath } from 'node:url';
 import { expect } from '@playwright/test';
 
 const SDK_LOKAL = fileURLToPath(new URL('../../packages/toko/dist/toko.global.js', import.meta.url));
-const SDK_CDN = 'https://cdn.jsdelivr.net/npm/@bangunweb/toko@1/dist/toko.global.js';
+// Versi persis diambil dari inti/muat.js (SDK_VERSI), jadi pola mencocokkan versi apa pun.
+export const SDK_CDN = /^https:\/\/cdn\.jsdelivr\.net\/npm\/@bangunweb\/toko@[^/]+\/dist\/toko\.global\.js$/;
 
 /** Jalur halaman: HTML memakai ?id=, Next memakai /[id]. */
 export function jalur(starter, nama, id) {

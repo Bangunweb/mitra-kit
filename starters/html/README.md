@@ -20,7 +20,8 @@ Mencoba di komputer: `npx serve -l 4173 .` lalu buka http://localhost:4173 (jang
 | `*/index.html` | cangkang halaman (judul tab, huruf, urutan skrip) |
 | `inti/` | logika, **jangan diedit**: diperbarui otomatis lewat PR "Perbarui template" |
 
-SDK dimuat dari jsDelivr (`@bangunweb/toko@1`) dengan cadangan salinan lokal `inti/vendor/toko.global.js`.
+SDK dimuat dari jsDelivr dengan versi persis + `integrity` (SRI) yang sama dengan salinan lokal `inti/vendor/toko.global.js`;
+bila CDN gagal, isinya berbeda, atau lebih dari 4 detik, salinan lokal dipakai. CDN yang lambat tidak menahan halaman.
 Tanpa CDN pihak ketiga: tambahkan `data-sdk="lokal"` pada tag `<html>`.
 
 Panduan: [Cara tercepat](https://bangunweb.github.io/mitra-kit/pemula/cara-tercepat-zip) ·

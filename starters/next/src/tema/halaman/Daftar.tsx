@@ -124,7 +124,12 @@ export default function Daftar() {
             penuh
             onClick={() =>
               toko.auth
-                .loginWithGoogle({ returnTo: `${window.location.origin}/masuk?ke=%2Fdasbor` })
+                .loginWithGoogle({
+                  returnTo: `${window.location.origin}/masuk?ke=%2Fdasbor`,
+                  // Dipakai hanya bila Google membuat akun baru (undangan/kampanye tetap tercatat).
+                  referral: ref || undefined,
+                  source: dari || undefined,
+                })
                 .catch((e) => setGalat(pesanGalat(e)))
             }
           >

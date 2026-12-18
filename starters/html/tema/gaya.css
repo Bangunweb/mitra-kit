@@ -345,7 +345,8 @@ main {
   padding: 8px 20px 16px;
 }
 
-.menu-hp a {
+/* Tautan biasa saja; tombol (Masuk/Daftar) memakai gaya .tombol sendiri (warna teks di atas warna merek). */
+.menu-hp a:not(.tombol) {
   display: flex;
   align-items: center;
   gap: 12px;

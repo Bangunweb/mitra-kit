@@ -114,6 +114,9 @@ export default function Masuk() {
               try {
                 await toko.auth.loginWithGoogle({
                   returnTo: `${window.location.origin}/masuk?ke=${encodeURIComponent(ke)}`,
+                  // Undangan/kampanye yang tersimpan dari halaman daftar (hanya dipakai bila akun baru).
+                  referral: sessionStorage.getItem('toko-ref') || undefined,
+                  source: sessionStorage.getItem('toko-dari') || undefined,
                 });
               } catch (err) {
                 setSibukGoogle(false);

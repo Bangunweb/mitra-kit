@@ -78,7 +78,12 @@ Situs.halaman('masuk', async (ctx, isi) => {
             onclick: async (e) => {
               const pulih = Situs.sibuk(e.currentTarget);
               try {
-                await toko.auth.loginWithGoogle({ returnTo: tautan(`masuk/?ke=${encodeURIComponent(ke)}`) });
+                await toko.auth.loginWithGoogle({
+                  returnTo: tautan(`masuk/?ke=${encodeURIComponent(ke)}`),
+                  // Undangan/kampanye yang tersimpan dari halaman daftar (hanya dipakai bila akun baru).
+                  referral: sessionStorage.getItem('toko-ref') || undefined,
+                  source: sessionStorage.getItem('toko-dari') || undefined,
+                });
               } catch (err) {
                 pulih();
                 pesan.tampil('galat', Galat.pesan(err));

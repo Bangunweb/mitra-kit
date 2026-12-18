@@ -220,6 +220,8 @@ paths:
         - { in: query, name: code_challenge, required: true, schema: { type: string, minLength: 43, maxLength: 128 }, description: 'BASE64URL(SHA256(code_verifier))' }
         - { in: query, name: code_challenge_method, required: true, schema: { type: string, const: S256 } }
         - { in: query, name: state, required: true, schema: { type: string, minLength: 16, maxLength: 128 } }
+        - { in: query, name: referral, required: false, schema: { type: string, maxLength: 40 }, description: 'kode undangan (nilai ?ref=), hanya dipakai bila Google membuat akun BARU (opsional)' }
+        - { in: query, name: source, required: false, schema: { type: string, maxLength: 30, pattern: '^[a-z0-9_-]+$' }, description: 'kanal promosi (nilai ?dari=), hanya untuk akun BARU; nilai di luar pola diabaikan (opsional)' }
       responses:
         '302': { description: 'Ke halaman pilih akun Google, atau kembali ke return_to dengan error' }
         '400':

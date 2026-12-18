@@ -44,7 +44,7 @@ await toko.auth.verifyEmail('123456');
 await toko.auth.resendVerification();
 await toko.auth.forgotPassword(email);                 // selalu sukses (tidak membocorkan email terdaftar)
 await toko.auth.resetPassword({ token, password });    // langsung masuk
-await toko.auth.loginWithGoogle({ returnTo });         // navigasi ke Google
+await toko.auth.loginWithGoogle({ returnTo, referral, source }); // navigasi ke Google (referral/source opsional)
 await toko.auth.handleRedirect();                      // di halaman kembali → Customer | null
 await toko.auth.logout({ all: true });                 // selalu hapus sesi lokal
 
