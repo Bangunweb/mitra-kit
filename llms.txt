@@ -7,6 +7,10 @@ Aturan penting: jangan menghitung harga di klien; pakai SDK `@bangunweb/toko` (b
 browser (origin terdaftar, localhost selalu boleh), `sk_live_` hanya server; tanpa kunci = mode contoh (kode verifikasi
 `123456`, QR contoh lunas 15 detik). Di template, jangan edit `src/inti` / `inti` (diperbarui otomatis).
 
+Status npm (sementara): `@bangunweb/toko` dan `create-bangunweb-toko` BELUM terbit di npm (npx/npm install/jsDelivr = 404).
+Pakai template GitHub Bangunweb/toko-next atau toko-html, `npm install https://github.com/Bangunweb/mitra-kit/releases/download/v1.0.0/bangunweb-toko-1.0.0.tgz`,
+atau salinan `inti/vendor/toko.global.js`.
+
 ## Dokumentasi
 
 - [Mulai cepat](https://bangunweb.github.io/mitra-kit/profesional/mulai-cepat): CLI `npx create-bangunweb-toko`, template, SDK

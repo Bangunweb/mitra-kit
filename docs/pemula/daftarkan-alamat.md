@@ -23,4 +23,10 @@ memakai kunci toko Anda.
 ## Sudah benar?
 
 Buka website Anda. Bila nama dan logo toko tampil tanpa pesan merah di atas halaman, berarti sudah tersambung.
+
+Masih muncul pita merah **"Toko sedang disiapkan"**, atau halaman Harga menulis "Alamat website ini belum didaftarkan
+pemilik toko"? Berarti alamatnya belum cocok. Buka alamat website dengan `?debug` di belakangnya (contoh
+`https://tokosaya.com/?debug`) untuk melihat alamat persis yang harus didaftarkan, tambahkan di panel, tunggu sekitar
+30 detik, lalu muat ulang. Lihat juga [Masalah umum](./masalah-umum).
+
 Kartu **Tampilan toko** di panel juga menunjukkan pil **Tersambung** sesudah ada kunjungan.

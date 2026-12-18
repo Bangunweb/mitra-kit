@@ -43,8 +43,8 @@ export default function Daftar() {
     const password = String(f.get('password') || '');
     const ulang = String(f.get('ulang') || '');
     const g: Record<string, string> = {};
-    if (name.length < 2) g.name = t('daftar.nama');
-    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) g.email = t('daftar.email');
+    if (name.length < 2) g.name = t('daftar.galat_nama');
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) g.email = t('daftar.galat_email');
     if (password.length < 8) g.password = t('daftar.galat_sandi');
     if (ulang !== password) g.ulang = t('daftar.galat_ulang');
     if (!f.get('setuju')) g.setuju = t('daftar.galat_setuju');

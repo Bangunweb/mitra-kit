@@ -55,13 +55,8 @@ jobs:
           # 404.html mencari akarnya sendiri; untuk demo ditetapkan langsung (/mitra-kit/demo/) agar tanpa permintaan coba-coba.
           sed -i 's#<meta name="toko-akar" content="">#<meta name="toko-akar" content="/mitra-kit/demo/">#' "$RUNNER_TEMP/demo/404.html"
           grep -q 'content="/mitra-kit/demo/"' "$RUNNER_TEMP/demo/404.html"
-          # Selama versi SDK ini belum ada di npm, jsDelivr menjawab 404 (galat konsol walau cadangan lokal jalan):
-          # demo langsung memakai salinan lokal (<html data-sdk="lokal">). Sesudah terbit, deploy berikutnya memakai CDN.
-          v=$(node -p "require('./packages/toko/package.json').version")
-          if ! curl -sf -o /dev/null "https://registry.npmjs.org/@bangunweb/toko/$v"; then
-            echo "@bangunweb/toko@$v belum di npm: demo memakai SDK lokal"
-            find "$RUNNER_TEMP/demo" -name '*.html' -exec sed -i 's#<html lang="id">#<html lang="id" data-sdk="lokal">#' {} +
-          fi
+          # Selama versi SDK ini belum ada di npm, siapkan-template.mjs sendiri memberi <html data-sdk="lokal">
+          # (sama seperti ZIP untuk mitra). Sesudah terbit, deploy berikutnya memakai CDN.
           cp -a "$RUNNER_TEMP/demo" docs/.vitepress/dist/demo
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

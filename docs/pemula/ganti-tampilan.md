@@ -42,6 +42,25 @@ Ubah teks di antara tanda kutip saja. Bagian `{toko}` atau `{nama}` diganti otom
 
 Judul besar dan deskripsi di beranda diambil dari **tagline** dan **deskripsi** toko di panel.
 
+## Judul dan pratinjau tautan
+
+Saat tautan website dibagikan di WhatsApp, Telegram, atau Facebook, yang tampil adalah judul, deskripsi, dan gambar dari
+kepala halaman. Aplikasi itu **tidak menjalankan JavaScript**, jadi nama toko yang dipasang otomatis tidak terbaca.
+
+- **Next.js**: sudah otomatis (judul, deskripsi, dan Open Graph dibuat di server dari data toko).
+- **HTML polos**: buka `index.html` (beranda) dan ganti bagian atasnya, contohnya:
+
+```html
+<title>Nama Toko Anda · Tagline singkat</title>
+<meta name="description" content="Satu kalimat tentang toko Anda.">
+<meta property="og:title" content="Nama Toko Anda">
+<meta property="og:description" content="Satu kalimat tentang toko Anda.">
+<meta property="og:image" content="https://alamat-website-anda.com/gambar-pratinjau.png">
+```
+
+Gambar pratinjau sebaiknya 1200×630 piksel dan diunggah bersama website. Lakukan hal yang sama di `harga/index.html`
+bila halaman harga sering dibagikan.
+
 ## Huruf
 
 Template memakai **Plus Jakarta Sans** (teks) dan **Newsreader** (judul). Ganti di `--font-ui` dan `--font-judul`.

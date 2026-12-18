@@ -1,4 +1,5 @@
-/* INTI — jangan diedit. Daftar model AI: filter jenis + cari, harga per 1 juta token. */
+/* INTI — jangan diedit. Daftar model AI: filter jenis + cari, harga per 1 juta token.
+ * Daftar panjang dipotong BATAS baris (tombol "Tampilkan semua"); kolom Konteks hanya tampil bila sebagian besar model punya datanya. */
 Situs.halaman('model', async (ctx, isi) => {
   const { h, t, ikon, ganti } = Situs;
   const { toko } = ctx;
@@ -11,9 +12,12 @@ Situs.halaman('model', async (ctx, isi) => {
   const badan = h('div', { class: 'wadah' }, Situs.memuat(6));
   ganti(isi, kepalaHalaman, badan);
 
+  const BATAS = 30;
   let models = [];
   let jenis = 'semua';
   let cari = '';
+  let semua = false;
+  let adaKonteks = false;
 
   const filter = h('div', { class: 'filter', role: 'group', 'aria-label': t('model.kol_jenis') });
   const kotakCari = h('input', {
@@ -44,6 +48,7 @@ Situs.halaman('model', async (ctx, isi) => {
             'aria-pressed': String(k === jenis),
             onclick: () => {
               jenis = k;
+              semua = false;
               gambarFilter();
               gambarTabel();
             },
@@ -62,9 +67,12 @@ Situs.halaman('model', async (ctx, isi) => {
     );
     jumlah.textContent = t('model.jumlah', { n: Format.angka(tampil.length) });
     kosong.hidden = tampil.length > 0;
+    const potong = !semua && !cari && tampil.length > BATAS;
+    lagi.hidden = !potong;
+    tombolLagi.textContent = t('model.tampilkan_semua', { n: Format.angka(tampil.length) });
     ganti(
       tubuh,
-      tampil.map((m) =>
+      (potong ? tampil.slice(0, BATAS) : tampil).map((m) =>
         h(
           'tr',
           null,
@@ -80,15 +88,27 @@ Situs.halaman('model', async (ctx, isi) => {
           h('td', { 'data-label': t('model.kol_jenis') }, t(`model.jenis.${m.kind || 'text'}`)),
           h('td', { class: 'kanan', 'data-label': t('model.kol_masuk') }, harga(m.input_per_million)),
           h('td', { class: 'kanan', 'data-label': t('model.kol_keluar') }, harga(m.output_per_million)),
-          h(
-            'td',
-            { class: 'kanan', 'data-label': t('model.kol_konteks') },
-            m.context ? Format.ringkas(m.context) : '-',
-          ),
+          adaKonteks
+            ? h(
+                'td',
+                { class: 'kanan', 'data-label': t('model.kol_konteks') },
+                m.context ? Format.ringkas(m.context) : '-',
+              )
+            : null,
         ),
       ),
     );
   }
+
+  const tombolLagi = h('button', {
+    type: 'button',
+    class: 'tombol',
+    onclick: () => {
+      semua = true;
+      gambarTabel();
+    },
+  });
+  const lagi = h('div', { class: 'kartu-kaki', hidden: true, style: { textAlign: 'center' } }, tombolLagi);
 
   function harga(n) {
     return n === null || n === undefined ? '-' : Format.rupiah(n);
@@ -102,6 +122,7 @@ Situs.halaman('model', async (ctx, isi) => {
       ganti(badan, Situs.kotakGalat(e, muat));
       return;
     }
+    adaKonteks = models.filter((m) => m.context).length * 2 >= models.length;
     gambarFilter();
     gambarTabel();
     ganti(
@@ -136,12 +157,13 @@ Situs.halaman('model', async (ctx, isi) => {
                 h('th', { scope: 'col' }, t('model.kol_jenis')),
                 h('th', { scope: 'col', class: 'kanan' }, t('model.kol_masuk')),
                 h('th', { scope: 'col', class: 'kanan' }, t('model.kol_keluar')),
-                h('th', { scope: 'col', class: 'kanan' }, t('model.kol_konteks')),
+                adaKonteks ? h('th', { scope: 'col', class: 'kanan' }, t('model.kol_konteks')) : null,
               ),
             ),
             tubuh,
           ),
         ),
+        lagi,
         kosong,
       ),
     );

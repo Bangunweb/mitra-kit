@@ -8,6 +8,14 @@ import { createToko } from '@bangunweb/toko';
 const toko = createToko({ apiUrl, publishableKey });
 ```
 
+<!-- STATUS-NPM: hapus sesudah paket terbit di npm. -->
+::: warning Status npm: paket belum terbit
+`npm install @bangunweb/toko` dan CDN jsDelivr masih 404. Sementara pasang dari aset GitHub Release:
+`npm install https://github.com/Bangunweb/mitra-kit/releases/download/v1.0.0/bangunweb-toko-1.0.0.tgz`
+(atau salin `inti/vendor/toko.global.js` dari [Bangunweb/toko-html](https://github.com/Bangunweb/toko-html) untuk HTML tanpa bundler).
+Detail: [Mulai cepat](./mulai-cepat).
+:::
+
 ## Opsi `createToko`
 
 | Opsi | Tipe | Keterangan |
@@ -20,7 +28,8 @@ const toko = createToko({ apiUrl, publishableKey });
 | `storage` | `'local' \| 'session' \| 'memory' \| StorageAdapter` | Tempat sesi. Bawaan `local` (browser), `memory` (server) |
 | `storageKey` | `string` | Awalan kunci storage |
 | `fetch` | `typeof fetch` | Ganti `fetch` (mis. Next.js `next: { revalidate }`) |
-| `timeoutMs` | `number` | Bawaan 15000 |
+| `timeoutMs` | `number` | Batas waktu tiap panggilan, termasuk ulangan GET. Bawaan 15000 |
+| `retries` | `number` | Ulangan GET bila gagal jaringan/habis waktu (jeda acak 200–500 ms, tetap dalam `timeoutMs`). Bawaan 1, `0` = tanpa ulang. POST/PATCH/DELETE tidak pernah diulang |
 | `appVersion` | `string` | Mis. `toko-next/1.0.0`, ikut di header `X-Mitra-Kit-Version` |
 | `onSessionChange` | `(s) => void` | Dipanggil saat masuk/keluar/refresh |
 

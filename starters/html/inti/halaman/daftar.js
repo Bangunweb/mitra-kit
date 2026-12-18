@@ -59,11 +59,11 @@ Situs.halaman('daftar', async (ctx, isi) => {
         galatSetuju.hidden = true;
         let ok = true;
         if (nama.input.value.trim().length < 2) {
-          nama.galat(t('daftar.nama'));
+          nama.galat(t('daftar.galat_nama'));
           ok = false;
         }
         if (!email.input.checkValidity() || !email.input.value.trim()) {
-          email.galat(t('daftar.email'));
+          email.galat(t('daftar.galat_email'));
           ok = false;
         }
         if (sandi.input.value.length < 8) {

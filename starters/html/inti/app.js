@@ -554,9 +554,10 @@
     // Judul tab: "<halaman> · <toko>"
     const kunciMeta = body.dataset.meta;
     if (ctx.store.name) {
-      document.title = kunciMeta
-        ? `${t(`meta.${kunciMeta}`, { toko: ctx.store.name })} · ${ctx.store.name}`
-        : ctx.store.name;
+      // Beranda: "<toko> · <tagline>" (sama dengan starter Next), halaman lain "<halaman> · <toko>".
+      if (kunciMeta === 'beranda' || !kunciMeta) {
+        document.title = ctx.store.tagline ? `${ctx.store.name} · ${ctx.store.tagline}` : ctx.store.name;
+      } else document.title = `${t(`meta.${kunciMeta}`, { toko: ctx.store.name })} · ${ctx.store.name}`;
       if (ctx.store.logo_url && urlAman(ctx.store.logo_url)) {
         const ikonTab = document.querySelector('link[rel="icon"]');
         if (ikonTab) ikonTab.href = ctx.store.logo_url;

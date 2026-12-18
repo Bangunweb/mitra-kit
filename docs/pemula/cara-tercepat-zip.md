@@ -6,6 +6,10 @@ Cara ini **tanpa koding dan tanpa mengetik kunci**. ZIP dari panel sudah berisi 
 
 Buka panel mitra → **Saluran** → **Website sendiri** → kartu **Mulai dalam 3 langkah** → **HTML polos** → tombol **Unduh ZIP siap pakai**.
 
+::: tip Menu belum ada?
+Fitur Website sendiri dibuka bertahap. Bila menu **Website sendiri** belum muncul di panel toko Anda, tanyakan di grup mitra.
+:::
+
 ![Kartu Mulai dalam 3 langkah](/gambar/panel-langkah.png)
 
 Isi ZIP adalah folder `toko-html` berisi halaman-halaman website. Satu-satunya berkas pengaturan, `config.js`, sudah terisi:
@@ -57,6 +61,10 @@ masih privat, ubah aksesnya menjadi publik di pengaturan proyek Netlify (bagian 
 ## 3. Daftarkan alamat website
 
 Website baru bisa memakai kunci toko sesudah alamatnya didaftarkan. Lanjut ke **[Daftarkan alamat website](./daftarkan-alamat)**.
+
+Sebelum alamat didaftarkan, website menampilkan pita merah **"Toko sedang disiapkan. Silakan coba lagi beberapa saat lagi."**
+dan belum memakai nama serta logo toko Anda. Itu wajar. Untuk melihat petunjuk lengkap, buka alamat website dengan `?debug`
+di belakangnya (contoh `https://nama-acak.netlify.app/?debug`).
 
 ## Hasilnya
 

@@ -34,7 +34,7 @@ Aktifkan sekali: **Settings → Actions → General → Workflow permissions →
 # Next.js
 npx degit Bangunweb/toko-next#v1.2.0 /tmp/toko-baru
 rm -rf src/inti && cp -r /tmp/toko-baru/src/inti src/inti
-npm install @bangunweb/toko@1.2.0
+npm install @bangunweb/toko@1.2.0   # sebelum paket terbit di npm: URL .tgz SDK di GitHub Release versi itu
 echo 1.2.0 > .mitra-kit-version
 ```
 

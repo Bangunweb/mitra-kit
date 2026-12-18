@@ -20,7 +20,8 @@ const bagian = URUTAN.map((n) => {
   const isi = readFileSync(`docs/profesional/${n}.md`, 'utf8')
     .replace(/^::: ?code-group\n|^:::\n/gm, '')
     .replace(/^::: ?(tip|info|warning|details)(.*)$/gm, '> $2')
-    .replace(/!\[[^\]]*\]\([^)]*\)\n?/g, '');
+    .replace(/!\[[^\]]*\]\([^)]*\)\n?/g, '')
+    .replace(/ \{#[\w-]+\}$/gm, '');
   return `<!-- https://bangunweb.github.io/mitra-kit/profesional/${n} -->\n${isi.trim()}\n`;
 });
 const hasil = `# BangunWeb Mitra Kit — dokumentasi Profesional lengkap\n\n${bagian.join('\n---\n\n')}`;

@@ -42,8 +42,13 @@ export interface TokoOptions {
   storageKey?: string;
   /** `fetch` kustom (bawaan: `globalThis.fetch`). */
   fetch?: typeof fetch;
-  /** Batas waktu tiap request (ms). Bawaan 15000. */
+  /** Batas waktu tiap request (ms), termasuk ulangan GET. Bawaan 15000. */
   timeoutMs?: number;
+  /**
+   * Berapa kali GET diulang bila gagal jaringan/habis waktu (bawaan 1, 0 = tanpa ulang). POST/PATCH/DELETE
+   * (pesanan, isi saldo, dll.) tidak pernah diulang.
+   */
+  retries?: number;
   /** Nama/versi aplikasi, mis. `toko-next/1.0.0` (digabung ke X-Mitra-Kit-Version). */
   appVersion?: string;
   /** Dipanggil tiap sesi berubah (masuk, keluar, diperbarui tab lain). */
@@ -254,6 +259,7 @@ export function createToko(options: TokoOptions = {}): Toko {
     base: `${apiUrl}/toko/v1`,
     fetch: f,
     timeoutMs: options.timeoutMs ?? 15_000,
+    retries: options.retries ?? 1,
     header,
   };
 

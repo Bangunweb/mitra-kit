@@ -6,14 +6,14 @@ hero:
   text: Tampilan bebas, sistem tetap jalan.
   tagline: Buat website toko di hosting mana pun. Harga, saldo pelanggan, pembayaran QRIS, gerbang AI, dan untung mitra tetap diproses otomatis oleh akun mitra BangunWeb Anda.
   image:
-    src: /gambar/nyata-beranda-pc.png
-    alt: Contoh website toko dari starter Mitra Kit
+    src: /gambar/hero.png
+    alt: Contoh website toko dari starter Mitra Kit di komputer dan HP
   actions:
     - theme: brand
-      text: Jalur Pemula (tanpa koding)
+      text: Pemula (tanpa koding)
       link: /pemula/
     - theme: alt
-      text: Jalur Profesional (SDK & API)
+      text: Profesional (SDK & API)
       link: /profesional/mulai-cepat
     - theme: alt
       text: Lihat demo

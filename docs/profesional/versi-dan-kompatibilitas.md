@@ -15,7 +15,8 @@
 | Next.js | 16 (App Router, React 19) |
 | Deno / Bun / edge | ya (SDK) |
 
-Kunci versi CDN untuk produksi (dengan SRI):
+Kunci versi CDN untuk produksi (dengan SRI; alamat jsDelivr aktif sesudah paket terbit di npm, sebelum itu
+salin berkasnya ke website Anda seperti starter HTML):
 
 ```html
 <script src="https://cdn.jsdelivr.net/npm/@bangunweb/toko@1.0.0/dist/toko.global.js"

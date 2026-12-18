@@ -149,6 +149,7 @@ export const TEKS = {
     cari: 'Cari model',
     kosong: 'Tidak ada model yang cocok.',
     jumlah: '{n} model',
+    tampilkan_semua: 'Tampilkan semua ({n} model)',
   },
   masuk: {
     judul: 'Masuk',
@@ -180,6 +181,8 @@ export const TEKS = {
     galat_ulang: 'Kedua sandi tidak sama.',
     galat_setuju: 'Centang persetujuan dulu.',
     galat_sandi: 'Sandi minimal 8 karakter.',
+    galat_nama: 'Isi nama Anda, minimal 2 huruf.',
+    galat_email: 'Email belum benar. Contoh: nama@gmail.com',
     diundang: 'Anda diundang dengan kode {kode}.',
   },
   lupa: {

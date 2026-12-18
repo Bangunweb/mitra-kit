@@ -41,24 +41,34 @@
   }
 }
 
-/* Gambar hero beranda: tangkapan layar starter lebih besar dan berbingkai. */
-@media (min-width: 960px) {
-  .VPHero .image-container {
-    width: 560px;
-    height: auto;
+/* Gambar hero beranda: komposit PC + HP (sudah berbingkai), selebar kolom di semua ukuran layar. */
+.VPHero .image-container {
+  width: 100%;
+  max-width: 560px;
+  height: auto;
+  margin-inline: auto;
+}
+
+.VPHero .image-bg {
+  display: none;
+}
+
+.VPHero .image-src {
+  position: static;
+  transform: none;
+  width: 100%;
+  max-width: 100%;
+  max-height: none;
+  border-radius: 12px;
+}
+
+/* HP/tablet: tema bawaan memberi margin negatif untuk gambar kecil; komposit lebar butuh ruang normal. */
+@media (max-width: 959px) {
+  .VPHero .image {
+    margin: 0 0 24px;
   }
 
-  .VPHero .image-bg {
-    display: none;
-  }
-
-  .VPHero .image-src {
-    position: static;
-    transform: none;
-    max-width: 100%;
-    max-height: none;
-    border: 1px solid var(--vp-c-divider);
-    border-radius: 12px;
-    box-shadow: 0 24px 48px -24px rgb(15 23 42 / 30%);
+  .VPHero.has-image .container {
+    padding-top: 8px;
   }
 }

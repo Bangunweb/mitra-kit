@@ -13,6 +13,13 @@
   });
   const jam = new Intl.DateTimeFormat('id-ID', { hour: '2-digit', minute: '2-digit' });
   const relatif = new Intl.RelativeTimeFormat('id-ID', { numeric: 'auto' });
+  const hari = new Intl.DateTimeFormat('en-CA');
+  const tglJamPendek = new Intl.DateTimeFormat('id-ID', {
+    day: 'numeric',
+    month: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
 
   /** Rupiah tanpa spasi: Rp27.500 */
   function rupiah(n) {
@@ -36,6 +43,14 @@
     if (!iso) return '-';
     const d = new Date(iso);
     return Number.isNaN(d.getTime()) ? '-' : jam.format(d);
+  }
+
+  /** Batas waktu: "20.09" bila hari ini, selain itu "19 Des, 20.09" (mis. tagihan yang berlaku sampai besok). */
+  function batasWaktu(iso) {
+    if (!iso) return '-';
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return '-';
+    return hari.format(d) === hari.format(new Date()) ? jam.format(d) : tglJamPendek.format(d);
   }
 
   /** "5 menit yang lalu", "kemarin", dst. */
@@ -75,6 +90,7 @@
     tanggal,
     tanggalJam,
     jam: hanyaJam,
+    batasWaktu,
     waktuRelatif,
     hitungMundur,
   };

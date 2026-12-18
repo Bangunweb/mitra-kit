@@ -24,7 +24,7 @@ body {
   font-family: var(--font-ui);
   font-size: 15px;
   line-height: 1.6;
-  word-spacing: 0.02em;
+  word-spacing: 0.05em;
   -webkit-font-smoothing: antialiased;
   overflow-x: clip;
 }

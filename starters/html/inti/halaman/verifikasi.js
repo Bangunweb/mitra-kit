@@ -97,6 +97,7 @@ Situs.halaman('verifikasi', async (ctx, isi) => {
   });
 
   let mengirim = false;
+  let ditolak = null;
   const form = h(
     'form',
     {
@@ -107,6 +108,8 @@ Situs.halaman('verifikasi', async (ctx, isi) => {
         if (mengirim) return;
         pesan.tampil();
         if (!/^\d{6}$/.test(kode.input.value)) return kode.galat(t('verifikasi.kode'));
+        // Kode yang baru saja ditolak tidak dikirim lagi (tidak menghabiskan percobaan).
+        if (ditolak && ditolak.kode === kode.input.value) return kode.galat(ditolak.pesan);
         mengirim = true;
         const pulih = Situs.sibuk(tombol);
         try {
@@ -120,6 +123,8 @@ Situs.halaman('verifikasi', async (ctx, isi) => {
             location.replace(tautan('dasbor/'));
             return;
           }
+          const galatKode = Galat.perIsian(err).code;
+          if (galatKode) ditolak = { kode: kode.input.value, pesan: galatKode };
           if (!Komponen.galatIsian(err, { code: kode })) pesan.tampil('galat', Galat.pesan(err));
           kode.input.select();
         }

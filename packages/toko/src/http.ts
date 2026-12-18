@@ -8,6 +8,8 @@ export interface KonteksHttp {
   base: string;
   fetch: typeof fetch;
   timeoutMs: number;
+  /** Ulang GET yang gagal jaringan/habis waktu (bawaan 1). POST/PATCH/DELETE tidak pernah diulang. */
+  retries?: number;
   /** Header tetap: X-Toko-Key, X-Mitra-Kit-Version, X-Client-IP. */
   header: Record<string, string>;
 }
@@ -125,8 +127,56 @@ export async function ambil(
   }
 }
 
-/** Satu panggilan Storefront API. Melempar TokoError untuk status bukan 2xx. */
+/** Batas waktu percobaan pertama GET yang boleh diulang: 60% anggaran, sisanya untuk ulangan. */
+const PORSI_PERTAMA = 0.6;
+
+const tunggu = (ms: number, signal?: AbortSignal) =>
+  new Promise<void>((selesai, gagal) => {
+    if (signal?.aborted) return gagal(galatBatal(signal));
+    const t = setTimeout(() => {
+      signal?.removeEventListener('abort', batal);
+      selesai();
+    }, ms);
+    const batal = () => {
+      clearTimeout(t);
+      gagal(galatBatal(signal as AbortSignal));
+    };
+    signal?.addEventListener('abort', batal, { once: true });
+  });
+
+/**
+ * Satu panggilan Storefront API. Melempar TokoError untuk status bukan 2xx.
+ * GET (idempoten) yang gagal karena jaringan/habis waktu diulang `ctx.retries` kali (bawaan 1) dengan jeda acak
+ * 200–500 ms; total waktu tetap dalam `timeoutMs` (percobaan pertama memakai 60% anggaran). Status HTTP apa pun
+ * (4xx/5xx) tidak diulang.
+ */
 export async function panggil<T>(ctx: KonteksHttp, p: Permintaan): Promise<Jawaban<T>> {
+  const ulang = p.method === 'GET' ? Math.max(0, ctx.retries ?? 1) : 0;
+  if (ulang === 0) return panggilSekali<T>(ctx, p, ctx.timeoutMs);
+  const mulai = Date.now();
+  const anggaran = ctx.timeoutMs;
+  for (let ke = 0; ; ke++) {
+    const sisa = anggaran > 0 ? anggaran - (Date.now() - mulai) : 0;
+    const batas = anggaran <= 0 ? 0 : ke < ulang ? Math.min(Math.ceil(anggaran * PORSI_PERTAMA), sisa) : sisa;
+    try {
+      return await panggilSekali<T>(ctx, p, batas);
+    } catch (e) {
+      const bisaUlang =
+        ke < ulang &&
+        e instanceof TokoError &&
+        (e.code === 'timeout' || e.code === 'network_error') &&
+        !e.status &&
+        !p.signal?.aborted;
+      if (!bisaUlang) throw e;
+      const jeda = 200 + Math.random() * 300;
+      // Tidak cukup waktu untuk mencoba lagi dengan layak → lempar galat asli.
+      if (anggaran > 0 && anggaran - (Date.now() - mulai) - jeda < Math.min(1000, anggaran * 0.2)) throw e;
+      await tunggu(jeda, p.signal);
+    }
+  }
+}
+
+async function panggilSekali<T>(ctx: KonteksHttp, p: Permintaan, timeoutMs: number): Promise<Jawaban<T>> {
   const header: Record<string, string> = { Accept: 'application/json', ...ctx.header, ...p.header };
   let body: string | undefined;
   if (p.body !== undefined) {
@@ -140,7 +190,7 @@ export async function panggil<T>(ctx: KonteksHttp, p: Permintaan): Promise<Jawab
     ctx.fetch,
     url,
     { method: p.method, headers: header, body },
-    ctx.timeoutMs,
+    timeoutMs,
     p.signal,
   );
 

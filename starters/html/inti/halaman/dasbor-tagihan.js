@@ -174,7 +174,7 @@ Situs.halaman('dasbor-tagihan', async (ctx, isi) => {
               { class: 'redup kecil' },
               `${t('tagihan.sisa')} `,
               sisa,
-              ` · ${t('tagihan.berlaku')} ${Format.jam(o.expires_at)}`,
+              ` · ${t('tagihan.berlaku')} ${Format.batasWaktu(o.expires_at)}`,
             )
           : null,
         toko.isDemo

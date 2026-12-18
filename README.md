@@ -11,12 +11,11 @@
 
 [![Deploy ke Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FBangunweb%2Ftoko-next&env=NEXT_PUBLIC_TOKO_API_URL,NEXT_PUBLIC_TOKO_KEY&envDescription=Alamat%20API%20dan%20kunci%20publik%20dari%20panel%20mitra&envLink=https%3A%2F%2Fbangunweb.github.io%2Fmitra-kit%2Fpemula%2Fdeploy-vercel&project-name=toko-ai&repository-name=toko-ai)
 [![Deploy ke Netlify](https://www.netlify.com/img/deploy/button.svg)](https://app.netlify.com/start/deploy?repository=https://github.com/Bangunweb/toko-next)
-[![npm](https://img.shields.io/npm/v/@bangunweb/toko?label=%40bangunweb%2Ftoko&color=3f3ce0)](https://www.npmjs.com/package/@bangunweb/toko)
+[![Rilis](https://img.shields.io/github/v/release/Bangunweb/mitra-kit?label=rilis&color=3f3ce0)](https://github.com/Bangunweb/mitra-kit/releases/latest)
 [![CI](https://github.com/Bangunweb/mitra-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/Bangunweb/mitra-kit/actions/workflows/ci.yml)
 [![Lisensi MIT](https://img.shields.io/badge/lisensi-MIT-0e1726)](./LICENSE)
 
-<img src="docs/public/gambar/nyata-beranda-pc.png" alt="Starter Mitra Kit dengan data toko SumberAI" width="760">
-<img src="docs/public/gambar/nyata-beranda-hp.png" alt="Tampilan HP" width="190">
+<a href="https://bangunweb.github.io/mitra-kit/demo/"><img src="docs/public/gambar/hero.png" alt="Starter Mitra Kit dengan data toko SumberAI di komputer dan HP" width="820"></a>
 
 </div>
 
@@ -26,11 +25,15 @@
 |---|---|---|
 | **1. Unduh ZIP** | pemula, tanpa koding | Panel mitra → Saluran → Website sendiri → **Unduh ZIP siap pakai** → unggah ke cPanel / Netlify Drop / GitHub Pages. Kunci toko sudah terisi. [Panduan](https://bangunweb.github.io/mitra-kit/pemula/cara-tercepat-zip) |
 | **2. Deploy 1 klik** | pemula–menengah | Tombol **Deploy ke Vercel / Netlify** di atas → isi alamat API + kunci publik dari panel. [Panduan](https://bangunweb.github.io/mitra-kit/pemula/deploy-vercel) |
-| **3. CLI** | pengembang, agen AI | `npx create-bangunweb-toko@latest` → login kode perangkat → pilih toko → `.env.local` terisi otomatis. Butuh Node.js 20.12+ ([nodejs.org](https://nodejs.org), versi LTS). [Mulai cepat](https://bangunweb.github.io/mitra-kit/profesional/mulai-cepat) |
+| **3. CLI** (menunggu npm) | pengembang, agen AI | `npx create-bangunweb-toko@latest` → login kode perangkat → pilih toko → `.env.local` terisi otomatis. Butuh Node.js 20.12+ ([nodejs.org](https://nodejs.org), versi LTS). [Mulai cepat](https://bangunweb.github.io/mitra-kit/profesional/mulai-cepat) |
 
 > **Status npm:** paket `@bangunweb/toko` dan `create-bangunweb-toko` sedang menunggu terbit di npm. Sampai terbit, jalur 1 dan 2
 > sudah jalan penuh (template Next memasang SDK dari [aset GitHub Release](https://github.com/Bangunweb/mitra-kit/releases/latest),
-> starter HTML memakai salinan SDK lokal), sedangkan jalur 3 (`npx`) belum bisa dipakai.
+> starter HTML memakai salinan SDK lokal), sedangkan jalur 3 (`npx`) belum bisa dipakai. Sementara itu CLI bisa dijalankan
+> dari aset Release: `npx https://github.com/Bangunweb/mitra-kit/releases/download/v1.0.0/create-bangunweb-toko-1.0.0.tgz toko-saya --template html`.
+
+> **Dibuka bertahap:** menu **Saluran → Website sendiri** di panel mitra sedang dibuka bertahap. Bila menu itu belum
+> muncul di toko Anda, tanyakan di grup mitra. Jalur 2 dan 3 tetap bisa dicoba dalam mode contoh tanpa menu itu.
 
 Sesudah online: daftarkan alamat website di panel, lalu (opsional) alihkan alamat toko ke website baru Anda.
 Toko memakai domain sendiri? Domain itu tetap alamat API toko: jangan ubah DNS-nya, pasang website di alamat lain

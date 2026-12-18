@@ -3,7 +3,21 @@
 <!-- https://bangunweb.github.io/mitra-kit/profesional/mulai-cepat -->
 # Mulai cepat
 
-## Opsi A — CLI (disarankan)
+<!-- STATUS-NPM: hapus kotak ini (cari "STATUS-NPM" di seluruh repo) sesudah paket terbit di npm. -->
+>  Status npm: paket belum terbit
+`@bangunweb/toko` dan `create-bangunweb-toko` **belum terbit di npm**. Sampai terbit, `npx create-bangunweb-toko@latest`,
+`npm install @bangunweb/toko`, dan alamat CDN jsDelivr menjawab **404**. Yang sudah jalan sekarang:
+
+- **Template GitHub** ([Opsi B](#opsi-b)), [ZIP siap pakai](../pemula/cara-tercepat-zip), atau
+  [Deploy 1 klik](../pemula/deploy-vercel): template Next.js memasang SDK dari aset GitHub Release, starter HTML memakai
+  salinan SDK lokal `inti/vendor/toko.global.js`.
+- SDK di proyek sendiri: `npm install https://github.com/Bangunweb/mitra-kit/releases/download/v1.0.0/bangunweb-toko-1.0.0.tgz`
+- CLI dari aset Release: `npx https://github.com/Bangunweb/mitra-kit/releases/download/v1.0.0/create-bangunweb-toko-1.0.0.tgz toko-saya --template html`.
+  Untuk template Next.js dari CLI, jalankan `npm install https://github.com/Bangunweb/mitra-kit/releases/download/v1.0.0/bangunweb-toko-1.0.0.tgz` di folder proyek (bukan `npm install` polos).
+- Tanpa bundler: salin `inti/vendor/toko.global.js` dari [Bangunweb/toko-html](https://github.com/Bangunweb/toko-html)
+  ke proyek Anda dan muat dari alamat Anda sendiri.
+
+## Opsi A — CLI
 
 >  Butuh Node.js
 CLI dan template Next.js butuh **Node.js 20.12 atau lebih baru** (unduh versi LTS di [nodejs.org](https://nodejs.org)).
@@ -32,6 +46,9 @@ dan mode tampilan hanya bisa diatur di panel. Ini mencegah penyalahgunaan kode p
 
 ## Opsi B — Template di GitHub
 
+Jalur ini sudah jalan penuh sekarang (tanpa npm).
+
+
 - Next.js: [Bangunweb/toko-next](https://github.com/Bangunweb/toko-next) → **Use this template**.
 - HTML: [Bangunweb/toko-html](https://github.com/Bangunweb/toko-html) → **Use this template**.
 
@@ -41,6 +58,8 @@ Isi `.env.local` (salin dari `.env.example`) atau `config.js` dengan nilai dari 
 
 ```bash
 npm install @bangunweb/toko
+# selama belum terbit di npm:
+npm install https://github.com/Bangunweb/mitra-kit/releases/download/v1.0.0/bangunweb-toko-1.0.0.tgz
 ```
 
 ```ts
@@ -59,7 +78,8 @@ const tagihan = await toko.orders.create({ package: packages[0].slug });
 const akhir = await toko.orders.waitForPayment(tagihan.id);
 ```
 
-Tanpa bundler:
+Tanpa bundler (alamat jsDelivr baru aktif sesudah paket terbit di npm; sebelum itu salin `inti/vendor/toko.global.js`
+dari [Bangunweb/toko-html](https://github.com/Bangunweb/toko-html) dan muat dari website Anda):
 
 ```html
 <script src="https://cdn.jsdelivr.net/npm/@bangunweb/toko@1/dist/toko.global.js"></script>
@@ -99,6 +119,13 @@ import { createToko } from '@bangunweb/toko';
 const toko = createToko({ apiUrl, publishableKey });
 ```
 
+<!-- STATUS-NPM: hapus sesudah paket terbit di npm. -->
+>  Status npm: paket belum terbit
+`npm install @bangunweb/toko` dan CDN jsDelivr masih 404. Sementara pasang dari aset GitHub Release:
+`npm install https://github.com/Bangunweb/mitra-kit/releases/download/v1.0.0/bangunweb-toko-1.0.0.tgz`
+(atau salin `inti/vendor/toko.global.js` dari [Bangunweb/toko-html](https://github.com/Bangunweb/toko-html) untuk HTML tanpa bundler).
+Detail: [Mulai cepat](./mulai-cepat).
+
 ## Opsi `createToko`
 
 | Opsi | Tipe | Keterangan |
@@ -111,7 +138,8 @@ const toko = createToko({ apiUrl, publishableKey });
 | `storage` | `'local' \| 'session' \| 'memory' \| StorageAdapter` | Tempat sesi. Bawaan `local` (browser), `memory` (server) |
 | `storageKey` | `string` | Awalan kunci storage |
 | `fetch` | `typeof fetch` | Ganti `fetch` (mis. Next.js `next: { revalidate }`) |
-| `timeoutMs` | `number` | Bawaan 15000 |
+| `timeoutMs` | `number` | Batas waktu tiap panggilan, termasuk ulangan GET. Bawaan 15000 |
+| `retries` | `number` | Ulangan GET bila gagal jaringan/habis waktu (jeda acak 200–500 ms, tetap dalam `timeoutMs`). Bawaan 1, `0` = tanpa ulang. POST/PATCH/DELETE tidak pernah diulang |
 | `appVersion` | `string` | Mis. `toko-next/1.0.0`, ikut di header `X-Mitra-Kit-Version` |
 | `onSessionChange` | `(s) => void` | Dipanggil saat masuk/keluar/refresh |
 
@@ -768,7 +796,7 @@ Aktifkan sekali: **Settings → Actions → General → Workflow permissions →
 # Next.js
 npx degit Bangunweb/toko-next#v1.2.0 /tmp/toko-baru
 rm -rf src/inti && cp -r /tmp/toko-baru/src/inti src/inti
-npm install @bangunweb/toko@1.2.0
+npm install @bangunweb/toko@1.2.0   # sebelum paket terbit di npm: URL .tgz SDK di GitHub Release versi itu
 echo 1.2.0 > .mitra-kit-version
 ```
 
@@ -799,7 +827,8 @@ PR akan menimpa perubahan itu. Pindahkan perubahan ke `tema` (komponen/halaman m
 | Next.js | 16 (App Router, React 19) |
 | Deno / Bun / edge | ya (SDK) |
 
-Kunci versi CDN untuk produksi (dengan SRI):
+Kunci versi CDN untuk produksi (dengan SRI; alamat jsDelivr aktif sesudah paket terbit di npm, sebelum itu
+salin berkasnya ke website Anda seperti starter HTML):
 
 ```html
 <script src="https://cdn.jsdelivr.net/npm/@bangunweb/toko@1.0.0/dist/toko.global.js"

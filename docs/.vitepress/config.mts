@@ -1,11 +1,41 @@
-import { defineConfig } from 'vitepress';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { defineConfig, type HeadConfig } from 'vitepress';
+
+const SITUS = 'https://bangunweb.github.io/mitra-kit/';
+const DESKRIPSI = 'Bangun website toko AI Anda sendiri yang tersambung otomatis ke akun mitra BangunWeb.';
+
+/** Deskripsi halaman untuk pratinjau tautan: frontmatter description, atau paragraf pertama halaman. */
+function deskripsiHalaman(srcDir: string, relativePath: string, frontmatter: Record<string, unknown>): string {
+  if (typeof frontmatter.description === 'string') return frontmatter.description;
+  if (typeof (frontmatter.hero as { tagline?: unknown })?.tagline === 'string')
+    return (frontmatter.hero as { tagline: string }).tagline;
+  let teks = '';
+  try {
+    teks = readFileSync(join(srcDir, relativePath), 'utf8');
+  } catch {
+    return DESKRIPSI;
+  }
+  const isi = teks.replace(/^---[\s\S]*?\n---\n/, '').replace(/<!--[\s\S]*?-->/g, '');
+  const paragraf = isi
+    .split(/\n\s*\n/)
+    .map((b) => b.trim())
+    .find((b) => b && !/^(#|:::|```|\||!\[|<|-|\d+\.|>)/.test(b));
+  if (!paragraf) return DESKRIPSI;
+  const bersih = paragraf
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/[*_`]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return bersih.length > 200 ? `${bersih.slice(0, 197).replace(/\s+\S*$/, '')}…` : bersih;
+}
 
 // Dokumentasi Mitra Kit. Dua jalur: Pemula (tanpa koding) dan Profesional (SDK, API, webhook).
 export default defineConfig({
   lang: 'id-ID',
   title: 'Mitra Kit',
   titleTemplate: ':title · BangunWeb Mitra Kit',
-  description: 'Bangun website toko AI Anda sendiri yang tersambung otomatis ke akun mitra BangunWeb.',
+  description: DESKRIPSI,
   base: '/mitra-kit/',
   cleanUrls: true,
   lastUpdated: true,
@@ -13,8 +43,34 @@ export default defineConfig({
   head: [
     ['link', { rel: 'icon', href: '/mitra-kit/favicon.svg' }],
     ['meta', { name: 'theme-color', content: '#3f3ce0' }],
-    ['meta', { property: 'og:image', content: 'https://bangunweb.github.io/mitra-kit/gambar/nyata-beranda-pc.png' }],
+    ['meta', { property: 'og:type', content: 'website' }],
+    ['meta', { property: 'og:site_name', content: 'BangunWeb Mitra Kit' }],
+    ['meta', { property: 'og:locale', content: 'id_ID' }],
+    ['meta', { property: 'og:image', content: `${SITUS}gambar/og.png` }],
+    ['meta', { property: 'og:image:width', content: '1200' }],
+    ['meta', { property: 'og:image:height', content: '630' }],
+    ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
+    ['meta', { name: 'twitter:image', content: `${SITUS}gambar/og.png` }],
   ],
+  sitemap: { hostname: SITUS },
+  // Pratinjau tautan (WA/Telegram/FB/X): judul, deskripsi, dan alamat per halaman.
+  transformPageData(pageData, { siteConfig }) {
+    const d = deskripsiHalaman(siteConfig.srcDir, pageData.relativePath, pageData.frontmatter);
+    pageData.frontmatter.description ??= d;
+    pageData.description ||= d;
+  },
+  transformHead({ pageData, title, description }) {
+    const jalur = pageData.relativePath.replace(/(^|\/)index\.md$/, '$1').replace(/\.md$/, '');
+    const h: HeadConfig[] = [
+      ['meta', { property: 'og:title', content: title }],
+      ['meta', { property: 'og:description', content: description }],
+      ['meta', { property: 'og:url', content: SITUS + jalur }],
+      ['meta', { name: 'twitter:title', content: title }],
+      ['meta', { name: 'twitter:description', content: description }],
+      ['link', { rel: 'canonical', href: SITUS + jalur }],
+    ];
+    return h;
+  },
   themeConfig: {
     logo: '/favicon.svg',
     nav: [

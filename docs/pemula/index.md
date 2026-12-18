@@ -31,6 +31,7 @@ Mitra lama **tidak berubah apa pun** sampai Anda sendiri memilih Website sendiri
 1. **[Unduh ZIP siap pakai](./cara-tercepat-zip)** — paling cepat. ZIP sudah berisi kunci toko Anda; cukup unggah ke hosting.
 2. **[Deploy ke Vercel](./deploy-vercel)** atau **[Netlify](./deploy-netlify)** — satu klik, isi dua nilai, website online.
 3. **Perintah komputer** `npx create-bangunweb-toko@latest` — untuk Anda yang memakai editor kode (lihat [jalur Profesional](/profesional/mulai-cepat)).
+   <!-- STATUS-NPM --> **Belum bisa dipakai:** paketnya masih menunggu terbit di npm. Sementara pakai cara 1 atau 2.
 
 Sesudah website online: **[daftarkan alamatnya](./daftarkan-alamat)**, lalu **[aktifkan Website sendiri](./aktifkan-website-sendiri)**.
 

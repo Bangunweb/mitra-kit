@@ -221,7 +221,10 @@ test.describe('mode contoh', () => {
     const galat = await siapkan(page);
     await page.goto('masuk/');
     await page.getByRole('button', { name: 'Masuk dengan Google' }).click();
-    await expect(page).toHaveURL(/dasbor/);
+    // Tunggu jalur benar-benar /dasbor/ (bukan hanya ?ke=dasbor di halaman masuk) supaya goto berikutnya tidak
+    // bentrok dengan pengalihan location.replace dari halaman masuk (net::ERR_ABORTED).
+    await page.waitForURL((u) => /\/dasbor\/?$/.test(u.pathname));
+    await page.waitForLoadState('load');
     // Meniru kunci chat milik perangkat lain: ada di server dengan nama kunci chat, tetapi rahasianya tidak
     // tersimpan di perangkat ini (akun Google contoh bersaldo 0, jadi chat sungguhan tidak bisa dibuka di sini).
     await page.goto('dasbor/kunci/');

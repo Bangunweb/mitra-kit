@@ -174,6 +174,64 @@ describe('pemetaan galat', () => {
   });
 });
 
+describe('ulang GET saat jaringan tersendat', () => {
+  const macet = (init?: RequestInit) =>
+    new Promise<Response>((_r, gagal) => {
+      init?.signal?.addEventListener('abort', () => gagal(new DOMException('aborted', 'AbortError')));
+    });
+  const ok = () => new Response(JSON.stringify(storeContoh), { headers: { 'Content-Type': 'application/json' } });
+
+  it('GET macet sekali → diulang dan berhasil, masih dalam timeoutMs', async () => {
+    let n = 0;
+    const f = ((_u: unknown, init?: RequestInit) => (++n === 1 ? macet(init) : Promise.resolve(ok()))) as typeof fetch;
+    const toko = createToko({ apiUrl: API, publishableKey: PK, fetch: f, timeoutMs: 3000 });
+    const t0 = Date.now();
+    await expect(toko.store.get()).resolves.toMatchObject({ name: 'Uji' });
+    expect(n).toBe(2);
+    expect(Date.now() - t0).toBeLessThan(3000);
+  });
+
+  it('network_error sekali → diulang', async () => {
+    let n = 0;
+    const f = (async () => {
+      if (++n === 1) throw new TypeError('Failed to fetch');
+      return ok();
+    }) as typeof fetch;
+    const toko = createToko({ apiUrl: API, publishableKey: PK, fetch: f });
+    await expect(toko.store.get()).resolves.toMatchObject({ name: 'Uji' });
+    expect(n).toBe(2);
+  });
+
+  it('retries: 0 → tidak diulang', async () => {
+    let n = 0;
+    const f = (async () => {
+      n++;
+      throw new TypeError('Failed to fetch');
+    }) as typeof fetch;
+    const toko = createToko({ apiUrl: API, publishableKey: PK, fetch: f, retries: 0 });
+    await expect(toko.store.get()).rejects.toMatchObject({ code: 'network_error' });
+    expect(n).toBe(1);
+  });
+
+  it('POST tidak pernah diulang', async () => {
+    let n = 0;
+    const f = (async () => {
+      n++;
+      throw new TypeError('Failed to fetch');
+    }) as typeof fetch;
+    const toko = createToko({ apiUrl: API, publishableKey: PK, fetch: f });
+    await expect(toko.auth.forgotPassword('a@b.co')).rejects.toMatchObject({ code: 'network_error' });
+    expect(n).toBe(1);
+  });
+
+  it('status HTTP (503) tidak diulang', async () => {
+    const srv = serverTiruan().on('GET', '/store', () => ({ status: 503, raw: '' }));
+    const toko = createToko({ apiUrl: API, publishableKey: PK, fetch: srv.fetch });
+    await expect(toko.store.get()).rejects.toMatchObject({ code: 'store_closed' });
+    expect(srv.calls.length).toBe(1);
+  });
+});
+
 describe('opsi & kunci', () => {
   it('normalizeApiUrl', () => {
     expect(normalizeApiUrl(' https://a.b/ ')).toBe('https://a.b');
