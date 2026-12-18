@@ -50,6 +50,7 @@
     "build": "tsup",
     "dev": "tsup --watch",
     "test": "vitest run",
+    "test:prism": "node scripts/uji-prism.mjs",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "gen:types": "openapi-typescript ../../openapi.yaml -o src/openapi.d.ts",
