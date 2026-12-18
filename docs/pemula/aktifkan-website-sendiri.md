@@ -13,9 +13,14 @@ Sesudah website online dan alamatnya terdaftar, Anda bisa membuat **semua pengun
 
 ## Yang terjadi sesudahnya
 
-- Halaman toko lama (beranda, harga, masuk, dasbor, …) dialihkan ke halaman yang sama di website Anda.
+- Halaman yang juga ada di template (beranda, harga, daftar model, masuk, daftar, lupa sandi, syarat, privasi, dasbor
+  pelanggan) dialihkan ke halaman yang sama di website Anda.
   Contoh: `namatoko.bangunweb.com/harga` → `tokosaya.com/harga`. Tautan undangan `/undang/KODE` menjadi `/daftar?ref=KODE`.
-- Yang **tidak** dialihkan: pembayaran (`/bayar`), login Google, alamat API (`/toko/v1`) dan gerbang AI (`/v1`).
+- Halaman yang **tidak ada** di template **tetap tampil di alamat toko** dengan tampilan bawaan, supaya tidak hilang dari
+  Google: artikel (`/artikel/…`), halaman tiap model (`/model/nama-model`), perbandingan (`/banding/…`), kabar, panduan,
+  status, tentang, kontak, refund, dan halaman yang Anda buat sendiri di Editor Tampilan. Sitemap toko hanya memuat
+  halaman-halaman ini; halaman yang dialihkan didaftarkan oleh sitemap website Anda sendiri.
+- Yang **tidak** dialihkan juga: pembayaran (`/bayar`), login Google, alamat API (`/toko/v1`) dan gerbang AI (`/v1`).
   Jadi kunci API pelanggan dan aplikasi yang sudah memakai alamat AI toko tetap berjalan.
 - Email verifikasi dan atur sandi untuk pelanggan memakai halaman di website Anda (`/verifikasi` dan `/atur-sandi`).
   Bisa diubah di kartu **Halaman di website Anda** (Lanjutan).

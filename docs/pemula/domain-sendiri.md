@@ -39,6 +39,7 @@ Hasilnya:
 | Pengunjung membuka | Yang terjadi |
 |---|---|
 | `tokoanda.com/harga` | dialihkan ke `tokoanda.vercel.app/harga` |
+| `tokoanda.com/artikel/…`, `tokoanda.com/model/nama-model`, panduan, kontak, halaman buatan Anda | tetap di `tokoanda.com` (tampilan bawaan, supaya tidak hilang dari Google) |
 | `tokoanda.com/bayar/…`, login Google | tetap di `tokoanda.com` |
 | `tokoanda.com/toko/v1/…`, `tokoanda.com/v1/…` | tetap di `tokoanda.com` (API website dan gerbang AI) |
 
