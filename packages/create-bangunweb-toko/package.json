@@ -11,12 +11,22 @@
     "directory": "packages/create-bangunweb-toko"
   },
   "bugs": "https://github.com/Bangunweb/mitra-kit/issues",
-  "keywords": ["bangunweb", "create", "toko", "starter", "cli"],
+  "keywords": [
+    "bangunweb",
+    "create",
+    "toko",
+    "starter",
+    "cli"
+  ],
   "type": "module",
   "bin": {
     "create-bangunweb-toko": "./dist/index.mjs"
   },
-  "files": ["dist", "templates", "README.md"],
+  "files": [
+    "dist",
+    "templates",
+    "README.md"
+  ],
   "engines": {
     "node": ">=18"
   },
@@ -28,7 +38,7 @@
     "build": "tsup && node scripts/salin-template.mjs",
     "test": "vitest run",
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "prepublishOnly": "pnpm run build"
+    "prepublishOnly": "tsup && node scripts/salin-template.mjs --wajib"
   },
   "dependencies": {
     "@clack/prompts": "^1.9.0",

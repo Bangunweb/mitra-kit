@@ -8,12 +8,12 @@
     "node": ">=22.12"
   },
   "scripts": {
-    "build": "pnpm -r --filter ./packages/** run build",
+    "build": "pnpm -r --filter \"./packages/*\" run build",
     "build:all": "pnpm -r run build",
-    "test": "pnpm -r --filter ./packages/** run test",
+    "test": "pnpm -r --filter \"./packages/*\" run test",
     "lint": "biome check .",
     "format": "biome format --write .",
-    "typecheck": "pnpm -r --filter ./packages/** run typecheck",
+    "typecheck": "pnpm -r --filter \"./packages/*\" run typecheck",
     "gen:types": "pnpm --filter @bangunweb/toko run gen:types",
     "size": "pnpm --filter @bangunweb/toko run size",
     "lint:openapi": "redocly lint openapi.yaml",

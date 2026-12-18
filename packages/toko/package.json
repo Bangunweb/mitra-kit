@@ -11,7 +11,15 @@
     "directory": "packages/toko"
   },
   "bugs": "https://github.com/Bangunweb/mitra-kit/issues",
-  "keywords": ["bangunweb", "toko", "ai", "storefront", "sdk", "qris", "openai-compatible"],
+  "keywords": [
+    "bangunweb",
+    "toko",
+    "ai",
+    "storefront",
+    "sdk",
+    "qris",
+    "openai-compatible"
+  ],
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.mjs",
@@ -27,7 +35,10 @@
   "unpkg": "dist/toko.global.js",
   "jsdelivr": "dist/toko.global.js",
   "sideEffects": false,
-  "files": ["dist", "README.md"],
+  "files": [
+    "dist",
+    "README.md"
+  ],
   "engines": {
     "node": ">=18"
   },
@@ -41,7 +52,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "gen:types": "openapi-typescript ../../openapi.yaml -o src/openapi.d.ts && biome format --write src/openapi.d.ts > /dev/null 2>&1 || true",
+    "gen:types": "openapi-typescript ../../openapi.yaml -o src/openapi.d.ts",
     "size": "node scripts/ukuran.mjs",
     "prepublishOnly": "pnpm run build"
   },
