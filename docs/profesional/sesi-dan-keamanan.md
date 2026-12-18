@@ -33,6 +33,8 @@ lewat Web Locks, membaca ulang storage saat `session_rotated`, dan sinkron antar
 Header `Origin` hanya menahan **browser** memakai `pk_live_…` dari website yang belum didaftarkan. Skrip di server bisa
 mengirim `Origin` apa pun, jadi `pk_live_…` tetap dianggap kunci publik. Yang benar-benar menahan penyalahgunaan adalah pembatas
 laju per IP (IPv6 per blok /64), rem daftar/login massal per toko, dan batas kirim email kode verifikasi per toko.
+Khusus panggilan `sk_live_…` yang memakai IP server Anda sendiri (tanpa `X-Client-IP`), laju dihitung per alamat utuh,
+bukan per /64, supaya VPS tetangga di blok IPv6 yang sama tidak ikut menghabiskan kuota toko Anda.
 :::
 
 ### `X-Client-IP` (kunci rahasia)

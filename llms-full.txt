@@ -270,6 +270,8 @@ lewat Web Locks, membaca ulang storage saat `session_rotated`, dan sinkron antar
 Header `Origin` hanya menahan **browser** memakai `pk_live_…` dari website yang belum didaftarkan. Skrip di server bisa
 mengirim `Origin` apa pun, jadi `pk_live_…` tetap dianggap kunci publik. Yang benar-benar menahan penyalahgunaan adalah pembatas
 laju per IP (IPv6 per blok /64), rem daftar/login massal per toko, dan batas kirim email kode verifikasi per toko.
+Khusus panggilan `sk_live_…` yang memakai IP server Anda sendiri (tanpa `X-Client-IP`), laju dihitung per alamat utuh,
+bukan per /64, supaya VPS tetangga di blok IPv6 yang sama tidak ikut menghabiskan kuota toko Anda.
 
 ### `X-Client-IP` (kunci rahasia)
 
@@ -647,6 +649,13 @@ const toko = createToko({
   fetch: (url, init) => fetch(url, { ...init, next: { revalidate: 60 } }),
 });
 ```
+
+>  Server di hosting yang berbagi blok IPv6
+Pembatas laju (300 request/menit per toko) menghitung IPv6 per blok **/64**. Beberapa penyedia VPS memberi tiap server
+satu alamat dari /64 yang dipakai bersama banyak pelanggan, jadi panggilan **kunci publik** dari server Anda bisa berbagi
+kuota dengan server orang lain. Dengan `revalidate: 60` ini jarang terasa. Bila server Anda sering memanggil API
+(misalnya tanpa cache), pakai **kunci rahasia**: panggilan `sk_live_…` tanpa `X-Client-IP` dihitung per alamat server
+Anda sendiri.
 
 ---
 

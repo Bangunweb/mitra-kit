@@ -59,3 +59,11 @@ const toko = createToko({
   fetch: (url, init) => fetch(url, { ...init, next: { revalidate: 60 } }),
 });
 ```
+
+::: tip Server di hosting yang berbagi blok IPv6
+Pembatas laju (300 request/menit per toko) menghitung IPv6 per blok **/64**. Beberapa penyedia VPS memberi tiap server
+satu alamat dari /64 yang dipakai bersama banyak pelanggan, jadi panggilan **kunci publik** dari server Anda bisa berbagi
+kuota dengan server orang lain. Dengan `revalidate: 60` ini jarang terasa. Bila server Anda sering memanggil API
+(misalnya tanpa cache), pakai **kunci rahasia**: panggilan `sk_live_…` tanpa `X-Client-IP` dihitung per alamat server
+Anda sendiri.
+:::
