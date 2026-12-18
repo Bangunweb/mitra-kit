@@ -11,8 +11,8 @@ customer balances, QRIS payments, the AI gateway, and partner margins stay handl
 `npm install @bangunweb/toko`, and the jsDelivr CDN URL return **404** for now. What works today: the one-click deploy
 buttons below, the GitHub templates ([toko-next](https://github.com/Bangunweb/toko-next) /
 [toko-html](https://github.com/Bangunweb/toko-html)), the ready-made HTML ZIP from the partner panel,
-`npm install https://github.com/Bangunweb/mitra-kit/releases/download/v1.0.0/bangunweb-toko-1.0.0.tgz`, and
-`npx https://github.com/Bangunweb/mitra-kit/releases/download/v1.0.0/create-bangunweb-toko-1.0.0.tgz my-store --template html`.
+`npm install https://github.com/Bangunweb/mitra-kit/releases/download/v1.0.1/bangunweb-toko-1.0.1.tgz`, and
+`npx https://github.com/Bangunweb/mitra-kit/releases/download/v1.0.1/create-bangunweb-toko-1.0.1.tgz my-store --template html`.
 :::
 
 ```bash

@@ -10,7 +10,7 @@ BangunWeb partner account.**
 
 > **npm status:** `@bangunweb/toko` and `create-bangunweb-toko` are awaiting publication on npm. Until then the Deploy buttons and
 > the HTML ZIP work fully (the Next template installs the SDK from the GitHub Release asset), but `npx` does not yet
-> (use `npx https://github.com/Bangunweb/mitra-kit/releases/download/v1.0.0/create-bangunweb-toko-1.0.0.tgz my-store --template html` meanwhile).
+> (use `npx https://github.com/Bangunweb/mitra-kit/releases/download/v1.0.1/create-bangunweb-toko-1.0.1.tgz my-store --template html` meanwhile).
 
 ```bash
 npx create-bangunweb-toko@latest my-store

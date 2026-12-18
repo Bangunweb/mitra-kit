@@ -3,6 +3,22 @@
 Semua paket (`@bangunweb/toko`, `create-bangunweb-toko`, `toko-next`, `toko-html`) memakai satu nomor versi.
 Rincian per paket ada di `CHANGELOG.md` masing-masing (dibuat changesets).
 
+## 1.0.1 — perbaikan sesudah rilis pertama
+
+### SDK `@bangunweb/toko`
+- GET diulang sekali saat timeout/jaringan putus (tetap dalam `timeoutMs`); POST/PATCH/DELETE tidak pernah diulang.
+- `apiUrl` berakhiran `/v1` dinormalkan. Node 18 ditolak dengan galat jelas `not_supported` (butuh Node.js 20+).
+
+### Template `toko-next` dan `toko-html`
+- Daftar akun diulang otomatis sekali bila jawaban server hilang (aman, tidak membuat akun ganda).
+- HP: bilah Bayar lengket di bawah halaman Isi saldo. Merek toko tetap tampil saat server lambat + tombol "Coba lagi".
+- Tagihan menampilkan tanggal bila berlaku sampai besok; daftar model dipotong 30 baris + "Tampilkan semua";
+  pesan galat Daftar lebih jelas; kode verifikasi yang sudah ditolak tidak dikirim ulang.
+- ZIP HTML dan `toko-next` memakai SDK dari aset GitHub Release selama paket npm belum terbit.
+
+### Dokumentasi
+- Kotak "Status npm" jujur, sumber IP klien yang aman untuk `X-Client-IP`, pratinjau tautan (og), logo baru.
+
 ## 1.0.0 — rilis pertama
 
 ### SDK `@bangunweb/toko`

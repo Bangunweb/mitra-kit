@@ -30,7 +30,7 @@
 > **Status npm:** paket `@bangunweb/toko` dan `create-bangunweb-toko` sedang menunggu terbit di npm. Sampai terbit, jalur 1 dan 2
 > sudah jalan penuh (template Next memasang SDK dari [aset GitHub Release](https://github.com/Bangunweb/mitra-kit/releases/latest),
 > starter HTML memakai salinan SDK lokal), sedangkan jalur 3 (`npx`) belum bisa dipakai. Sementara itu CLI bisa dijalankan
-> dari aset Release: `npx https://github.com/Bangunweb/mitra-kit/releases/download/v1.0.0/create-bangunweb-toko-1.0.0.tgz toko-saya --template html`.
+> dari aset Release: `npx https://github.com/Bangunweb/mitra-kit/releases/download/v1.0.1/create-bangunweb-toko-1.0.1.tgz toko-saya --template html`.
 
 > **Dibuka bertahap:** menu **Saluran → Website sendiri** di panel mitra sedang dibuka bertahap. Bila menu itu belum
 > muncul di toko Anda, tanyakan di grup mitra. Jalur 2 dan 3 tetap bisa dicoba dalam mode contoh tanpa menu itu.

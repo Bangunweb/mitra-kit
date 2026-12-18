@@ -7,5 +7,10 @@
   "access": "public",
   "baseBranch": "main",
   "updateInternalDependencies": "patch",
-  "ignore": ["mitra-kit-docs", "mitra-kit-e2e"]
+  "ignore": ["mitra-kit-docs", "mitra-kit-e2e"],
+  "privatePackages": {
+    "version": true,
+    "tag": false
+  },
+  "format": false
 }
