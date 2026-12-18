@@ -42,6 +42,32 @@
   }
 
   /**
+   * Cabut kunci chat tersimpan di server. Dipanggil SEBELUM keluar (masih perlu sesi).
+   * Galat diabaikan; ditunggu paling lama 4 detik agar tombol Keluar tidak macet.
+   */
+  async function cabutKunci(toko, pelangganId) {
+    const tersimpan = baca(kunciSimpan(toko, pelangganId));
+    if (!tersimpan) return;
+    await Promise.race([
+      toko.keys.revoke(tersimpan.id).catch(() => undefined),
+      new Promise((selesai) => setTimeout(selesai, 4000)),
+    ]);
+  }
+
+  /** Hapus kunci, riwayat, dan pilihan model chat semua pelanggan toko ini dari perangkat (saat tidak ada sesi). */
+  function hapusJejak(toko) {
+    try {
+      const awalan = ['toko-chat:', 'toko-chat-log:', 'toko-chat-model:'].map((a) => `${a}${toko.apiUrl}:`);
+      for (let i = localStorage.length - 1; i >= 0; i--) {
+        const k = localStorage.key(i);
+        if (k && awalan.some((a) => k.startsWith(a))) localStorage.removeItem(k);
+      }
+    } catch {
+      // storage diblokir: tidak ada yang tersimpan
+    }
+  }
+
+  /**
    * Kirim percakapan dan alirkan jawaban. onPotongan(teksSejauhIni) dipanggil tiap potongan datang.
    * Mengembalikan teks lengkap. Galat dilempar sebagai TokoError (mis. insufficient_balance).
    */
@@ -54,5 +80,5 @@
     return teks;
   }
 
-  window.Chat = { siapkanKunci, lupakanKunci, kirim };
+  window.Chat = { siapkanKunci, lupakanKunci, cabutKunci, hapusJejak, kirim };
 })();

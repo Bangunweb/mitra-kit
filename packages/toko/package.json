@@ -18,7 +18,15 @@
     "storefront",
     "sdk",
     "qris",
-    "openai-compatible"
+    "openai-compatible",
+    "indonesia",
+    "ai-gateway",
+    "headless",
+    "headless-commerce",
+    "ecommerce",
+    "typescript",
+    "llm",
+    "reseller"
   ],
   "type": "module",
   "main": "./dist/index.cjs",

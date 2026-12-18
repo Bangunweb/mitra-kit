@@ -13,6 +13,8 @@ test.describe('mode contoh', () => {
       ['daftar/', 'Buat akun'],
       ['lupa-sandi/', 'Lupa sandi'],
       ['atur-sandi/', 'Atur sandi baru'],
+      ['syarat/', 'Syarat layanan'],
+      ['privasi/', 'Kebijakan privasi'],
       ['halaman-tidak-ada/', 'Halaman tidak ditemukan'],
     ]) {
       const r = await page.goto(nama);
@@ -65,6 +67,10 @@ test.describe('mode contoh', () => {
     await expect(page.locator('[data-uji="saldo"]')).toBeVisible();
     await tanpaOverflow(page);
     await foto(page, info, 'dasbor');
+    // Tautan syarat & privasi ada di kaki.
+    if (starter === 'html' || starter === 'next') {
+      await expect(page.locator('footer a[href$="syarat/"], footer a[href$="/syarat"]').first()).toBeVisible();
+    }
 
     // Isi saldo → tagihan QR → lunas otomatis (mode contoh: 15 detik).
     await page.goto('dasbor/isi-saldo/?paket=hemat-50');
@@ -109,6 +115,16 @@ test.describe('mode contoh', () => {
     await tanpaOverflow(page);
     await foto(page, info, 'chat');
 
+    // Perkiraan hari saldo di mode contoh masuk akal (bukan ribuan hari).
+    await page.goto('dasbor/');
+    const perkiraan = await page
+      .getByText(/Cukup untuk sekitar/)
+      .first()
+      .textContent();
+    const hari = Number((perkiraan || '').replace(/\./g, '').match(/(\d+)\s*hari/)?.[1]);
+    expect(hari, perkiraan || '').toBeGreaterThan(0);
+    expect(hari, perkiraan || '').toBeLessThan(60);
+
     // Pemakaian & akun.
     await page.goto('dasbor/pemakaian/');
     await expect(page.getByRole('heading', { name: 'Pemakaian' })).toBeVisible();
@@ -130,10 +146,27 @@ test.describe('mode contoh', () => {
     await page.getByRole('button', { name: 'Ya, batalkan' }).click();
     await expect(page.locator('[data-uji="status-cancelled"]')).toBeVisible();
 
-    // Keluar → dasbor tidak bisa dibuka.
+    // Keluar → dasbor tidak bisa dibuka; kunci chat dicabut dan jejak chat dihapus dari perangkat.
+    const kunciChatSebelum = await page.evaluate(() =>
+      Object.keys(localStorage).filter((k) => k.startsWith('toko-chat:')),
+    );
+    expect(kunciChatSebelum.length).toBe(1);
     await page.goto('dasbor/akun/');
     await page.getByRole('button', { name: 'Keluar', exact: true }).click();
     await expect(page).not.toHaveURL(/dasbor/);
+    const sisa = await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('toko-chat')));
+    expect(sisa).toEqual([]);
+    const kunciAktif = await page.evaluate(() => {
+      for (const k of Object.keys(localStorage)) {
+        try {
+          const s = JSON.parse(localStorage.getItem(k) || 'null');
+          if (s && Array.isArray(s.keys) && Array.isArray(s.users))
+            return s.keys.filter((x) => x.name === 'Chat website' && !x.dicabut).length;
+        } catch {}
+      }
+      return -1;
+    });
+    expect(kunciAktif).toBe(0);
     await page.goto('dasbor/');
     await expect(page).toHaveURL(/masuk/);
     void starter;
@@ -154,6 +187,22 @@ test.describe('mode contoh', () => {
     await page.getByLabel('Sandi', { exact: true }).fill('sandi-uji-123');
     await page.getByRole('button', { name: 'Masuk', exact: true }).click();
     await expect(page).toHaveURL(/dasbor\/?$/);
+    // Sudah masuk: ?ke= berisi tab/baris baru/garis miring terbalik tetap di situs ini (open redirect).
+    const asal = new URL(page.url()).origin;
+    for (const ke of [
+      '%2F%09%2Fevil.example%2Fcuri',
+      '%2F%0A%2Fevil.example%2F',
+      '%2F%0D%2Fevil.example%2F',
+      '%09%2F%2Fevil.example%2F',
+      '%2F%5Cevil.example%2F',
+      '%2F%2F%2Fevil.example%2F',
+      'dasbor%2F..%2F..%2F%2Fevil.example%2F',
+      '%2F%E2%80%A8%2Fevil.example%2F',
+    ]) {
+      await page.goto(`masuk/?ke=${ke}`);
+      await expect(page).toHaveURL(/dasbor/);
+      expect(new URL(page.url()).origin, ke).toBe(asal);
+    }
     expect(galat).toEqual([]);
   });
 });

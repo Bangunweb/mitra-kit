@@ -16,7 +16,15 @@
     "create",
     "toko",
     "starter",
-    "cli"
+    "cli",
+    "create-app",
+    "template",
+    "nextjs",
+    "indonesia",
+    "ai",
+    "qris",
+    "storefront",
+    "ecommerce"
   ],
   "type": "module",
   "bin": {

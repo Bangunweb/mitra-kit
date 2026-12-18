@@ -121,6 +121,13 @@ Situs.halaman('daftar', async (ctx, isi) => {
         setuju,
         h('span', null, t('daftar.setuju', { toko: store.name })),
       ),
+      h(
+        'p',
+        { class: 'kecil redup tautan-legal' },
+        h('a', { href: tautan('syarat/'), target: '_blank', rel: 'noopener' }, t('legal.syarat_judul')),
+        ' · ',
+        h('a', { href: tautan('privasi/'), target: '_blank', rel: 'noopener' }, t('legal.privasi_judul')),
+      ),
       galatSetuju,
     ),
     tombol,

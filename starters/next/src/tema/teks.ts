@@ -24,6 +24,8 @@ export const TEKS = {
   galat_origin: {
     judul: 'Alamat website ini belum didaftarkan di panel toko.',
     isi: 'Buka panel mitra, menu Saluran lalu Website sendiri, dan tambahkan alamat {origin}.',
+    // Untuk pengunjung biasa (petunjuk panel di atas hanya tampil di localhost atau dengan ?debug).
+    pengunjung: 'Toko sedang disiapkan. Silakan coba lagi beberapa saat lagi.',
   },
   nav: {
     beranda: 'Beranda',
@@ -40,6 +42,7 @@ export const TEKS = {
     akun: 'Akun',
     bantuan: 'Bantuan',
     hak_cipta: '© {tahun} {toko}. Semua hak dilindungi.',
+    hak_cipta_tanpa_nama: '© {tahun}. Semua hak dilindungi.',
     email: 'Email',
     whatsapp: 'WhatsApp',
     telegram: 'Telegram',
@@ -268,7 +271,7 @@ export const TEKS = {
     menunggu: 'Menunggu pembayaran',
     langkah: [
       'Buka aplikasi bank atau e-wallet, pilih Scan QRIS.',
-      'Scan kode QR di samping, periksa nominal, lalu bayar.',
+      'Scan kode QR ini, periksa nominal, lalu bayar. Membayar dari HP yang sama? Tekan Simpan QR, lalu pilih gambarnya dari galeri di menu Scan QRIS.',
       'Halaman ini memperbarui status sendiri. Tidak perlu kirim bukti.',
     ],
     simpan_qr: 'Simpan QR',
@@ -395,6 +398,75 @@ export const TEKS = {
     beranda: 'Ke beranda',
     dasbor: 'Ke dasbor',
   },
+  // Syarat layanan & kebijakan privasi. Ini TEKS CONTOH yang umum: WAJIB Anda tinjau dan sesuaikan dengan
+  // kebijakan toko (mis. pengembalian dana) sebelum website dipakai pelanggan. {toko} = nama toko.
+  legal: {
+    syarat_judul: 'Syarat layanan',
+    privasi_judul: 'Kebijakan privasi',
+    diperbarui: 'Terakhir diperbarui: {tanggal}',
+    tanggal: '18 Desember 2026',
+    kontak: 'Pertanyaan tentang halaman ini? Hubungi kami:',
+    syarat: [
+      {
+        judul: 'Layanan',
+        isi: '{toko} menyediakan akses ke berbagai model AI dengan sistem saldo: Anda mengisi saldo, lalu saldo terpotong sesuai pemakaian. Dengan membuat akun atau memakai layanan, Anda menyetujui syarat ini.',
+      },
+      {
+        judul: 'Akun dan kunci API',
+        isi: 'Isi data akun dengan benar dan jaga kerahasiaan sandi serta kunci API Anda. Semua pemakaian lewat akun atau kunci API Anda menjadi tanggung jawab Anda. Segera cabut kunci yang bocor di halaman Kunci API.',
+      },
+      {
+        judul: 'Saldo dan pembayaran',
+        isi: 'Saldo diisi lewat QRIS dan masuk otomatis sesudah pembayaran terkonfirmasi. Harga paket dan tarif tiap model tercantum di halaman Harga dan Model AI. Saldo hanya dapat dipakai untuk layanan {toko} dan tidak dapat ditukar dengan uang, kecuali diwajibkan hukum.',
+      },
+      {
+        judul: 'Pemakaian yang dilarang',
+        isi: 'Dilarang memakai layanan untuk melanggar hukum, menipu, menyebar spam atau malware, membuat konten eksploitasi anak, melecehkan orang lain, membobol sistem, atau membebani layanan secara tidak wajar. Pelanggaran dapat membuat akun ditangguhkan tanpa pengembalian saldo.',
+      },
+      {
+        judul: 'Hasil AI',
+        isi: 'Jawaban AI bisa keliru atau tidak lengkap. Periksa kembali sebelum dipakai, terutama untuk keputusan hukum, kesehatan, atau keuangan. Anda bertanggung jawab atas cara Anda memakai hasilnya.',
+      },
+      {
+        judul: 'Perubahan layanan',
+        isi: 'Daftar model, tarif, dan fitur dapat berubah sewaktu-waktu. Perubahan harga berlaku untuk pemakaian sesudah perubahan. Kami berusaha menjaga layanan tetap tersedia, tetapi gangguan sementara bisa terjadi.',
+      },
+      {
+        judul: 'Perubahan syarat',
+        isi: 'Syarat ini dapat diperbarui. Versi terbaru selalu ada di halaman ini; dengan tetap memakai layanan, Anda menyetujui versi terbaru.',
+      },
+    ],
+    privasi: [
+      {
+        judul: 'Data yang kami simpan',
+        isi: 'Nama dan email akun (atau nama dan email dari akun Google bila Anda masuk dengan Google), riwayat pengisian saldo (nominal, waktu, status), serta catatan pemakaian (model, jumlah token, waktu). Sandi disimpan dalam bentuk acak satu arah (hash), bukan teks asli.',
+      },
+      {
+        judul: 'Pembayaran',
+        isi: 'Pembayaran QRIS diproses oleh penyedia pembayaran. Kami tidak menerima nomor kartu, PIN, atau data rekening Anda.',
+      },
+      {
+        judul: 'Isi percakapan',
+        isi: 'Pesan yang Anda kirim ke chat atau lewat kunci API diteruskan ke penyedia model AI untuk dibuatkan jawaban. Riwayat chat di halaman Chat AI disimpan di browser perangkat Anda dan dihapus saat Anda keluar. Jangan kirim data rahasia yang tidak perlu.',
+      },
+      {
+        judul: 'Penyimpanan di browser',
+        isi: 'Website ini menyimpan sesi masuk dan pilihan tampilan di penyimpanan browser (localStorage). Kami tidak memakai cookie iklan.',
+      },
+      {
+        judul: 'Cara kami memakai data',
+        isi: 'Untuk menjalankan layanan, menghitung saldo, mengirim email penting (kode verifikasi, atur ulang sandi, bukti pembayaran), membantu saat Anda menghubungi kami, dan mencegah penyalahgunaan. Kami tidak menjual data Anda.',
+      },
+      {
+        judul: 'Berbagi data',
+        isi: 'Data hanya dibagikan seperlunya kepada penyedia yang menjalankan layanan (pembayaran, pengiriman email, model AI) atau bila diwajibkan hukum.',
+      },
+      {
+        judul: 'Hak Anda',
+        isi: 'Anda dapat mengubah nama di halaman Akun, keluar dari semua perangkat kapan saja, dan meminta salinan atau penghapusan data akun lewat kontak di bawah.',
+      },
+    ],
+  },
   meta: {
     beranda: '{toko}',
     harga: 'Harga',
@@ -413,5 +485,7 @@ export const TEKS = {
     chat: 'Chat AI',
     akun: 'Akun',
     tak_ada: 'Tidak ditemukan',
+    syarat: 'Syarat layanan',
+    privasi: 'Kebijakan privasi',
   },
 } as const;

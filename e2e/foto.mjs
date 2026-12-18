@@ -9,7 +9,12 @@ const KELUAR = new URL('../docs/public/gambar/', import.meta.url).pathname;
 mkdirSync(KELUAR, { recursive: true });
 const HTML = process.env.HTML_URL || 'http://localhost:4173/';
 const NEXT = process.env.NEXT_URL || 'http://localhost:3000/';
-const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
+// --font-render-hinting=none: tanpa ini Chromium headless di Linux membulatkan lebar huruf, sehingga gambar HP tampak
+// renggang per huruf dan spasi antarkata seolah hilang (tidak terjadi di browser pengguna).
+const browser = await chromium.launch({
+  args: ['--font-render-hinting=none'],
+  ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}),
+});
 
 async function konteks(lebar, tinggi, skala = 1) {
   return browser.newContext({ viewport: { width: lebar, height: tinggi }, deviceScaleFactor: skala, locale: 'id-ID' });
@@ -50,6 +55,7 @@ for (const [nama, ukuran] of [
   const page = await ctx.newPage();
   const foto = async (berkas, penuh = false) => {
     await page.evaluate(() => document.fonts.ready);
+    await page.evaluate(() => window.scrollTo(0, 0));
     await page.waitForTimeout(400);
     await page.screenshot({ path: `${KELUAR}${berkas}-${nama}.png`, fullPage: penuh });
   };

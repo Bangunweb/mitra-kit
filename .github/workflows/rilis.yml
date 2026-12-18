@@ -62,8 +62,15 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           V: ${{ steps.versi.outputs.v }}
         run: |
+          # Rilis pertama (1.0.0) terbit tanpa `changeset version`, jadi packages/toko/CHANGELOG.md belum ada:
+          # pakai CHANGELOG paket bila ada, lalu CHANGELOG akar, lalu catatan singkat. Jangan sampai langkah
+          # ini gagal, karena langkah berikut (dorong repo template + ZIP) bergantung padanya.
+          catatan="$RUNNER_TEMP/catatan-rilis.md"
+          if [ -s packages/toko/CHANGELOG.md ]; then cp packages/toko/CHANGELOG.md "$catatan"
+          elif [ -s CHANGELOG.md ]; then cp CHANGELOG.md "$catatan"
+          else echo "Mitra Kit v$V" > "$catatan"; fi
           gh release view "v$V" >/dev/null 2>&1 || gh release create "v$V" "$RUNNER_TEMP/toko-html.zip" \
-            --title "Mitra Kit v$V" --notes-file packages/toko/CHANGELOG.md
+            --title "Mitra Kit v$V" --notes-file "$catatan"
 
       - name: Dorong ke repo template
         if: steps.cs.outputs.published == 'true'

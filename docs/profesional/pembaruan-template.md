@@ -16,6 +16,18 @@ Repo hasil template membawa `.github/workflows/perbarui-template.yml`:
 Aktifkan sekali: **Settings → Actions → General → Workflow permissions → Read and write** dan centang
 **Allow GitHub Actions to create and approve pull requests**.
 
+## Teks dan halaman baru
+
+- **Teks**: `tema/teks` milik Anda tidak ikut diperbarui. Karena itu `inti` membawa salinan teks bawaan
+  (`src/inti/teks-bawaan.ts` / `inti/teks-bawaan.js`, dibuat `scripts/sinkron-teks.mjs`). `t()` memakai teks Anda dulu,
+  lalu teks bawaan, jadi kunci baru dari rilis berikut langsung tampil wajar (bukan `chat.xxx`). Ubah teks hanya di
+  `tema/teks`; salin kunci baru ke sana bila ingin mengubah bunyinya.
+- **Halaman/komponen baru** di `src/tema`/`src/app` (Next.js) atau folder halaman `*.html` (HTML) tidak ikut PR
+  otomatis. Catatan rilis menyebutkannya; salin dari repo template bila Anda menginginkannya.
+- **Kompatibilitas**: fungsi `inti` yang dipakai `tema` (`t`, `useSesi`, `jalurAman`, `Situs.*`, `Komponen.*`, dll.)
+  tidak berubah tanda tangannya dalam satu versi mayor. Perubahan yang memutus hanya terjadi di versi mayor baru dan
+  ditulis di catatan rilis beserta cara pindah.
+
 ## Manual
 
 ```bash

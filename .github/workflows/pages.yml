@@ -52,8 +52,9 @@ jobs:
             fs.writeFileSync(process.argv[1], '/* Demo: toko SumberAI */\nwindow.TOKO_CONFIG = ' +
               JSON.stringify({ apiUrl: process.env.DEMO_API_URL, publishableKey: process.env.DEMO_PK }, null, 2) + ';\n');
           " "$RUNNER_TEMP/demo/config.js"
-          # 404.html demo memakai <base href="/">: di Pages akar demo adalah /mitra-kit/demo/.
-          sed -i 's#<base href="/">#<base href="/mitra-kit/demo/">#' "$RUNNER_TEMP/demo/404.html"
+          # 404.html mencari akarnya sendiri; untuk demo ditetapkan langsung (/mitra-kit/demo/) agar tanpa permintaan coba-coba.
+          sed -i 's#<meta name="toko-akar" content="">#<meta name="toko-akar" content="/mitra-kit/demo/">#' "$RUNNER_TEMP/demo/404.html"
+          grep -q 'content="/mitra-kit/demo/"' "$RUNNER_TEMP/demo/404.html"
           cp -a "$RUNNER_TEMP/demo" docs/.vitepress/dist/demo
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

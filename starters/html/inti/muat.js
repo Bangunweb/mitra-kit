@@ -47,6 +47,7 @@
 
   const halaman = document.body.dataset.halaman || 'tak-ada';
   const berkas = [
+    'inti/teks-bawaan.js',
     'tema/teks.js',
     'tema/ikon.js',
     'tema/tema.js',

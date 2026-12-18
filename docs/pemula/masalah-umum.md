@@ -4,6 +4,10 @@
 
 Kode galat: `origin_not_allowed`. Alamat website belum ada di daftar **Alamat website yang diizinkan**.
 
+Petunjuk lengkap ini hanya tampil di komputer Anda (localhost) atau bila alamat diberi `?debug`
+(contoh `https://toko-ai-anda.vercel.app/?debug`). Pengunjung biasa hanya melihat
+"Toko sedang disiapkan. Silakan coba lagi beberapa saat lagi."
+
 - Tambahkan alamat **persis** seperti di bilah alamat browser (perhatikan `www.` dan `https://`).
 - Tunggu sekitar 30 detik, lalu muat ulang halaman.
 

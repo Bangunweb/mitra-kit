@@ -52,6 +52,10 @@ laju per IP (IPv6 per blok /64), rem daftar/login massal per toko, dan batas kir
   (`connect-src` hanya alamat API toko, `frame-ancestors 'none'`). Perketat bila Anda tidak memakai gaya/skrip inline.
 - `localStorage` menyimpan sesi (default). Bila website Anda memuat skrip pihak ketiga yang tidak tepercaya, pertimbangkan
   `storage: 'session'` atau adapter sendiri.
+- Saat pelanggan keluar, template mencabut kunci "Chat website" di server (`toko.keys.revoke`) lalu menghapus kunci,
+  riwayat, dan pilihan model chat dari `localStorage` (`hapusJejakChat` / `Chat.hapusJejak`). Jejak chat juga dihapus
+  setiap kali halaman dibuka tanpa sesi (keluar di tab lain, sesi kedaluwarsa). Bila Anda membuat halaman chat
+  sendiri, lakukan hal yang sama supaya kunci tidak tertinggal di komputer bersama.
 
 ## CORS
 

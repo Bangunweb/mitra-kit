@@ -261,6 +261,19 @@ lewat Web Locks, membaca ulang storage saat `session_rotated`, dan sinkron antar
 - Pembatas laju per IP + per toko (429 + `Retry-After`), rem anomali (daftar/login massal) per toko.
 - Semua jawaban `Cache-Control: no-store`.
 
+>  Origin bukan pagar keamanan
+Header `Origin` hanya menahan **browser** memakai `pk_live_…` dari website yang belum didaftarkan. Skrip di server bisa
+mengirim `Origin` apa pun, jadi `pk_live_…` tetap dianggap kunci publik. Yang benar-benar menahan penyalahgunaan adalah pembatas
+laju per IP (IPv6 per blok /64), rem daftar/login massal per toko, dan batas kirim email kode verifikasi per toko.
+
+### `X-Client-IP` (kunci rahasia)
+
+- Isi dengan IP pengunjung asli (mis. `CF-Connecting-IP` / bagian pertama `X-Forwarded-For` di server Anda).
+- IP privat/loopback (`127.0.0.1`, `::1`, `10.x`, `192.168.x`) tidak dipakai; server memakai IP server Anda sebagai gantinya
+  (berguna saat `npm run dev`).
+- Pembatas laju yang berlaku **lintas toko** (daftar/masuk dari jaringan yang sama) dihitung **terpisah per toko** untuk
+  panggilan `sk_live_…`, jadi IP palsu di header ini hanya berdampak pada toko Anda sendiri.
+
 ## Yang menjadi tanggung jawab website Anda
 
 - Jangan menaruh `sk_live_…` di kode browser atau variabel `NEXT_PUBLIC_*`.
@@ -270,6 +283,10 @@ lewat Web Locks, membaca ulang storage saat `session_rotated`, dan sinkron antar
   (`connect-src` hanya alamat API toko, `frame-ancestors 'none'`). Perketat bila Anda tidak memakai gaya/skrip inline.
 - `localStorage` menyimpan sesi (default). Bila website Anda memuat skrip pihak ketiga yang tidak tepercaya, pertimbangkan
   `storage: 'session'` atau adapter sendiri.
+- Saat pelanggan keluar, template mencabut kunci "Chat website" di server (`toko.keys.revoke`) lalu menghapus kunci,
+  riwayat, dan pilihan model chat dari `localStorage` (`hapusJejakChat` / `Chat.hapusJejak`). Jejak chat juga dihapus
+  setiap kali halaman dibuka tanpa sesi (keluar di tab lain, sesi kedaluwarsa). Bila Anda membuat halaman chat
+  sendiri, lakukan hal yang sama supaya kunci tidak tertinggal di komputer bersama.
 
 ## CORS
 
@@ -391,7 +408,8 @@ for await (const potongan of toko.ai.chatStream({
 ## Pola di template
 
 `inti/chat` memakai satu kunci bernama **"Chat website"** per pelanggan: kunci lama bernama sama dicabut, kunci baru dibuat
-dan disimpan di `localStorage`. Bila kunci dicabut di tempat lain (401), kunci dibuat ulang sekali.
+dan disimpan di `localStorage`. Bila kunci dicabut di tempat lain (401), kunci dibuat ulang sekali. Saat keluar, kunci
+itu dicabut di server dan kunci serta riwayat chat dihapus dari perangkat (lihat [Sesi & keamanan](./sesi-dan-keamanan)).
 Riwayat percakapan disimpan lokal (60 pesan terakhir); hanya 20 pesan terakhir yang dikirim ke model.
 
 Tampilkan jawaban AI lewat renderer yang meng-escape HTML (`inti/markdown`): blok kode, tebal, miring, daftar, tautan http(s).
@@ -684,6 +702,18 @@ Repo hasil template membawa `.github/workflows/perbarui-template.yml`:
 
 Aktifkan sekali: **Settings → Actions → General → Workflow permissions → Read and write** dan centang
 **Allow GitHub Actions to create and approve pull requests**.
+
+## Teks dan halaman baru
+
+- **Teks**: `tema/teks` milik Anda tidak ikut diperbarui. Karena itu `inti` membawa salinan teks bawaan
+  (`src/inti/teks-bawaan.ts` / `inti/teks-bawaan.js`, dibuat `scripts/sinkron-teks.mjs`). `t()` memakai teks Anda dulu,
+  lalu teks bawaan, jadi kunci baru dari rilis berikut langsung tampil wajar (bukan `chat.xxx`). Ubah teks hanya di
+  `tema/teks`; salin kunci baru ke sana bila ingin mengubah bunyinya.
+- **Halaman/komponen baru** di `src/tema`/`src/app` (Next.js) atau folder halaman `*.html` (HTML) tidak ikut PR
+  otomatis. Catatan rilis menyebutkannya; salin dari repo template bila Anda menginginkannya.
+- **Kompatibilitas**: fungsi `inti` yang dipakai `tema` (`t`, `useSesi`, `jalurAman`, `Situs.*`, `Komponen.*`, dll.)
+  tidak berubah tanda tangannya dalam satu versi mayor. Perubahan yang memutus hanya terjadi di versi mayor baru dan
+  ditulis di catatan rilis beserta cara pindah.
 
 ## Manual
 

@@ -30,7 +30,7 @@ Klik **Deploy** dan tunggu sekitar 1–2 menit.
 
 Vercel memberi alamat seperti `https://toko-ai-anda.vercel.app`. Daftarkan alamat itu di panel:
 **[Daftarkan alamat website](./daftarkan-alamat)**. Sebelum didaftarkan, website menampilkan pesan merah
-"Alamat website ini belum didaftarkan di panel toko."
+"Toko sedang disiapkan" (buka alamatnya dengan `?debug` di belakang untuk melihat petunjuk lengkap).
 
 ::: warning Memasang domain di Vercel
 Boleh memakai domain atau subdomain **lain**: Vercel → **Settings → Domains → Add**, ikuti petunjuk DNS, lalu daftarkan

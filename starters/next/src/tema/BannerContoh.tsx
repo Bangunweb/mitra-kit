@@ -1,6 +1,6 @@
 'use client';
 // Banner atas: mode contoh, atau alamat website belum didaftarkan di panel. MILIK ANDA.
-import { kodeGalat, pesanGalat } from '@/inti/galat';
+import { kodeGalat, modePengembang, pesanGalat } from '@/inti/galat';
 import { useSesi } from '@/inti/sesi';
 import { t } from '@/inti/teks';
 import { Ikon } from './ikon';
@@ -23,10 +23,14 @@ export function BannerContoh() {
             <Ikon nama="peringatan" kelas="ikon-kecil" />
             <span>
               {kodeGalat(galatToko) === 'origin_not_allowed' ? (
-                <>
-                  <strong>{t('galat_origin.judul')}</strong>{' '}
-                  {t('galat_origin.isi', { origin: typeof window !== 'undefined' ? window.location.origin : '' })}
-                </>
+                modePengembang() ? (
+                  <>
+                    <strong>{t('galat_origin.judul')}</strong>{' '}
+                    {t('galat_origin.isi', { origin: window.location.origin })}
+                  </>
+                ) : (
+                  t('galat_origin.pengunjung')
+                )
               ) : (
                 pesanGalat(galatToko)
               )}

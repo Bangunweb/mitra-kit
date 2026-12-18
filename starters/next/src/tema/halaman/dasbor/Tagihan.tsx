@@ -165,7 +165,8 @@ export default function Tagihan() {
 
   const p = data.payment;
   const qr = sumberQr(p);
-  const cadangan = urlAman(p?.fallback_url);
+  // Mode contoh tidak punya halaman bayar sungguhan: tombol disembunyikan.
+  const cadangan = toko.isDemo ? null : urlAman(p?.fallback_url);
   const namaPaket = data.package
     ? paket?.packages.find((x) => x.slug === data.package)?.name || data.package
     : t('tagihan.nominal_bebas');

@@ -121,7 +121,8 @@ Situs.halaman('dasbor-tagihan', async (ctx, isi) => {
               t('tagihan.simpan_qr'),
             )
           : null,
-        p.fallback_url && Situs.urlAman(p.fallback_url)
+        // Mode contoh tidak punya halaman bayar sungguhan: tombol disembunyikan.
+        !toko.isDemo && p.fallback_url && Situs.urlAman(p.fallback_url)
           ? h(
               'a',
               { class: 'tombol tombol-kecil', href: p.fallback_url, target: '_blank', rel: 'noopener' },

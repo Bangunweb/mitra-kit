@@ -28,6 +28,12 @@ const MASA_AKSES_S = 3600;
 const MASA_TAGIHAN_MS = 30 * 60_000;
 const GRACE_ROTASI_MS = 30_000;
 const TOKEN_PER_CHAT = 300;
+/**
+ * Perkiraan "cukup untuk N hari" di mode contoh. Chat contoh hanya memakai 300 token, jadi perkiraan murni dari
+ * pemakaian akan menghasilkan ribuan hari. Mode contoh menganggap pelanggan menghabiskan saldo yang dibeli dalam
+ * 30 hari terakhir dalam ±18 hari (pemakaian contoh yang wajar), kecuali pemakaian sungguhan lebih besar.
+ */
+const HARI_HABIS_CONTOH = 18;
 
 interface PenggunaD {
   id: number;
@@ -171,12 +177,16 @@ export function buatBackendContoh(simpan: SimpanSinkron | null): BackendContoh {
     const pakai7 = s.usage
       .filter((x) => x.uid === u.id && x.t > Date.now() - 7 * 86_400_000)
       .reduce((a, x) => a + x.tokens, 0);
+    const beli30 = s.orders
+      .filter((o) => o.uid === u.id && o.status === 'paid' && (o.paid ?? o.created) > Date.now() - 30 * 86_400_000)
+      .reduce((a, o) => a + o.tokens, 0);
+    const harian = Math.max(pakai7 / 7, beli30 / HARI_HABIS_CONTOH);
     const rp = Math.floor(u.tokens / TOKEN_PER_RUPIAH);
     return {
       tokens: u.tokens,
       rupiah: rp,
       display: rupiah(rp),
-      days_left: pakai7 > 0 ? Math.floor(u.tokens / (pakai7 / 7)) : null,
+      days_left: pakai7 > 0 && harian > 0 ? Math.round(u.tokens / harian) : null,
     };
   };
   const pelanggan = (s: StateD, u: PenggunaD): Customer => ({
@@ -224,6 +234,7 @@ export function buatBackendContoh(simpan: SimpanSinkron | null): BackendContoh {
             qris_expires_at: iso(o.created + MASA_TAGIHAN_MS),
             merchant_name: demoStore.name,
             nmid: null,
+            // Host .invalid: halaman ini tidak ada. Template menyembunyikan tombolnya di mode contoh (toko.isDemo).
             fallback_url: `${DEMO_API_URL}/bayar/${o.id}`,
           }
         : null,

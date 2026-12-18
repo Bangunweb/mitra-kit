@@ -78,6 +78,21 @@ describe('alur CLI', () => {
     expect(ui.log.join('\n')).toContain('Node.js 18');
   });
 
+  it('Node 18/19: --template next ditolak dengan pesan jelas, tanpa --template memakai HTML', async () => {
+    const ui = uiTiruan([], true);
+    expect(
+      await jalankan(
+        lingkungan({ ui, versiNode: '18.20.4', argv: ['toko-lama', '--template', 'next', '--no-login', '--yes'] }),
+      ),
+    ).toBe(1);
+    expect(ui.log.join('\n')).toContain('Node.js 20.9');
+    const ui2 = uiTiruan([], true);
+    const l = lingkungan({ ui: ui2, versiNode: '18.20.4', argv: ['toko-lama2', '--no-login', '--yes'] });
+    expect(await jalankan(l)).toBe(0);
+    expect(ui2.log.join('\n')).toContain('Memakai template HTML');
+    expect(existsSync(join(l.cwd, 'toko-lama2', 'config.js'))).toBe(true);
+  });
+
   it('--no-login --yes: proyek Next mode contoh, env kosong, dependensi dipasang dengan pm yang dipakai', async () => {
     const ui = uiTiruan([], true);
     const l = lingkungan({

@@ -71,11 +71,21 @@ export function Kaki() {
                 </a>
               </li>
             ) : null}
+            <li>
+              <Link href="/syarat">{t('legal.syarat_judul')}</Link>
+            </li>
+            <li>
+              <Link href="/privasi">{t('legal.privasi_judul')}</Link>
+            </li>
           </ul>
         </div>
       </div>
       <div className="kaki-bawah">
-        <div className="wadah">{t('kaki.hak_cipta', { tahun: new Date().getFullYear(), toko: store?.name || '' })}</div>
+        <div className="wadah">
+          {store?.name
+            ? t('kaki.hak_cipta', { tahun: new Date().getFullYear(), toko: store.name })
+            : t('kaki.hak_cipta_tanpa_nama', { tahun: new Date().getFullYear() })}
+        </div>
       </div>
     </footer>
   );

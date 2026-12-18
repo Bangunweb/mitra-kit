@@ -25,7 +25,8 @@ for await (const potongan of toko.ai.chatStream({
 ## Pola di template
 
 `inti/chat` memakai satu kunci bernama **"Chat website"** per pelanggan: kunci lama bernama sama dicabut, kunci baru dibuat
-dan disimpan di `localStorage`. Bila kunci dicabut di tempat lain (401), kunci dibuat ulang sekali.
+dan disimpan di `localStorage`. Bila kunci dicabut di tempat lain (401), kunci dibuat ulang sekali. Saat keluar, kunci
+itu dicabut di server dan kunci serta riwayat chat dihapus dari perangkat (lihat [Sesi & keamanan](./sesi-dan-keamanan)).
 Riwayat percakapan disimpan lokal (60 pesan terakhir); hanya 20 pesan terakhir yang dikirim ke model.
 
 Tampilkan jawaban AI lewat renderer yang meng-escape HTML (`inti/markdown`): blok kode, tebal, miring, daftar, tautan http(s).

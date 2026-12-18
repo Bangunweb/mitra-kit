@@ -23,6 +23,23 @@ export function pesanGalat(e: unknown): string {
   return CADANGAN.internal;
 }
 
+/**
+ * true bila petunjuk teknis (mis. "daftarkan alamat di panel") boleh tampil: dibuka dari komputer pengembang
+ * (localhost, 127.x, [::1], *.local) atau dengan ?debug di alamat. Pengunjung biasa cukup melihat pesan umum.
+ */
+export function modePengembang(): boolean {
+  if (typeof window === 'undefined') return false;
+  const host = window.location.hostname;
+  return (
+    host === 'localhost' ||
+    host === '[::1]' ||
+    /^127\./.test(host) ||
+    host.endsWith('.localhost') ||
+    host.endsWith('.local') ||
+    new URLSearchParams(window.location.search).has('debug')
+  );
+}
+
 /** Galat per isian (422): { email: '...', password: '...' }. */
 export function galatIsian(e: unknown): Record<string, string> {
   return isTokoError(e) && e.fields ? e.fields : {};

@@ -99,6 +99,15 @@ export default function Daftar() {
             <input type="checkbox" id="setuju" name="setuju" />
             <span>{t('daftar.setuju', { toko: store?.name || '' })}</span>
           </label>
+          <p className="kecil redup tautan-legal">
+            <a href="/syarat" target="_blank" rel="noopener">
+              {t('legal.syarat_judul')}
+            </a>
+            {' · '}
+            <a href="/privasi" target="_blank" rel="noopener">
+              {t('legal.privasi_judul')}
+            </a>
+          </p>
           {fields.setuju ? <div className="isian-galat">{fields.setuju}</div> : null}
         </div>
         <Tombol type="submit" varian="utama" besar penuh sibuk={sibuk}>

@@ -5,6 +5,7 @@ import type { SessionInfo, Store, Toko } from '@bangunweb/toko';
 import { usePathname, useRouter } from 'next/navigation';
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { warnaMerek } from './alamat';
+import { cabutKunciChat, hapusJejakChat } from './chat';
 import { tokoBrowser } from './toko';
 
 interface NilaiSesi {
@@ -37,8 +38,12 @@ export function SesiProvider({ storeAwal, children }: { storeAwal: Store | null;
     async (semua = false) => {
       sedangKeluar.current = true;
       try {
+        // Kunci chat (rahasia penuh) dicabut dulu selagi sesi masih ada, lalu jejak chat dihapus dari perangkat.
+        const id = toko.auth.session()?.customer.id;
+        if (id) await cabutKunciChat(toko, id);
         await toko.auth.logout({ all: semua });
       } finally {
+        hapusJejakChat(toko);
         router.replace('/');
         // Lepas penanda sesudah navigasi berjalan.
         setTimeout(() => {
@@ -52,11 +57,16 @@ export function SesiProvider({ storeAwal, children }: { storeAwal: Store | null;
   useEffect(() => {
     let hidup = true;
     toko.auth.ready().then((s) => {
+      if (!s) hapusJejakChat(toko);
       if (!hidup) return;
       setSesi(s);
       setSiap(true);
     });
-    const lepas = toko.auth.onChange((s) => setSesi(s));
+    // Sesi berakhir (keluar di tab lain / kedaluwarsa) → jejak chat ikut dihapus.
+    const lepas = toko.auth.onChange((s) => {
+      if (!s) hapusJejakChat(toko);
+      setSesi(s);
+    });
     // Selalu cek toko dari browser: memastikan origin terdaftar dan data terbaru.
     toko.store
       .get()

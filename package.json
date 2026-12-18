@@ -22,7 +22,7 @@
     "release": "pnpm build && changeset publish",
     "vendor": "pnpm --filter @bangunweb/toko build && node scripts/sinkron-versi.mjs",
     "test:prism": "pnpm --filter @bangunweb/toko test:prism",
-    "cek": "node scripts/sinkron-gaya.mjs --cek && node scripts/llms-full.mjs --cek && node scripts/cek-html.mjs",
+    "cek": "node scripts/sinkron-gaya.mjs --cek && node scripts/sinkron-teks.mjs --cek && node scripts/llms-full.mjs --cek && node scripts/cek-html.mjs",
     "e2e": "pnpm --filter mitra-kit-e2e test",
     "docs": "pnpm --filter mitra-kit-docs dev"
   },

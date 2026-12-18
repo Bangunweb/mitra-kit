@@ -11,11 +11,11 @@ export function Logo({ store }: { store: Store | null }) {
       {gambar ? (
         // biome-ignore lint/performance/noImgElement: logo dari server toko, ukuran kecil
         <img src={gambar} alt="" width={32} height={32} />
-      ) : (
+      ) : nama.trim() ? (
         <span className="logo-huruf" aria-hidden="true">
-          {(nama.trim()[0] || '').toUpperCase()}
+          {nama.trim()[0].toUpperCase()}
         </span>
-      )}
+      ) : null}
       <span>{nama}</span>
     </Link>
   );

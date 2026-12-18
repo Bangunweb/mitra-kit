@@ -3,20 +3,56 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <!-- Halaman 404 bisa tampil di alamat mana pun, jadi memakai akar situs "/". Bila situs ada di subfolder
-       (mis. /toko/), ganti href di bawah menjadi "/toko/". -->
-  <base href="/">
+  <!-- Halaman 404 bisa tampil di alamat mana pun, jadi akar situs dicari otomatis (berfungsi juga di subfolder,
+       mis. GitHub Pages /nama-repo/). Bila ingin menetapkan sendiri, isi content di bawah, mis. "/toko/". -->
+  <meta name="toko-akar" content="">
   <title>Tidak ditemukan</title>
   <meta name="description" content="">
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#1f4fd8">
-  <link rel="icon" href="favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="tema/gaya.css">
-  <script src="config.js"></script>
-  <script src="inti/muat.js" defer></script>
+  <script>
+    // Cari akar situs: folder terdekat (mulai dari "/") yang berisi inti/muat.js, lalu muat gaya, config, dan pemuat.
+    (async () => {
+      const paksa = document.querySelector('meta[name="toko-akar"]')?.content.trim();
+      const bagian = location.pathname.split('/').filter(Boolean).slice(0, 3);
+      const calon = paksa
+        ? [paksa.replace(/\/?$/, '/')]
+        : ['/', ...bagian.map((_, i) => `/${bagian.slice(0, i + 1).join('/')}/`)];
+      let akar = calon[0];
+      if (!paksa) {
+        for (const c of calon) {
+          try {
+            const r = await fetch(`${c}inti/muat.js`, { method: 'HEAD', cache: 'no-store' });
+            if (r.ok) {
+              akar = c;
+              break;
+            }
+          } catch {
+            // coba calon berikutnya
+          }
+        }
+      }
+      const base = document.createElement('base');
+      base.href = akar;
+      document.head.prepend(base);
+      const ikon = document.createElement('link');
+      ikon.rel = 'icon';
+      ikon.href = `${akar}favicon.svg`;
+      const gaya = document.createElement('link');
+      gaya.rel = 'stylesheet';
+      gaya.href = `${akar}tema/gaya.css`;
+      document.head.append(ikon, gaya);
+      for (const b of ['config.js', 'inti/muat.js']) {
+        const s = document.createElement('script');
+        s.src = akar + b;
+        s.async = false; // berurutan: config.js dulu
+        document.head.append(s);
+      }
+    })();
+  </script>
 </head>
 <body data-halaman="tak-ada" data-meta="tak_ada">
   <main id="isi">

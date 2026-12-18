@@ -54,7 +54,7 @@ if (iZip > 0) {
   mkdirSync(kerja, { recursive: true });
   cpSync(tujuan, akarZip, {
     recursive: true,
-    filter: (p) => !/(^|\/)(\.github|\.git|package\.json|AGENTS\.md)$/.test(p.slice(tujuan.length)),
+    filter: (p) => !/(^|\/)(\.github|\.git|package\.json)$/.test(p.slice(tujuan.length)),
   });
   rmSync(zip, { force: true });
   execFileSync('zip', ['-qr', zip, 'toko-html'], { cwd: kerja });

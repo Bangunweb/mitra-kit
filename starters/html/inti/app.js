@@ -12,6 +12,8 @@
 (() => {
   const AKAR = window.TOKO_AKAR || new URL('./', location.href).href;
   const TEKS = window.TEKS || {};
+  // Teks bawaan inti: dipakai bila kunci belum ada di tema/teks.js (mis. sesudah pembaruan template).
+  const TEKS_BAWAAN = window.TEKS_BAWAAN || {};
   const IKON = window.TOKO_IKON || {};
   const TEMA = window.TOKO_TEMA || {};
   const SVG = 'http://www.w3.org/2000/svg';
@@ -20,7 +22,9 @@
 
   /** t('masuk.judul', { toko: 'X' }) → teks dengan {toko} diganti. */
   function t(jalur, isi) {
-    let nilai = jalur.split('.').reduce((o, k) => (o && o[k] !== undefined ? o[k] : undefined), TEKS);
+    const ambil = (akar) => jalur.split('.').reduce((o, k) => (o && o[k] !== undefined ? o[k] : undefined), akar);
+    let nilai = ambil(TEKS);
+    if (nilai === undefined) nilai = ambil(TEKS_BAWAAN);
     if (nilai === undefined) return jalur;
     if (typeof nilai !== 'string') return nilai;
     if (isi) {
@@ -102,10 +106,21 @@
   /** ?ke= hanya boleh jalur relatif di situs ini (mencegah open redirect). */
   function jalurAman(ke, cadangan) {
     if (!ke || typeof ke !== 'string') return cadangan;
-    if (/^[a-z][a-z0-9+.-]*:/i.test(ke) || ke.startsWith('//') || ke.startsWith('/') || ke.includes('\\')) {
+    // Karakter kontrol/spasi ditolak: browser membuang tab/baris baru dari URL.
+    for (const c of ke) {
+      const k = c.codePointAt(0);
+      if (k < 0x20 || (k >= 0x7f && k <= 0x9f)) return cadangan;
+    }
+    if (/\s/.test(ke) || ke.includes('\\')) return cadangan;
+    if (/^[a-z][a-z0-9+.-]*:/i.test(ke) || ke.startsWith('/')) return cadangan;
+    // Hasil akhir wajib tetap di bawah akar situs ini (tanpa '//' hasil '../'); dikembalikan dalam bentuk ternormalkan.
+    try {
+      const u = new URL(ke, AKAR);
+      if (!u.href.startsWith(AKAR) || u.pathname.includes('//')) return cadangan;
+      return u.href.slice(AKAR.length) || cadangan;
+    } catch {
       return cadangan;
     }
-    return ke;
   }
 
   function urlAman(u) {
@@ -250,7 +265,9 @@
       { class: 'logo', href: tautan('') },
       gambar
         ? h('img', { src: gambar, alt: '', width: 32, height: 32 })
-        : h('span', { class: 'logo-huruf', 'aria-hidden': 'true' }, (nama.trim()[0] || '').toUpperCase()),
+        : nama.trim()
+          ? h('span', { class: 'logo-huruf', 'aria-hidden': 'true' }, nama.trim()[0].toUpperCase())
+          : null,
       h('span', null, nama),
     );
   }
@@ -364,12 +381,29 @@
             h('li', null, h('a', { href: tautan('dasbor/') }, t('nav.dasbor'))),
           ),
         ),
-        h('div', null, h('h3', null, t('kaki.bantuan')), h('ul', null, kontak)),
+        h(
+          'div',
+          null,
+          h('h3', null, t('kaki.bantuan')),
+          h(
+            'ul',
+            null,
+            kontak,
+            h('li', null, h('a', { href: tautan('syarat/') }, t('legal.syarat_judul'))),
+            h('li', null, h('a', { href: tautan('privasi/') }, t('legal.privasi_judul'))),
+          ),
+        ),
       ),
       h(
         'div',
         { class: 'kaki-bawah' },
-        h('div', { class: 'wadah' }, t('kaki.hak_cipta', { tahun: new Date().getFullYear(), toko: s.name || '' })),
+        h(
+          'div',
+          { class: 'wadah' },
+          s.name
+            ? t('kaki.hak_cipta', { tahun: new Date().getFullYear(), toko: s.name })
+            : t('kaki.hak_cipta_tanpa_nama', { tahun: new Date().getFullYear() }),
+        ),
       ),
     );
   }
@@ -502,6 +536,8 @@
 
     // Sesi lebih dulu (cepat, dari storage) agar halaman dasbor bisa langsung dialihkan bila belum masuk.
     await toko.auth.ready();
+    // Tanpa sesi → jangan tinggalkan kunci/riwayat chat di perangkat (komputer bersama).
+    if (!toko.auth.isLoggedIn()) window.Chat?.hapusJejak(toko);
     if (wajibMasuk && !toko.auth.isLoggedIn()) {
       location.replace(tautan(`masuk/?ke=${encodeURIComponent(jalurSekarang())}`));
       return;
@@ -551,6 +587,7 @@
 
     // Keluar di tab lain → tinggalkan halaman dasbor.
     toko.auth.onChange((s) => {
+      if (!s) window.Chat?.hapusJejak(toko);
       if (!s && wajibMasuk && !window.Situs.sedangKeluar) location.replace(tautan('masuk/'));
     });
 
@@ -565,12 +602,27 @@
     TEMA.sesudahRender?.(body.dataset.halaman, ctx);
   }
 
+  /** Petunjuk teknis hanya untuk pengembang: localhost/127.x/[::1]/*.local atau ?debug di alamat. */
+  function modePengembang() {
+    const host = location.hostname;
+    return (
+      host === 'localhost' ||
+      host === '[::1]' ||
+      /^127\./.test(host) ||
+      host.endsWith('.localhost') ||
+      host.endsWith('.local') ||
+      param.has('debug')
+    );
+  }
+
   function bannerGalat(e) {
     const asal = location.origin;
-    const teks =
-      e && e.code === 'origin_not_allowed'
+    let teks = [Galat.pesan(e)];
+    if (e && e.code === 'origin_not_allowed') {
+      teks = modePengembang()
         ? [h('strong', null, t('galat_origin.judul')), ' ', t('galat_origin.isi', { origin: asal })]
-        : [Galat.pesan(e)];
+        : [t('galat_origin.pengunjung')];
+    }
     return h(
       'div',
       { class: 'banner banner-galat', role: 'alert' },
