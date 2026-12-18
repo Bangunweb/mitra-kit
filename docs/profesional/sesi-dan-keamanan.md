@@ -29,6 +29,20 @@ lewat Web Locks, membaca ulang storage saat `session_rotated`, dan sinkron antar
 - Pembatas laju per IP + per toko (429 + `Retry-After`), rem anomali (daftar/login massal) per toko.
 - Semua jawaban `Cache-Control: no-store`.
 
+::: warning Origin bukan pagar keamanan
+Header `Origin` hanya menahan **browser** memakai `pk_live_…` dari website yang belum didaftarkan. Skrip di server bisa
+mengirim `Origin` apa pun, jadi `pk_live_…` tetap dianggap kunci publik. Yang benar-benar menahan penyalahgunaan adalah pembatas
+laju per IP (IPv6 per blok /64), rem daftar/login massal per toko, dan batas kirim email kode verifikasi per toko.
+:::
+
+### `X-Client-IP` (kunci rahasia)
+
+- Isi dengan IP pengunjung asli (mis. `CF-Connecting-IP` / bagian pertama `X-Forwarded-For` di server Anda).
+- IP privat/loopback (`127.0.0.1`, `::1`, `10.x`, `192.168.x`) tidak dipakai; server memakai IP server Anda sebagai gantinya
+  (berguna saat `npm run dev`).
+- Pembatas laju yang berlaku **lintas toko** (daftar/masuk dari jaringan yang sama) dihitung **terpisah per toko** untuk
+  panggilan `sk_live_…`, jadi IP palsu di header ini hanya berdampak pada toko Anda sendiri.
+
 ## Yang menjadi tanggung jawab website Anda
 
 - Jangan menaruh `sk_live_…` di kode browser atau variabel `NEXT_PUBLIC_*`.
