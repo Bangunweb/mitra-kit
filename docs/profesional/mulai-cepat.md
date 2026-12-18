@@ -2,6 +2,12 @@
 
 ## Opsi A — CLI (disarankan)
 
+::: tip Butuh Node.js
+CLI dan template Next.js butuh **Node.js 20.9 atau lebih baru** (unduh versi LTS di [nodejs.org](https://nodejs.org)).
+Cek dengan `node -v`. Bila muncul `npx: command not found`, Node.js belum terpasang. Tanpa Node.js? Pakai
+[ZIP siap pakai](../pemula/cara-tercepat-zip) atau [Deploy 1 klik](../pemula/deploy-vercel).
+:::
+
 ```bash
 npx create-bangunweb-toko@latest toko-saya
 ```

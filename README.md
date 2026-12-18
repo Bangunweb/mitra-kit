@@ -26,7 +26,7 @@
 |---|---|---|
 | **1. Unduh ZIP** | pemula, tanpa koding | Panel mitra → Saluran → Website sendiri → **Unduh ZIP siap pakai** → unggah ke cPanel / Netlify Drop / GitHub Pages. Kunci toko sudah terisi. [Panduan](https://bangunweb.github.io/mitra-kit/pemula/cara-tercepat-zip) |
 | **2. Deploy 1 klik** | pemula–menengah | Tombol **Deploy ke Vercel / Netlify** di atas → isi alamat API + kunci publik dari panel. [Panduan](https://bangunweb.github.io/mitra-kit/pemula/deploy-vercel) |
-| **3. CLI** | pengembang, agen AI | `npx create-bangunweb-toko@latest` → login kode perangkat → pilih toko → `.env.local` terisi otomatis. [Mulai cepat](https://bangunweb.github.io/mitra-kit/profesional/mulai-cepat) |
+| **3. CLI** | pengembang, agen AI | `npx create-bangunweb-toko@latest` → login kode perangkat → pilih toko → `.env.local` terisi otomatis. Butuh Node.js 20.9+ ([nodejs.org](https://nodejs.org), versi LTS). [Mulai cepat](https://bangunweb.github.io/mitra-kit/profesional/mulai-cepat) |
 
 Sesudah online: daftarkan alamat website di panel, lalu (opsional) alihkan alamat toko ke website baru Anda.
 Toko memakai domain sendiri? Domain itu tetap alamat API toko: jangan ubah DNS-nya, pasang website di alamat lain
