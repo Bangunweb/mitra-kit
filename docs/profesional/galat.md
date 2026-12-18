@@ -13,7 +13,7 @@ yang tidak dikenal seperti `internal`.
 | `invalid_credentials` | 401 | Email/sandi salah | Tampilkan pesan |
 | `invalid_code` | 400/422 | Kode verifikasi/Google salah | Minta ulang |
 | `invalid_token` | 400 | Tautan atur sandi salah/kedaluwarsa | Arahkan ke lupa sandi |
-| `email_taken` | 422 | Email sudah terdaftar | Arahkan ke masuk |
+| `email_taken` | 409 | Email sudah terdaftar (daftar ulang dengan sandi yang sama dalam 30 menit justru dijawab 201 + sesi) | Arahkan ke masuk |
 | `email_unverified` | 403 | Wajib verifikasi email (beli, kunci) | Arahkan ke `/verifikasi` |
 | `already_verified` | 409 | Email sudah terverifikasi | Lanjut ke dasbor |
 | `account_disabled` | 403 | Akun dinonaktifkan | Tampilkan pesan |

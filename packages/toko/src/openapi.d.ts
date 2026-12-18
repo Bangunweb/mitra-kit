@@ -87,6 +87,11 @@ export interface paths {
          *     tautan `<verify_url>?code=…` bila mitra mengisi alamat verifikasi di panel (hanya saat website sendiri
          *     aktif; selain itu tautan ke halaman verifikasi tema bawaan).
          *     Belum verifikasi = boleh lihat dasbor, belum boleh beli / buat kunci (`email_unverified`).
+         *     Email kode dikirim sesudah jawaban terkirim, jadi lambatnya gerbang email tidak memperlambat permintaan ini.
+         *
+         *     **Aman diulang**: bila jawaban pertama hilang (timeout / jaringan putus) padahal akun sudah dibuat,
+         *     kirim ulang permintaan yang sama. Email + sandi yang sama untuk akun yang dibuat ≤ 30 menit lalu dijawab
+         *     `201` dengan sesi baru (setara login) dan tidak memakai kuota daftar. Sandi berbeda / akun lebih lama → `409 email_taken`.
          */
         post: operations["register"];
         delete?: never;
@@ -1072,7 +1077,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Terdaftar dan langsung masuk */
+            /** @description Terdaftar dan langsung masuk (juga untuk daftar ulang yang sah, lihat di atas) */
             201: {
                 headers: {
                     [name: string]: unknown;

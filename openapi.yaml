@@ -153,6 +153,11 @@ paths:
         tautan `<verify_url>?code=…` bila mitra mengisi alamat verifikasi di panel (hanya saat website sendiri
         aktif; selain itu tautan ke halaman verifikasi tema bawaan).
         Belum verifikasi = boleh lihat dasbor, belum boleh beli / buat kunci (`email_unverified`).
+        Email kode dikirim sesudah jawaban terkirim, jadi lambatnya gerbang email tidak memperlambat permintaan ini.
+
+        **Aman diulang**: bila jawaban pertama hilang (timeout / jaringan putus) padahal akun sudah dibuat,
+        kirim ulang permintaan yang sama. Email + sandi yang sama untuk akun yang dibuat ≤ 30 menit lalu dijawab
+        `201` dengan sesi baru (setara login) dan tidak memakai kuota daftar. Sandi berbeda / akun lebih lama → `409 email_taken`.
       requestBody:
         required: true
         content:
@@ -168,7 +173,7 @@ paths:
                 source: { type: string, maxLength: 30, pattern: '^[a-z0-9_-]+$', description: 'kanal promosi, mis. nilai ?dari= (opsional)' }
       responses:
         '201':
-          description: Terdaftar dan langsung masuk
+          description: Terdaftar dan langsung masuk (juga untuk daftar ulang yang sah, lihat di atas)
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Session' }

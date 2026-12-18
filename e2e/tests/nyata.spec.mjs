@@ -86,6 +86,34 @@ test('nyata: daftar akun baru → belum terverifikasi → tidak bisa beli', asyn
   expect(galat.filter((g) => !/status of 4(03|22)/.test(g))).toEqual([]);
 });
 
+test('nyata: daftar yang jawabannya hilang diulang otomatis → tetap masuk', async ({ page }, info) => {
+  test.skip(!E.EMAIL_BARU, 'EMAIL_BARU kosong');
+  const galat = await siapNyata(page, info);
+  const email = E.EMAIL_BARU.replace('@', `+hilang-${info.project.metadata.starter}@`);
+  // Permintaan daftar PERTAMA sampai ke server (akun dibuat), tetapi jawabannya diputus sebelum ke browser.
+  const status = [];
+  await page.route('**/toko/v1/auth/register', async (route) => {
+    if (route.request().method() !== 'POST') return route.continue();
+    const res = await route.fetch();
+    status.push(res.status());
+    if (status.length === 1) return route.abort('failed');
+    return route.fulfill({ response: res });
+  });
+  await page.goto('daftar/');
+  await page.getByLabel('Nama').fill('Uji Mitra Kit');
+  await page.getByLabel('Email').fill(email);
+  await page.getByLabel('Sandi', { exact: true }).fill('SandiUji-12345');
+  await page.getByLabel('Ulangi sandi').fill('SandiUji-12345');
+  await page.getByLabel(/Saya setuju/).check();
+  await page.getByRole('button', { name: 'Buat akun' }).click();
+  await expect(page).toHaveURL(/verifikasi/);
+  await expect(page.getByText(email)).toBeVisible();
+  // Dua-duanya 201: yang kedua = daftar ulang sah (sesi), bukan 409 email_taken.
+  expect(status).toEqual([201, 201]);
+  await keluar(page);
+  expect(galat.filter((g) => !/ERR_FAILED|net::|Failed to (fetch|load)|status of 403/.test(g))).toEqual([]);
+});
+
 test('nyata: tagihan QRIS tampil lalu dibatalkan; kunci dibuat lalu dicabut', async ({ page }, info) => {
   test.skip(!E.AKUN_EMAIL, 'AKUN_EMAIL kosong');
   const galat = await siapNyata(page, info);

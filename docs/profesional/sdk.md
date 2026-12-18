@@ -63,6 +63,10 @@ const lepas = toko.auth.onChange((s) => render(s)); // termasuk perubahan dari t
 await toko.auth.ready();  // tunggu storage async dimuat
 ```
 
+`register` aman diulang: bila jawabannya hilang (`timeout` / `network_error`) padahal akun sudah dibuat, panggil
+`register` lagi dengan email + sandi yang sama. Dalam 30 menit server menjawab sesi baru (bukan `email_taken`) dan
+tidak memakai kuota daftar. SDK sendiri tidak mengulang POST otomatis.
+
 ## `toko.me`
 
 ```ts

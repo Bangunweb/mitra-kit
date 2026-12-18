@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { galatIsian, pesanGalat } from '@/inti/galat';
+import { galatIsian, kodeGalat, pesanGalat } from '@/inti/galat';
 import { useSesi } from '@/inti/sesi';
 import { t } from '@/inti/teks';
 import { Isian, Pesan } from '../Isian';
@@ -53,7 +53,16 @@ export default function Daftar() {
     if (Object.keys(g).length) return;
     setSibuk(true);
     try {
-      await toko.auth.register({ name, email, password, referral: ref || undefined, source: dari || undefined });
+      const isian = { name, email, password, referral: ref || undefined, source: dari || undefined };
+      try {
+        await toko.auth.register(isian);
+      } catch (err) {
+        // Jawaban hilang (server lambat/jaringan putus) padahal akun mungkin sudah dibuat:
+        // daftar ulang dengan sandi sama dijawab sesi oleh server (bukan "email sudah terdaftar").
+        const k = kodeGalat(err);
+        if (k !== 'timeout' && k !== 'network_error') throw err;
+        await toko.auth.register(isian);
+      }
       sessionStorage.removeItem('toko-ref');
       sessionStorage.removeItem('toko-dari');
       router.replace('/verifikasi');
