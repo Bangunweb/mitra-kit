@@ -6,9 +6,15 @@ Cara ini **tanpa koding dan tanpa mengetik kunci**. ZIP dari panel sudah berisi 
 
 Buka panel mitra → **Saluran** → **Website sendiri** → kartu **Mulai dalam 3 langkah** → **HTML polos** → tombol **Unduh ZIP siap pakai**.
 
-::: tip Menu belum ada?
-Fitur Website sendiri dibuka bertahap. Bila menu **Website sendiri** belum muncul di panel toko Anda, tanyakan di grup mitra.
+::: tip Letak menu
+Menu **Website sendiri** tersedia untuk semua mitra, di sub-tab **Saluran** (bukan di Beranda panel).
 :::
+
+<div class="video-tutorial">
+<video controls preload="none" playsinline poster="https://bangunweb.com/video/mitra-website-sendiri-v1.jpg" src="https://bangunweb.com/video/mitra-website-sendiri-v1.mp4" aria-label="Video tutorial Website sendiri"></video>
+</div>
+
+Seluruh langkah halaman ini dalam video 1,5 menit. Tidak bisa diputar? Buka [halaman videonya](https://bangunweb.com/video/mitra-website-sendiri?dari=docs-mitra-kit).
 
 ![Kartu Mulai dalam 3 langkah](/gambar/panel-langkah.png)
 

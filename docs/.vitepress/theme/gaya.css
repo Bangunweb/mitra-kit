@@ -72,3 +72,17 @@
     padding-top: 8px;
   }
 }
+
+/* Video tutorial (vertikal 9:16) dari bangunweb.com/video. */
+.vp-doc .video-tutorial {
+  margin: 16px 0 8px;
+}
+.vp-doc .video-tutorial video {
+  display: block;
+  width: 100%;
+  max-width: 320px;
+  aspect-ratio: 9 / 16;
+  border-radius: 12px;
+  border: 1px solid var(--vp-c-divider);
+  background: #11131c;
+}

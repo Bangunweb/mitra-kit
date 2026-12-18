@@ -14,6 +14,7 @@ Or deploy the Next.js template in one click:
 [Vercel](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FBangunweb%2Ftoko-next&env=NEXT_PUBLIC_TOKO_API_URL,NEXT_PUBLIC_TOKO_KEY) ·
 [Netlify](https://app.netlify.com/start/deploy?repository=https://github.com/Bangunweb/toko-next).
 Then add your site's origin in the partner panel (**Saluran → Website sendiri → Alamat website yang diizinkan**).
+Video walkthrough (Indonesian with subtitles, 1.5 min): [bangunweb.com/en/video/mitra-website-sendiri](https://bangunweb.com/en/video/mitra-website-sendiri?dari=docs-mitra-kit-en).
 
 Store on its own domain (e.g. `yourstore.com`)? That domain stays the store's API address (`/toko/v1`), AI gateway (`/v1`),
 QRIS payment page, and Google sign-in. Do **not** point its DNS (or `www.`) to your new hosting: host the site on another

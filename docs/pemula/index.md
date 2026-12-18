@@ -6,6 +6,16 @@ dan tetap tersambung penuh ke akun mitra Anda.
 
 ![Menu Website sendiri di panel mitra](/gambar/panel-utuh.png)
 
+## Tonton dulu (1,5 menit)
+
+Video langkah demi langkah: unduh ZIP dari panel, unggah ke hosting gratis, daftarkan alamat, lalu pilih Website sendiri.
+
+<div class="video-tutorial">
+<video controls preload="none" playsinline poster="https://bangunweb.com/video/mitra-website-sendiri-v1.jpg" src="https://bangunweb.com/video/mitra-website-sendiri-v1.mp4" aria-label="Video tutorial Website sendiri"></video>
+</div>
+
+Tidak bisa diputar? Buka [halaman videonya](https://bangunweb.com/video/mitra-website-sendiri?dari=docs-mitra-kit).
+
 ## Apa yang tetap diurus BangunWeb
 
 Anda hanya mengurus tampilan. Semua yang menyangkut uang dan AI tetap berjalan dari akun mitra:
@@ -40,6 +50,6 @@ Baca **[Toko dengan domain sendiri](./domain-sendiri)** sebelum mengatur hosting
 :::
 
 ::: tip Belum punya toko AI?
-Buat dulu di [bangunweb.com/akun/mitra](https://bangunweb.com/akun/mitra). Fitur Website sendiri dibuka bertahap; bila menu
-belum muncul di toko Anda, tanyakan di grup mitra.
+Buat dulu di [bangunweb.com/akun/mitra](https://bangunweb.com/akun/mitra). Fitur Website sendiri tersedia untuk semua
+mitra di menu **Saluran → Website sendiri**.
 :::

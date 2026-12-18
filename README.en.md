@@ -15,7 +15,8 @@ npx create-bangunweb-toko@latest my-store
 Choose **Next.js** or **plain HTML**, sign in with a device code, pick your store, and the CLI writes `.env.local` /
 `config.js` for you. Or use the **Deploy to Vercel / Netlify** buttons in the main README, or download the ready-made HTML
 ZIP from the partner panel (Saluran → Website sendiri).
-The “Website sendiri” menu is being rolled out gradually; if your panel does not show it yet, ask in the partner group.
+The “Website sendiri” menu is available to every partner. Video walkthrough (Indonesian, 1.5 min):
+[bangunweb.com/video/mitra-website-sendiri](https://bangunweb.com/en/video/mitra-website-sendiri?dari=github-readme-en).
 
 ## SDK
 
