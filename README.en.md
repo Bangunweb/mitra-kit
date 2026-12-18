@@ -16,6 +16,9 @@ Choose **Next.js** or **plain HTML**, sign in with a device code, pick your stor
 `config.js` for you. Or use the **Deploy to Vercel / Netlify** buttons in the main README, or download the ready-made HTML
 ZIP from the partner panel (Saluran → Website sendiri).
 
+> **npm status:** `@bangunweb/toko` and `create-bangunweb-toko` are awaiting publication on npm. Until then the Deploy buttons and
+> the HTML ZIP work fully (the Next template installs the SDK from the GitHub Release asset), but `npx` does not yet.
+
 ## SDK
 
 ```ts

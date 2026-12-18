@@ -2,7 +2,9 @@
 // - tanpa node_modules/.next/out/.env*.local
 // - versi "workspace:" diganti "^<versi SDK>"
 // - toko-html: juga membuat ZIP siap unggah (folder akar "toko-html/") bila --zip <berkas>
-// Pakai: node scripts/siapkan-template.mjs next|html <folder-keluar> [--zip toko-html.zip]
+// - --sdk <spesifikasi>: ganti versi "workspace:" dengan spesifikasi lain, mis. URL tarball aset GitHub Release
+//   (dipakai selama @bangunweb/toko belum terbit di npm, supaya Deploy Vercel/Netlify tetap bisa `npm install`).
+// Pakai: node scripts/siapkan-template.mjs next|html <folder-keluar> [--zip toko-html.zip] [--sdk <spesifikasi>]
 import { execFileSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
@@ -36,12 +38,13 @@ cpSync(sumber, tujuan, {
 });
 
 const versiSdk = JSON.parse(readFileSync('packages/toko/package.json', 'utf8')).version;
+const iSdk = process.argv.indexOf('--sdk');
+const spekSdk = iSdk > 0 && process.argv[iSdk + 1] ? process.argv[iSdk + 1] : `^${versiSdk}`;
 const pj = join(tujuan, 'package.json');
 if (existsSync(pj)) {
   const pkg = JSON.parse(readFileSync(pj, 'utf8'));
   for (const b of ['dependencies', 'devDependencies']) {
-    for (const [k, v] of Object.entries(pkg[b] ?? {}))
-      if (String(v).startsWith('workspace:')) pkg[b][k] = `^${versiSdk}`;
+    for (const [k, v] of Object.entries(pkg[b] ?? {})) if (String(v).startsWith('workspace:')) pkg[b][k] = spekSdk;
   }
   writeFileSync(pj, `${JSON.stringify(pkg, null, 2)}\n`);
 }
@@ -61,4 +64,4 @@ if (iZip > 0) {
   rmSync(kerja, { recursive: true, force: true });
   console.log(`[siapkan-template] ZIP: ${zip}`);
 }
-console.log(`[siapkan-template] ${jenis} → ${tujuan} (SDK ^${versiSdk})`);
+console.log(`[siapkan-template] ${jenis} → ${tujuan} (SDK ${spekSdk})`);
