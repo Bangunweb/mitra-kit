@@ -41,9 +41,11 @@ Situs.halaman('dasbor-ringkasan', async (ctx, isi) => {
         h(
           'p',
           { class: 'saldo-sub' },
-          b.days_left !== null && b.days_left !== undefined
-            ? t('dasbor.perkiraan', { hari: Format.angka(b.days_left) })
-            : t('dasbor.perkiraan_kosong'),
+          b.days_left === null || b.days_left === undefined
+            ? t('dasbor.perkiraan_kosong')
+            : b.days_left > 365 // server membatasi ke 366 = "lebih dari setahun"
+              ? t('dasbor.perkiraan_lama')
+              : t('dasbor.perkiraan', { hari: Format.angka(b.days_left) }),
         ),
       ),
       h(

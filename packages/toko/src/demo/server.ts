@@ -186,7 +186,8 @@ export function buatBackendContoh(simpan: SimpanSinkron | null): BackendContoh {
       tokens: u.tokens,
       rupiah: rp,
       display: rupiah(rp),
-      days_left: pakai7 > 0 && harian > 0 ? Math.round(u.tokens / harian) : null,
+      // Sama dengan server asli: dibatasi 366 (= lebih dari setahun).
+      days_left: pakai7 > 0 && harian > 0 ? Math.min(Math.round(u.tokens / harian), 366) : null,
     };
   };
   const pelanggan = (s: StateD, u: PenggunaD): Customer => ({

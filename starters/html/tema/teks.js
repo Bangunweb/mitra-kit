@@ -226,6 +226,7 @@ window.TEKS = {
     sub: 'Ringkasan saldo dan aktivitas akun Anda.',
     saldo: 'Saldo',
     perkiraan: 'Cukup untuk sekitar {hari} hari dengan pemakaian seperti minggu ini.',
+    perkiraan_lama: 'Cukup untuk lebih dari setahun dengan pemakaian seperti minggu ini.',
     perkiraan_kosong: 'Belum ada pemakaian minggu ini.',
     isi_saldo: 'Isi saldo',
     buat_kunci: 'Buat kunci API',

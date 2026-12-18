@@ -53,9 +53,11 @@ export default function Ringkasan() {
             {b.display || angka(b.tokens)}
           </div>
           <p className="saldo-sub">
-            {b.days_left !== null && b.days_left !== undefined
-              ? t('dasbor.perkiraan', { hari: angka(b.days_left) })
-              : t('dasbor.perkiraan_kosong')}
+            {b.days_left === null || b.days_left === undefined
+              ? t('dasbor.perkiraan_kosong')
+              : b.days_left > 365
+                ? t('dasbor.perkiraan_lama')
+                : t('dasbor.perkiraan', { hari: angka(b.days_left) })}
           </p>
         </div>
         <div className="saldo-aksi">

@@ -84,7 +84,8 @@ export interface paths {
         /**
          * Daftar pelanggan toko
          * @description Akun terikat ke toko ini saja. Kode verifikasi 6 angka dikirim ke email atas nama toko; email juga berisi
-         *     tautan `<verify_url>?code=…` bila mitra mengisi alamat verifikasi di panel.
+         *     tautan `<verify_url>?code=…` bila mitra mengisi alamat verifikasi di panel (hanya saat website sendiri
+         *     aktif; selain itu tautan ke halaman verifikasi tema bawaan).
          *     Belum verifikasi = boleh lihat dasbor, belum boleh beli / buat kunci (`email_unverified`).
          */
         post: operations["register"];
@@ -202,7 +203,9 @@ export interface paths {
         /**
          * Kirim email atur ulang sandi (tautan ke halaman atur sandi di website mitra)
          * @description Email berisi tautan `<reset_url>?token=…` (berlaku 60 menit). `reset_url` diatur mitra di panel;
-         *     bila kosong dipakai `<site_url>/atur-sandi`. Jawaban selalu 202 walau email tak terdaftar.
+         *     bila kosong dipakai `<site_url>/atur-sandi`. Tautan ke website mitra hanya dipakai bila website sendiri
+         *     aktif (mode Website sendiri, tidak sedang mati, origin-nya masih terdaftar); selain itu email memakai
+         *     halaman atur sandi tema bawaan di alamat toko. Jawaban selalu 202 walau email tak terdaftar.
          */
         post: operations["forgotPassword"];
         delete?: never;
@@ -722,7 +725,7 @@ export interface components {
             referral_code?: string | null;
             /**
              * Format: uri
-             * @description <site_url>/daftar?ref=KODE bila referral menyala dan site_url diatur
+             * @description <site_url>/daftar?ref=KODE bila referral menyala dan website sendiri aktif (mode Website sendiri, tidak sedang mati, alamatnya masih di daftar origin); selain itu null
              */
             referral_url?: string | null;
             google_linked?: boolean;
@@ -739,7 +742,7 @@ export interface components {
              * @example Rp48.250
              */
             display: string;
-            /** @description perkiraan hari sampai habis (pemakaian 7 hari) */
+            /** @description perkiraan hari sampai habis (pemakaian 7 hari); null bila belum ada pemakaian; 366 = lebih dari setahun */
             days_left?: number | null;
         };
         Usage: {

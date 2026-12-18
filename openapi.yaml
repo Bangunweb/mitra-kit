@@ -150,7 +150,8 @@ paths:
       summary: Daftar pelanggan toko
       description: |
         Akun terikat ke toko ini saja. Kode verifikasi 6 angka dikirim ke email atas nama toko; email juga berisi
-        tautan `<verify_url>?code=…` bila mitra mengisi alamat verifikasi di panel.
+        tautan `<verify_url>?code=…` bila mitra mengisi alamat verifikasi di panel (hanya saat website sendiri
+        aktif; selain itu tautan ke halaman verifikasi tema bawaan).
         Belum verifikasi = boleh lihat dasbor, belum boleh beli / buat kunci (`email_unverified`).
       requestBody:
         required: true
@@ -298,7 +299,9 @@ paths:
       summary: Kirim email atur ulang sandi (tautan ke halaman atur sandi di website mitra)
       description: |
         Email berisi tautan `<reset_url>?token=…` (berlaku 60 menit). `reset_url` diatur mitra di panel;
-        bila kosong dipakai `<site_url>/atur-sandi`. Jawaban selalu 202 walau email tak terdaftar.
+        bila kosong dipakai `<site_url>/atur-sandi`. Tautan ke website mitra hanya dipakai bila website sendiri
+        aktif (mode Website sendiri, tidak sedang mati, origin-nya masih terdaftar); selain itu email memakai
+        halaman atur sandi tema bawaan di alamat toko. Jawaban selalu 202 walau email tak terdaftar.
       requestBody:
         required: true
         content:
@@ -941,7 +944,7 @@ components:
         email_verified: { type: boolean }
         has_purchased: { type: boolean }
         referral_code: { type: [string, 'null'] }
-        referral_url: { type: [string, 'null'], format: uri, description: '<site_url>/daftar?ref=KODE bila referral menyala dan site_url diatur' }
+        referral_url: { type: [string, 'null'], format: uri, description: '<site_url>/daftar?ref=KODE bila referral menyala dan website sendiri aktif (mode Website sendiri, tidak sedang mati, alamatnya masih di daftar origin); selain itu null' }
         google_linked: { type: boolean }
         balance: { $ref: '#/components/schemas/Balance' }
         created_at: { type: string, format: date-time }
@@ -953,7 +956,7 @@ components:
         tokens: { type: integer }
         rupiah: { type: integer, description: nilai saldo dalam Rupiah }
         display: { type: string, example: 'Rp48.250', description: teks siap tampil sesuai satuan toko }
-        days_left: { type: [integer, 'null'], description: perkiraan hari sampai habis (pemakaian 7 hari) }
+        days_left: { type: [integer, 'null'], maximum: 366, description: 'perkiraan hari sampai habis (pemakaian 7 hari); null bila belum ada pemakaian; 366 = lebih dari setahun' }
 
     Usage:
       type: object
