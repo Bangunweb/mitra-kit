@@ -1,4 +1,4 @@
-import { galatBatal, TokoError } from './errors';
+import { galatBatal, isTokoError, TokoError } from './errors';
 
 export type Metode = 'GET' | 'POST' | 'PATCH' | 'DELETE';
 
@@ -123,6 +123,8 @@ export async function ambil(
     selesai();
     if (signal?.aborted) throw galatBatal(signal);
     if (habisWaktu) throw new TokoError('timeout', undefined, { cause: e });
+    // Galat bertipe dari fetch kustom (mis. server mode contoh) diteruskan apa adanya, bukan disamarkan jadi network_error.
+    if (isTokoError(e)) throw e;
     throw new TokoError('network_error', undefined, { cause: e });
   }
 }

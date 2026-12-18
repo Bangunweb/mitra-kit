@@ -33,7 +33,8 @@ Rinciannya di [Pembaruan template](/profesional/pembaruan-template). Panel menan
 Ya. Kunci publik hanya berfungsi dari alamat website yang Anda daftarkan. Jangan menaruh kunci **rahasia** (`sk_live_…`).
 
 ### Toko saya memakai alamat gratis `namatoko.bangunweb.com`. Bisa?
-Bisa. Semua jenis toko boleh memakai Website sendiri.
+Bisa. Website sendiri mendukung semua jenis toko, baik subdomain gratis maupun domain sendiri. Menu **Saluran →
+Website sendiri** di panel sedang dibuka bertahap; bila menu itu belum muncul di toko Anda, tanyakan di grup mitra.
 
 ### Toko saya memakai domain sendiri. Bisakah website baru memakai domain itu?
 Tidak. Domain toko (dan `www.`-nya) tetap menjadi alamat API, pembayaran, login Google, dan gerbang AI, jadi jangan

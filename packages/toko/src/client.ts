@@ -509,7 +509,7 @@ export function createToko(options: TokoOptions = {}): Toko {
       });
       return { orders: r.orders, hasMore: r.has_more };
     },
-    create: (i) => {
+    create: async (i) => {
       const body: Record<string, unknown> = {};
       if (i.package !== undefined) body.package = i.package;
       if (i.amount !== undefined) body.amount = i.amount;

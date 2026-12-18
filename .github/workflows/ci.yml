@@ -43,6 +43,29 @@ jobs:
             echo "Node $v OK"
           done
 
+  sdk-node:
+    name: SDK di Node 18 (galat jelas) dan Node 20/22/24 (mode contoh jalan)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @bangunweb/toko build
+      - name: dist ESM + CJS di Node 18.20.4 / 20.0.0 / 22 / 24
+        run: |
+          set -e
+          cd packages/toko
+          for v in 18.20.4 20.0.0 22.12.0; do
+            curl -sfL "https://nodejs.org/dist/v$v/node-v$v-linux-x64.tar.xz" | tar xJ -C "$RUNNER_TEMP"
+            "$RUNNER_TEMP/node-v$v-linux-x64/bin/node" scripts/uji-node.mjs
+          done
+          node scripts/uji-node.mjs
+
   periksa:
     name: Lint, uji, build
     runs-on: ubuntu-24.04

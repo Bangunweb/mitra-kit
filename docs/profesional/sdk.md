@@ -1,7 +1,7 @@
 # SDK `@bangunweb/toko`
 
 TypeScript, **0 dependensi**, ESM + CJS + IIFE (global `BangunWebToko`, ±13 KB gzip). Berjalan di browser modern,
-Node ≥ 18, Deno, Bun, dan edge runtime.
+Node ≥ 20, Deno, Bun, dan edge runtime.
 
 ```ts
 import { createToko } from '@bangunweb/toko';

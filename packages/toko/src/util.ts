@@ -1,10 +1,20 @@
+import { TokoError } from './errors';
+
 /** Huruf aman untuk URL (RFC 3986 unreserved, tanpa `.` dan `~`). */
 const HURUF = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
 
 /** String acak kriptografis sepanjang `n` (tanpa bias modulo: 256 habis dibagi 64). */
 export function acak(n: number): string {
+  const c = (globalThis as { crypto?: Crypto }).crypto;
+  if (typeof c?.getRandomValues !== 'function') {
+    // Node 18 tidak punya globalThis.crypto tanpa flag. Lebih baik galat yang jelas daripada TypeError mentah.
+    throw new TokoError(
+      'not_supported',
+      'Web Crypto (globalThis.crypto) tidak tersedia. SDK butuh browser modern, Node.js 20+, Deno, Bun, atau edge runtime.',
+    );
+  }
   const b = new Uint8Array(n);
-  globalThis.crypto.getRandomValues(b);
+  c.getRandomValues(b);
   let s = '';
   for (let i = 0; i < n; i++) s += HURUF[(b[i] as number) & 63];
   return s;

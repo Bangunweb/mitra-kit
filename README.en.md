@@ -32,7 +32,7 @@ const order = await toko.orders.create({ package: packages[0].slug });
 await toko.orders.waitForPayment(order.id);
 ```
 
-Zero dependencies, ESM/CJS/IIFE, browser + Node ≥ 18 + Deno + Bun + edge. Demo mode works without any key.
+Zero dependencies, ESM/CJS/IIFE, browser + Node ≥ 20 + Deno + Bun + edge. Demo mode works without any key.
 
 ## Repository
 

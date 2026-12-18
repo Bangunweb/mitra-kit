@@ -2,7 +2,7 @@
 
 SDK resmi untuk website toko AI mitra BangunWeb. Satu baris kode untuk data toko, daftar/masuk pelanggan
 (termasuk Google), saldo, pembayaran QRIS, kunci API, dan chat AI streaming. TypeScript, tanpa dependensi,
-jalan di browser, Node 18+, Deno, Bun, dan edge runtime.
+jalan di browser, Node 20+, Deno, Bun, dan edge runtime.
 
 ```bash
 npm install @bangunweb/toko

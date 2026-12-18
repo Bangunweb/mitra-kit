@@ -112,7 +112,7 @@ toko-next/                          toko-html/
 # SDK `@bangunweb/toko`
 
 TypeScript, **0 dependensi**, ESM + CJS + IIFE (global `BangunWebToko`, ±13 KB gzip). Berjalan di browser modern,
-Node ≥ 18, Deno, Bun, dan edge runtime.
+Node ≥ 20, Deno, Bun, dan edge runtime.
 
 ```ts
 import { createToko } from '@bangunweb/toko';
@@ -827,7 +827,7 @@ PR akan menimpa perubahan itu. Pindahkan perubahan ke `tema` (komponen/halaman m
 | Lingkungan | Dukungan |
 |---|---|
 | Browser | Chrome/Edge/Firefox/Safari 2 versi terakhir (butuh `fetch`, `crypto.subtle`) |
-| Node.js | ≥ 18 (SDK), ≥ 20.9 (template Next.js), ≥ 20.12 (CLI `create-bangunweb-toko`) |
+| Node.js | ≥ 20 (SDK), ≥ 20.9 (template Next.js), ≥ 20.12 (CLI `create-bangunweb-toko`) |
 | Next.js | 16 (App Router, React 19) |
 | Deno / Bun / edge | ya (SDK) |
 

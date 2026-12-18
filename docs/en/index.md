@@ -48,7 +48,7 @@ const key = await toko.keys.create({ name: 'My app' });   // OpenAI-compatible k
 for await (const chunk of toko.ai.chatStream({ apiKey: key.secret, model: 'deepseek-v4-flash', messages })) print(chunk);
 ```
 
-Zero dependencies, ESM/CJS/IIFE, Node ≥ 18, Deno, Bun, edge. Sessions (60-min access token + rotating refresh token) are
+Zero dependencies, ESM/CJS/IIFE, Node ≥ 20, Deno, Bun, edge. Sessions (60-min access token + rotating refresh token) are
 refreshed automatically and synced across tabs. Errors are `TokoError` with Indonesian, customer-safe messages.
 
 - `pk_live_…` publishable key: browser, registered origins only (`localhost` always allowed).
