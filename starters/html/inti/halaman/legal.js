@@ -1,4 +1,12 @@
 /* INTI — jangan diedit. Syarat layanan & kebijakan privasi (<body data-legal="syarat|privasi">), teks dari tema/teks.js. */
+/** Ganti {toko}. Nama kosong (data toko gagal dimuat) → "kami", huruf besar bila di awal kalimat. */
+function isiToko(teks, toko) {
+  const nama = toko || Situs.t('legal.toko_kosong');
+  return teks.replace(/\{toko\}/g, (_, i) =>
+    !toko && /(^|[.!?]\s+)$/.test(teks.slice(0, i)) ? nama.charAt(0).toUpperCase() + nama.slice(1) : nama,
+  );
+}
+
 Situs.halaman('legal', async (ctx, isi) => {
   const { h, t, ganti } = Situs;
   const jenis = document.body.dataset.legal === 'privasi' ? 'privasi' : 'syarat';
@@ -32,7 +40,7 @@ Situs.halaman('legal', async (ctx, isi) => {
         { class: 'prosa' },
         (Array.isArray(bagian) ? bagian : []).map((b) => [
           h('h2', null, String(b.judul || '')),
-          h('p', null, String(b.isi || '').replace(/\{toko\}/g, toko)),
+          h('p', null, isiToko(String(b.isi || ''), toko)),
         ]),
         kontak.length
           ? h(

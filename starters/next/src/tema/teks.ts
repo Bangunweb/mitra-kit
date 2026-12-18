@@ -263,6 +263,7 @@ export const TEKS = {
     total: 'Total bayar',
     diterima: 'Saldo diterima',
     bayar: 'Bayar dengan QRIS',
+    bayar_singkat: 'Bayar',
     belum_pilih: 'Pilih paket atau isi nominal dulu.',
     biaya_bebas: 'Biaya QRIS dihitung saat tagihan dibuat.',
   },
@@ -410,6 +411,8 @@ export const TEKS = {
     diperbarui: 'Terakhir diperbarui: {tanggal}',
     tanggal: '18 Desember 2026',
     kontak: 'Pertanyaan tentang halaman ini? Hubungi kami:',
+    // Pengganti {toko} bila nama toko belum termuat (mis. server lambat).
+    toko_kosong: 'kami',
     syarat: [
       {
         judul: 'Layanan',

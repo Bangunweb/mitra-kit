@@ -153,6 +153,23 @@ Situs.halaman('dasbor-isi-saldo', async (ctx, isi) => {
     t('isi_saldo.bayar'),
   );
 
+  // Bilah bayar lengket (HP/tablet, lihat .bilah-bayar di gaya.css): total + tombol Bayar selalu terlihat
+  // selama kartu Ringkasan belum tampil di layar. Di PC kartu Ringkasan sudah lengket di kanan.
+  const bilahNama = h('span', { class: 'bilah-bayar-nama' });
+  const bilahTotal = h('strong', { class: 'bilah-bayar-total angka' });
+  const bilahTombol = h(
+    'button',
+    { class: 'tombol tombol-utama', type: 'button' },
+    ikon('qr', 'ikon-kecil'),
+    t('isi_saldo.bayar_singkat'),
+  );
+  const bilah = h(
+    'section',
+    { class: 'bilah-bayar', 'aria-label': t('isi_saldo.ringkasan') },
+    h('div', { class: 'bilah-bayar-teks' }, bilahNama, bilahTotal),
+    bilahTombol,
+  );
+
   function gambarRingkasan() {
     const p = data.packages.find((x) => x.slug === slug);
     const baris = (a, b, kuat) =>
@@ -169,6 +186,8 @@ Situs.halaman('dasbor-isi-saldo', async (ctx, isi) => {
         baris(t('isi_saldo.diterima'), p.display_value),
       );
       tombolBayar.disabled = false;
+      bilahNama.textContent = `${p.name} · ${t('isi_saldo.total')}`;
+      bilahTotal.textContent = Format.rupiah(k ? k.total : p.total);
     } else if (nominal && bebas) {
       const valid = nominal >= bebas.min && nominal <= bebas.max && nominal % (bebas.step || 1) === 0;
       ganti(
@@ -177,28 +196,39 @@ Situs.halaman('dasbor-isi-saldo', async (ctx, isi) => {
         h('p', { class: 'redup kecil' }, t('isi_saldo.biaya_bebas')),
       );
       tombolBayar.disabled = !valid;
+      bilahNama.textContent = t('isi_saldo.bebas');
+      bilahTotal.textContent = Format.rupiah(nominal);
       inputBebas.galat(valid ? '' : inputBebas.el.querySelector('.isian-bantu').textContent);
     } else {
       ganti(ringkasan, h('p', { class: 'redup kecil' }, t('isi_saldo.belum_pilih')));
       tombolBayar.disabled = true;
+      bilahNama.textContent = t('isi_saldo.belum_pilih');
+      bilahTotal.textContent = '';
     }
+    bilahTombol.disabled = tombolBayar.disabled;
   }
 
-  tombolBayar.addEventListener('click', async () => {
+  async function bayar(dariBilah) {
     pesanBayar.tampil();
     const pulih = Situs.sibuk(tombolBayar);
+    const pulihBilah = Situs.sibuk(bilahTombol);
     try {
       const order = await Bayar.buat(toko, slug ? { package: slug, coupon: kupon?.kode } : { amount: nominal });
       location.assign(tautan(`dasbor/tagihan/?id=${order.id}`));
     } catch (e) {
       pulih();
+      pulihBilah();
       if (e.code === 'email_unverified') {
         pesanBayar.tampil('peringatan', Galat.pesan(e));
       } else {
         pesanBayar.tampil('galat', Galat.pesan(e));
       }
+      // Pesan galat ada di kartu Ringkasan: bawa pelanggan ke sana bila bayar dari bilah bawah.
+      if (dariBilah) kolomKanan.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
-  });
+  }
+  tombolBayar.addEventListener('click', () => bayar(false));
+  bilahTombol.addEventListener('click', () => bayar(true));
 
   gambarPaket();
   gambarRingkasan();
@@ -227,6 +257,13 @@ Situs.halaman('dasbor-isi-saldo', async (ctx, isi) => {
       ),
       kolomKanan,
     ),
+    bilah,
   );
+  // Sembunyikan bilah saat kartu Ringkasan (dengan tombol aslinya) sudah terlihat.
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([m]) => {
+      bilah.hidden = m.isIntersecting;
+    }).observe(kolomKanan);
+  }
   if (param.get('bebas') && inputBebas) inputBebas.input.focus();
 });
