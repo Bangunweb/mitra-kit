@@ -3,6 +3,15 @@
 Semua paket (`@bangunweb/toko`, `create-bangunweb-toko`, `toko-next`, `toko-html`) memakai satu nomor versi.
 Rincian per paket ada di `CHANGELOG.md` masing-masing (dibuat changesets).
 
+## 1.0.3 — pesan alamat belum terdaftar lebih jelas
+
+- Template Next.js dan HTML: pita merah saat alamat website belum didaftarkan kini menulis
+  "Website ini belum tersambung ke toko" beserta alamat persis dan letaknya di panel (sebelumnya "Toko sedang disiapkan",
+  petunjuk hanya tampil di localhost atau dengan `?debug`).
+- Panel: alamat yang ditolak tampil di halaman Website sendiri dengan tombol **Izinkan**; tombol Deploy ke Vercel menulis
+  nilai dua isian milik toko Anda di keterangan Vercel.
+- Panduan Deploy ke Vercel: cara memperbaiki isian yang salah, arti tiap pesan, dan DEPLOYMENT_NOT_FOUND.
+
 ## 1.0.2 — paket terbit di npm
 
 - `@bangunweb/toko` dan `create-bangunweb-toko` kini ada di npm: `npx create-bangunweb-toko@latest` dan

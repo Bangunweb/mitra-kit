@@ -1,5 +1,11 @@
 # create-bangunweb-toko
 
+## 1.0.3
+
+### Patch Changes
+
+- Pita merah saat alamat website belum didaftarkan kini jelas untuk pemilik toko: "Website ini belum tersambung ke toko" beserta alamat persis yang harus didaftarkan dan letaknya di panel (sebelumnya hanya "Toko sedang disiapkan"; petunjuk lengkap hanya tampil di localhost atau dengan ?debug). Panduan Deploy ke Vercel: cara memperbaiki isian yang salah, arti tiap pesan, dan DEPLOYMENT_NOT_FOUND.
+
 ## 1.0.2
 
 ### Patch Changes

@@ -1,6 +1,6 @@
 {
   "name": "toko-html",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "private": true,
   "description": "Website toko AI tanpa build (HTML + JavaScript). Isi config.js lalu unggah ke hosting apa pun.",
   "license": "MIT",

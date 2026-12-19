@@ -68,9 +68,9 @@ masih privat, ubah aksesnya menjadi publik di pengaturan proyek Netlify (bagian 
 
 Website baru bisa memakai kunci toko sesudah alamatnya didaftarkan. Lanjut ke **[Daftarkan alamat website](./daftarkan-alamat)**.
 
-Sebelum alamat didaftarkan, website menampilkan pita merah **"Toko sedang disiapkan. Silakan coba lagi beberapa saat lagi."**
-dan belum memakai nama serta logo toko Anda. Itu wajar. Untuk melihat petunjuk lengkap, buka alamat website dengan `?debug`
-di belakangnya (contoh `https://nama-acak.netlify.app/?debug`).
+Sebelum alamat didaftarkan, website menampilkan pita merah **"Website ini belum tersambung ke toko"** beserta alamat yang
+harus didaftarkan (ZIP lama: **"Toko sedang disiapkan"**). Itu wajar. Panel **Website sendiri** juga menampilkan alamat itu
+dengan tombol **Izinkan**.
 
 ## Hasilnya
 

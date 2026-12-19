@@ -666,7 +666,7 @@
     if (e && e.code === 'origin_not_allowed') {
       teks = modePengembang()
         ? [h('strong', null, t('galat_origin.judul')), ' ', t('galat_origin.isi', { origin: asal })]
-        : [t('galat_origin.pengunjung')];
+        : [t('galat_origin.pengunjung', { origin: asal })];
     }
     return h(
       'div',

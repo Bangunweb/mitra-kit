@@ -1,12 +1,15 @@
 # Masalah umum
 
-## Pesan merah "Alamat website ini belum didaftarkan di panel toko"
+## Pita merah "Website ini belum tersambung ke toko" atau "Toko sedang disiapkan"
 
-Kode galat: `origin_not_allowed`. Alamat website belum ada di daftar **Alamat website yang diizinkan**.
+Kode galat: `origin_not_allowed`. Kunci dan alamat API **sudah benar** (nama toko dan daftar model biasanya sudah
+tampil), tetapi alamat website belum ada di daftar **Alamat website yang diizinkan**.
 
-Petunjuk lengkap ini hanya tampil di komputer Anda (localhost) atau bila alamat diberi `?debug`
-(contoh `https://toko-ai-anda.vercel.app/?debug`). Pengunjung biasa hanya melihat
-"Toko sedang disiapkan. Silakan coba lagi beberapa saat lagi."
+- Cara tercepat: buka panel → **Saluran → Website sendiri**. Di atas halaman muncul alamat yang barusan ditolak; tekan
+  **Izinkan**.
+- Template versi 1.0.3 ke atas menulis alamat persis yang harus didaftarkan di pita merah itu. Template lama hanya menulis
+  "Toko sedang disiapkan"; buka alamat website dengan `?debug` di belakangnya (contoh
+  `https://toko-ai-anda.vercel.app/?debug`) untuk melihat alamatnya.
 
 - Salin alamat dari bilah alamat browser (perhatikan `www.`). Panel otomatis menambah `https://` dan membuang
   `/halaman` di belakangnya, lalu menampilkan alamat yang disimpan, mis. `https://nama.github.io`.

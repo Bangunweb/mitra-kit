@@ -25,9 +25,13 @@ memakai kunci toko Anda.
 
 Buka website Anda. Bila nama dan logo toko tampil tanpa pesan merah di atas halaman, berarti sudah tersambung.
 
-Masih muncul pita merah **"Toko sedang disiapkan"**, atau halaman Harga menulis "Alamat website ini belum didaftarkan
-pemilik toko"? Berarti alamatnya belum cocok. Buka alamat website dengan `?debug` di belakangnya (contoh
-`https://tokosaya.com/?debug`) untuk melihat alamat persis yang harus didaftarkan, tambahkan di panel, tunggu sekitar
-30 detik, lalu muat ulang. Lihat juga [Masalah umum](./masalah-umum).
+Masih muncul pita merah **"Website ini belum tersambung ke toko"** (template lama: **"Toko sedang disiapkan"**), atau
+halaman Harga menulis "Alamat website ini belum didaftarkan pemilik toko"? Berarti alamatnya belum cocok.
+
+- Buka panel **Website sendiri**: alamat yang barusan ditolak tampil di atas halaman dengan tombol **Izinkan**.
+- Atau salin alamat yang ditulis di pita merah itu (template lama: buka website dengan `?debug` di belakangnya, contoh
+  `https://tokosaya.com/?debug`), lalu tambahkan di kartu di atas.
+
+Tunggu sekitar 1 menit, lalu muat ulang. Lihat juga [Masalah umum](./masalah-umum).
 
 Kartu **Tampilan toko** di panel juga menunjukkan pil **Tersambung** sesudah ada kunjungan.
