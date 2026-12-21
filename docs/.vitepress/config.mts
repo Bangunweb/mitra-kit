@@ -134,6 +134,7 @@ export default defineConfig({
           items: [
             { text: 'Referensi API', link: '/profesional/api-referensi' },
             { text: 'Kode galat', link: '/profesional/galat' },
+            { text: 'Tampilan v1.1', link: '/profesional/tampilan-v1-1' },
             { text: 'Pembaruan template', link: '/profesional/pembaruan-template' },
             { text: 'Versi & kompatibilitas', link: '/profesional/versi-dan-kompatibilitas' },
             { text: 'Catatan rilis', link: '/profesional/changelog' },

@@ -11,18 +11,24 @@ Template dibagi dua bagian:
 
 Warna utama dan logo **diambil otomatis dari panel** (menu Tampilan toko Anda). Ganti di sana, website ikut berubah.
 
-Ingin warna lain khusus website? Buka `tema/gaya.css` (HTML) atau `src/tema/tokens.css` (Next.js), bagian paling atas:
+Semua warna turunan (latar tombol lembut, garis aksen, grafik) dihitung otomatis dari **satu warna merek** itu.
+
+Ingin mengubah tampilan khusus website? Buka `tema/gaya.css` (HTML) atau `src/tema/gaya.css` (Next.js). Sejak v1.1
+berkas ini hanya berisi **token** yang menimpa gaya dasar (gaya lengkap ada di `inti/dasar.css` dan ikut diperbarui):
 
 ```css
 :root {
-  --latar: #f5f6f8;   /* warna latar halaman */
-  --kartu: #ffffff;   /* warna kartu */
-  --tinta: #0e1726;   /* warna teks utama */
-  --radius: 12px;     /* kelengkungan sudut kartu */
+  --kit-gaya: 2;        /* jangan dihapus */
+  --latar: #ffffff;     /* warna latar halaman */
+  --latar-2: #f6f7f6;   /* latar seksi & dasbor */
+  --tinta: #0c1210;     /* warna teks utama */
+  --radius: 12px;       /* kelengkungan sudut kartu */
+  --radius-kecil: 10px; /* sudut tombol & isian */
 }
 ```
 
-Mode gelap mengikuti pengaturan HP/komputer pengunjung (blok `@media (prefers-color-scheme: dark)` di berkas yang sama).
+Aturan CSS Anda sendiri ditulis di bawah blok itu. Mode gelap mengikuti pengaturan HP/komputer pengunjung; paksa selalu
+terang dengan `<html data-tema="terang">`.
 
 ## Teks
 
@@ -63,7 +69,13 @@ bila halaman harga sering dibagikan.
 
 ## Huruf
 
-Template memakai **Plus Jakarta Sans** (teks) dan **Newsreader** (judul). Ganti di `--font-ui` dan `--font-judul`.
+Template memakai **Plus Jakarta Sans** (teks & judul) dan **JetBrains Mono** (kode), di-host sendiri di `inti/font/`
+(lisensi SIL OFL, tanpa Google Fonts). Ganti di `--font-ui`, `--font-judul`, dan `--font-kode`.
+
+## Logo model AI
+
+Halaman Model, beranda, dan detail model menampilkan logo pembuat model (OpenAI, Claude, Gemini, …) yang dikirim server
+toko. Logo milik pemiliknya masing-masing; kaki halaman sudah menuliskan keterangan itu.
 
 ## Ingin lebih dari itu?
 

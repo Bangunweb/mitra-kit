@@ -3,6 +3,50 @@
 Semua paket (`@bangunweb/toko`, `create-bangunweb-toko`, `toko-next`, `toko-html`) memakai satu nomor versi.
 Rincian per paket ada di `CHANGELOG.md` masing-masing (dibuat changesets).
 
+## 1.1.0 — tampilan baru "Etalase"
+
+Tampilan kedua template dirombak: pembeli langsung melihat model apa saja yang ada dan berapa harganya, lengkap dengan
+logo pembuat model. Tetap sederhana: kartu putih, satu warna merek toko, tanpa gradasi, huruf di-host sendiri.
+
+### Apa yang baru
+- **Beranda**: kolom cari model + chip jenis (Teks, Gambar, Video, Musik, Suara), kartu "Harga mulai" per jenis,
+  kisi penyedia berlogo (OpenAI, Claude, Google, Qwen, …), etalase model per jenis, contoh kode untuk chat, gambar,
+  musik, video, dan suara (cURL/Python/JavaScript), tabel paket dengan bonus saldo, nominal bebas, cek kupon,
+  kalkulator biaya, tiga langkah, FAQ.
+- **Model**: tab jenis dengan jumlah, saring penyedia berlogo / rentang harga / model khusus pelanggan berbayar, cari,
+  urut termurah/termahal/nama, 20 model per halaman, salin ID sekali klik.
+- **Detail model** (baru): spesifikasi (durasi, rasio, resolusi, suara, batas karakter), cara kerja, tabel parameter,
+  contoh kode, jumlah video/lagu per paket, model mirip. HTML: `model/?id=<id>`; Next.js: `/model/<id>`.
+- **Panduan mulai cepat** (baru): base URL, kunci, contoh kode semua jenis, streaming, kode galat umum.
+- **Dasbor**: sidebar bergrup (Ringkasan, Playground, API, Saldo, Akun), saldo di bilah atas, grafik pemakaian harian
+  7/30/90 hari dalam Rupiah, model terbanyak, pesanan terakhir, "Sambungkan aplikasi". Kunci API: kunci lengkap tampil
+  sekali di atas daftar + tombol salin, kolom terpakai/batas/terakhir dipakai. Halaman Tagihan berisi daftar tagihan.
+  Di HP: navigasi bawah 5 tab + menu laci.
+- **API** (`/toko/v1`, sudah hidup, hanya tambahan): model membawa `provider`, `provider_name`, `logo`, `logo_mono`,
+  `description`, `media`; model gambar punya harga per gambar; `/me/usage` membawa `rupiah` per hari dan per model.
+  Nama model yang memuat merek platform tampil tanpa merek itu ("Hemat V2"); ID tidak berubah.
+- **SDK** `@bangunweb/toko`: tipe ikut field baru; mode contoh 13 model berlogo. Anggaran ukuran IIFE naik ke 15 KB gzip
+  (data contoh lebih lengkap, kode SDK tidak membesar).
+- Huruf Plus Jakarta Sans + JetBrains Mono di-host sendiri (SIL OFL), tidak lagi memuat Google Fonts.
+
+### Cara memperbarui
+**HTML** — PR pembaruan otomatis (ganti `inti/**`) sudah cukup untuk tampilan baru: gaya dasar kini di `inti/dasar.css`
+dan dipasang sendiri oleh `inti/muat.js`; `tema/gaya.css` lama (gaya penuh v1.0) **dimatikan otomatis** karena markupnya
+berubah (tetap pakai dengan `<html data-gaya-lama="pakai">`). Detail model memakai halaman `model/` yang sudah ada;
+Panduan tampil lewat `404.html` di GitHub Pages/Netlify/Vercel. Agar rapi sepenuhnya, salin dari template v1.1.0:
+- folder `panduan/` (wajib untuk hosting cPanel/tanpa 404.html),
+- semua `*/index.html` + `404.html` (memuat `inti/dasar.css`, tanpa Google Fonts),
+- `tema/gaya.css` baru (hanya token; pindahkan ubahan warna/huruf lama Anda ke blok `:root`),
+- opsional `tema/teks.js` dan `tema/ikon.js` (teks/ikon baru sudah punya bawaan di inti).
+
+**Next.js** — PR otomatis mengganti `src/inti/**` saja, jadi situs Next lama **tetap tampilan v1.0** (tidak rusak).
+Untuk tampilan baru salin dari template v1.1.0 seluruh `src/app/**` dan `src/tema/**` (rute baru: `model/[id]`, `panduan`,
+`dasbor/tagihan/page.tsx`, `dasbor/not-found.tsx`, `dasbor/[...lain]`; tema baru: `Etalase.tsx`, `Kerangka.tsx`,
+`KerangkaDasbor.tsx`, `halaman/DetailModel.tsx`, `halaman/Panduan.tsx`, `halaman/dasbor/DaftarTagihan.tsx`), lalu hapus
+`src/tema/tokens.css`. Pindahkan ubahan warna ke `src/tema/gaya.css`.
+
+Rincian: [Tampilan v1.1](https://bangunweb.github.io/mitra-kit/profesional/tampilan-v1-1).
+
 ## 1.0.4 — model musik, suara, dan video
 
 - Halaman Model AI (Next.js dan HTML): tab **Musik**, **Suara**, dan **Video** terpisah. Model media menampilkan harga

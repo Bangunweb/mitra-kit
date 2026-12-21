@@ -20,12 +20,14 @@ browser (origin terdaftar, localhost selalu boleh), `sk_live_` hanya server; tan
 - [Kode galat](https://bangunweb.github.io/mitra-kit/profesional/galat)
 - [Mode contoh](https://bangunweb.github.io/mitra-kit/profesional/mode-contoh)
 - [Pembaruan template](https://bangunweb.github.io/mitra-kit/profesional/pembaruan-template)
+- [Tampilan v1.1](https://bangunweb.github.io/mitra-kit/profesional/tampilan-v1-1): halaman Etalase, detail model `model/?id=` (HTML) / `/model/<id>` (Next), Panduan, dasbor bersidebar, gaya `inti/dasar.css` + token `tema/gaya.css`, cara update situs lama
 
 ## Referensi
 
 - [openapi.yaml](https://bangunweb.github.io/mitra-kit/openapi.yaml): kontrak Storefront API (OpenAPI 3.1)
 - [Referensi API (Redoc)](https://bangunweb.github.io/mitra-kit/api/)
-- [Harga model](https://bangunweb.github.io/mitra-kit/profesional/api-referensi#harga-model-per-token-dan-per-satuan): teks per 1 juta token; musik/suara/video `price` + `unit_label` (`category` music/speech/video)
+- [Harga model](https://bangunweb.github.io/mitra-kit/profesional/api-referensi#harga-model-per-token-dan-per-satuan): teks per 1 juta token; musik/suara/video `price` + `unit_label` (`category` music/speech/video); gambar `price` per gambar (v1.1)
+- [Penyedia, logo, media](https://bangunweb.github.io/mitra-kit/profesional/api-referensi#penyedia-logo-dan-info-media-v1-1): `provider`, `provider_name`, `logo` (https saja), `logo_mono`, `description`, `media` (v1.1); `/me/usage` + `rupiah` per hari/model
 - [llms-full.txt](https://bangunweb.github.io/mitra-kit/llms-full.txt): seluruh halaman Profesional dalam satu berkas
 - [AGENTS.md](https://github.com/Bangunweb/mitra-kit/blob/main/AGENTS.md)
 

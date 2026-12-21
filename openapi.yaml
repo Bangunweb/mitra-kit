@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: BangunWeb Storefront API
-  version: 1.0.0
+  version: 1.1.0
   summary: API toko AI untuk website mitra yang di-hosting sendiri.
   description: |
     API ini dipakai website mitra (Next.js, HTML, aplikasi apa pun) untuk menjalankan toko AI
@@ -939,7 +939,7 @@ components:
         input_per_million: { type: [integer, 'null'], description: 'Rupiah per 1 juta token input; null untuk model media' }
         output_per_million: { type: [integer, 'null'], description: 'Rupiah per 1 juta token output; null untuk model media' }
         context: { type: [integer, 'null'] }
-        price: { type: [integer, 'null'], example: 6703, description: 'Rupiah per satuan `unit` (model media); sudah final' }
+        price: { type: [integer, 'null'], example: 6703, description: 'Rupiah per satuan `unit` (model media, dan sejak v1.1 model gambar: per gambar); sudah final' }
         unit:
           type: [string, 'null']
           example: video
@@ -947,6 +947,43 @@ components:
         unit_label: { type: [string, 'null'], example: per video, description: 'Teks satuan siap tampil (bahasa Indonesia), mis. "per 1.000 karakter"' }
         endpoint: { type: [string, 'null'], example: /v1/videos/generations, description: 'Endpoint gerbang AI untuk model media' }
         requires_purchase: { type: boolean, description: hanya untuk pelanggan yang pernah membeli }
+        provider:
+          type: [string, 'null']
+          example: openai
+          description: |
+            (v1.1) Kunci merek pembuat model untuk pengelompokan & logo (huruf kecil, mis. openai, claude, google, qwen,
+            deepseek, grok, kimi, suno, elevenlabs). null = model racikan toko sendiri atau pembuat tidak tercatat.
+            Daftar kunci bisa bertambah; klien wajib toleran.
+        provider_name: { type: [string, 'null'], example: OpenAI, description: '(v1.1) Nama merek siap tampil' }
+        logo:
+          type: [string, 'null']
+          format: uri
+          example: https://toko-anda.com/toko/bersama/logo-ai/openai.svg
+          description: '(v1.1) URL https logo SVG merek (lobe-icons, MIT). Tampilkan hanya bila https; null = pakai kotak huruf'
+        logo_mono: { type: boolean, description: '(v1.1) true = logo hitam satu warna; balik warnanya di tema gelap' }
+        description: { type: [string, 'null'], description: '(v1.1) Deskripsi singkat 1-2 kalimat bila tersedia' }
+        media:
+          type: [object, 'null']
+          description: |
+            (v1.1) Info model media (video, musik, suara). Kunci hanya muncul bila datanya ada; klien wajib toleran.
+          properties:
+            duration_seconds: { type: integer, description: durasi video tetap (detik) }
+            durations:
+              type: array
+              description: pilihan durasi video beserta harganya
+              items: { type: object, properties: { seconds: { type: integer }, price: { type: [integer, 'null'] } } }
+            aspect_ratios: { type: array, items: { type: string }, example: ['16:9', '9:16'] }
+            resolutions: { type: array, items: { type: string }, example: ['720p'] }
+            image_input: { type: string, enum: [tidak, opsional, wajib], description: 'foto awal (image_url) untuk video' }
+            songs_per_request: { type: integer, description: jumlah lagu per permintaan musik }
+            formats: { type: array, items: { type: string }, example: [mp3] }
+            voices_count: { type: integer }
+            voices:
+              type: array
+              description: 'pilihan suara TTS (maks 40); id dipakai di field voice'
+              items: { type: object, properties: { id: { type: string }, name: { type: string } } }
+            max_characters: { type: integer, description: batas karakter teks per permintaan TTS }
+            language: { type: string, example: multi }
 
     Session:
       type: object
@@ -989,12 +1026,27 @@ components:
         requests: { type: integer }
         tokens: { type: integer, description: token yang ditagih }
         display: { type: string, description: total sesuai satuan toko }
+        rupiah: { type: [integer, 'null'], description: '(v1.1) total biaya dalam Rupiah; null bila tak bisa dihitung' }
         by_day:
           type: array
-          items: { type: object, properties: { date: { type: string, format: date }, tokens: { type: integer } } }
+          items:
+            type: object
+            properties:
+              date: { type: string, format: date }
+              tokens: { type: integer }
+              rupiah: { type: [integer, 'null'], description: (v1.1) biaya hari itu dalam Rupiah }
+              display: { type: string, description: (v1.1) biaya hari itu sesuai satuan toko }
         by_model:
           type: array
-          items: { type: object, properties: { model: { type: string }, tokens: { type: integer }, requests: { type: integer } } }
+          items:
+            type: object
+            properties:
+              model: { type: string }
+              name: { type: [string, 'null'], description: (v1.1) nama tampil model dari katalog toko }
+              tokens: { type: integer }
+              requests: { type: integer }
+              rupiah: { type: [integer, 'null'], description: (v1.1) biaya dalam Rupiah }
+              display: { type: string, description: (v1.1) biaya sesuai satuan toko }
 
     ApiKey:
       type: object

@@ -48,11 +48,13 @@ test('nyata: halaman publik memuat data toko', async ({ page }, info) => {
     await fetch(`${E.TOKO_NYATA_URL}/toko/v1/store`, { headers: { 'X-Toko-Key': E.TOKO_NYATA_PK } })
   ).json();
   await expect(page.locator('.logo').first()).toContainText(toko.name);
-  await expect(page.locator('.kode pre')).toContainText(toko.ai_base_url);
+  await expect(page.locator('.kode pre').first()).toContainText(toko.ai_base_url);
   await tanpaMerekPusat(page);
   await tanpaOverflow(page);
   await page.goto('harga/');
-  await expect(page.locator('.paket').first()).toBeVisible();
+  // v1.1: tabel paket (PC) / daftar paket (HP).
+  await expect(page.locator('.paket-tabel').first()).toBeVisible();
+  await expect(page.getByRole('link', { name: /^Beli/ }).filter({ visible: true }).first()).toBeVisible();
   await page.goto('model/');
   await expect(page.locator('tbody tr').first()).toBeVisible();
   await tanpaMerekPusat(page);
@@ -132,11 +134,11 @@ test('nyata: tagihan QRIS tampil lalu dibatalkan; kunci dibuat lalu dicabut', as
   await expect(page.locator('[data-uji="status-cancelled"]')).toBeVisible();
 
   await page.goto('dasbor/kunci/');
+  await page.getByRole('button', { name: 'Buat kunci' }).first().click();
   await page.getByLabel('Nama kunci').fill(`Uji E2E ${info.project.name}`);
-  await page.getByRole('button', { name: 'Buat kunci' }).click();
+  await page.locator('dialog').getByRole('button', { name: 'Buat kunci' }).click();
   await expect(page.locator('[data-uji="kunci-baru"]')).toContainText(/\S{20,}/);
-  await page.getByRole('button', { name: 'Sudah saya simpan' }).click();
-  const baris = page.locator('[data-uji="daftar-kunci"] li', { hasText: `Uji E2E ${info.project.name}` });
+  const baris = page.locator('[data-uji="daftar-kunci"] tr', { hasText: `Uji E2E ${info.project.name}` });
   await baris.getByRole('button', { name: 'Cabut' }).click();
   await page.getByRole('button', { name: 'Ya, cabut' }).click();
   await expect(baris).toHaveCount(0);

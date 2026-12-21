@@ -11,8 +11,8 @@
 
   // Versi SDK + sidik integritas salinan lokal (inti/vendor/toko.global.js). Diisi otomatis oleh
   // scripts/sinkron-versi.mjs: CDN hanya dipakai bila isinya PERSIS sama dengan salinan lokal.
-  const SDK_VERSI = '1.0.4';
-  const SDK_SRI = 'sha384-+7gqJ7BH2O/XKU8/UNdEBUsrw73HB9OOZdpkLxV/W8zyRPnBKhE84w3D0z58Bm6U';
+  const SDK_VERSI = '1.1.0';
+  const SDK_SRI = 'sha384-Xr6UiN65oQbtqSz3tNEVNGuElNATu+RzXk8HdrY4TmbXlkqmrqz7lImCqvfjr6Uo';
   const SDK_CDN = `https://cdn.jsdelivr.net/npm/@bangunweb/toko@${SDK_VERSI}/dist/toko.global.js`;
   const SDK_LOKAL = `${akar}inti/vendor/toko.global.js`;
   // Situs boleh memilih sumber SDK lewat <html data-sdk="lokal"> (mis. tanpa CDN pihak ketiga).
@@ -57,16 +57,43 @@
 
   window.TOKO_SDK_SIAP = muatSdk();
 
+  // Gaya dasar v1.1 ada di inti/dasar.css (ikut pembaruan otomatis). Halaman dari template v1.1 sudah memuatnya
+  // di <head> sebelum tema/gaya.css. Halaman lama (v1.0.x) belum: pasang di sini. tema/gaya.css lama (tanpa
+  // penanda --kit-gaya) berisi gaya penuh untuk tampilan lama, jadi dimatikan agar tampilan baru tetap rapi.
+  // Ingin tetap memakai gaya lama? Tambahkan <html data-gaya-lama="pakai">.
+  (() => {
+    const linkDasar = document.querySelector('link[rel="stylesheet"][href*="inti/dasar.css"]');
+    if (linkDasar) return;
+    const temaLama = document.querySelector('link[rel="stylesheet"][href*="tema/gaya.css"]');
+    const penanda = getComputedStyle(document.documentElement).getPropertyValue('--kit-gaya').trim();
+    if (temaLama && !penanda && document.documentElement.dataset.gayaLama !== 'pakai') {
+      temaLama.disabled = true;
+      console.warn(
+        '[toko] tema/gaya.css versi lama dimatikan (tampilan v1.1 memakai inti/dasar.css). Salin tema/gaya.css baru dari template lalu pindahkan ubahan Anda. Tetap pakai gaya lama: <html data-gaya-lama="pakai">.',
+      );
+    }
+    for (const l of document.querySelectorAll('link[href*="fonts.googleapis.com"], link[href*="fonts.gstatic.com"]')) {
+      l.remove();
+    }
+    const l = document.createElement('link');
+    l.rel = 'stylesheet';
+    l.href = `${akar}inti/dasar.css`;
+    if (temaLama && !temaLama.disabled) temaLama.before(l);
+    else document.head.appendChild(l);
+  })();
+
   const halaman = document.body.dataset.halaman || 'tak-ada';
   const berkas = [
     'inti/teks-bawaan.js',
     'tema/teks.js',
+    'inti/ikon-bawaan.js',
     'tema/ikon.js',
     'tema/tema.js',
     'inti/versi.js',
     'inti/format.js',
     'inti/galat.js',
     'inti/markdown.js',
+    'inti/katalog.js',
     'inti/app.js',
     'inti/komponen.js',
     'inti/bayar.js',

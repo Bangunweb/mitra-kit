@@ -24,7 +24,7 @@ tidak mematahkan API `/toko/v1` maupun template mitra yang sudah berjalan.
 ## Aturan
 
 - **Kontrak:** `openapi.yaml` adalah sumber kebenaran. Hanya penambahan. Jalankan `pnpm gen:types` dan `pnpm lint:openapi`.
-- **SDK:** 0 dependensi runtime, IIFE ≤ 14 KB gzip (`pnpm size`).
+- **SDK:** 0 dependensi runtime, IIFE ≤ 15 KB gzip (`pnpm size`).
 - **Template:** logika di `inti/`, tampilan di `tema/`. Perubahan `inti/` harus tetap cocok dengan `tema/` lama milik
   mitra (tambah opsi, jangan hapus kelas/teks yang sudah dipakai).
 - **Gaya:** sumber satu-satunya `starters/html/tema/gaya.css`; salin ke Next dengan `node scripts/sinkron-gaya.mjs`.

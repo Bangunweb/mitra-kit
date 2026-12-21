@@ -1,5 +1,15 @@
 # toko-html
 
+## 1.1.0
+
+### Minor Changes
+
+- Tampilan v1.1 "Etalase": beranda katalog (cari model, harga mulai per jenis, kisi penyedia berlogo, etalase, kode
+  multi-endpoint, tabel paket + bonus, kalkulator biaya, FAQ), halaman Model baru (saring penyedia/harga/akses, urut,
+  halaman), detail model, Panduan mulai cepat, dasbor bersidebar bergrup dengan grafik pemakaian Rupiah, Kunci API, Tagihan.
+  SDK: tipe Model + `provider`, `provider_name`, `logo`, `logo_mono`, `description`, `media`; Usage + `rupiah`/`display`
+  per hari dan per model; mode contoh 13 model berlogo. Batas ukuran IIFE 15 KB gzip.
+
 ## 1.0.4
 
 ### Patch Changes

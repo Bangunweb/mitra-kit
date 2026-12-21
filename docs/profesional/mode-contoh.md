@@ -5,7 +5,7 @@ Template menampilkan banner kuning "Mode contoh: data bukan sungguhan."
 
 | Hal | Perilaku di mode contoh |
 |---|---|
-| Toko | "Toko Contoh", warna `#1f4fd8`, 4 paket, 9 model (termasuk contoh musik, suara, video) |
+| Toko | "Toko Contoh", warna `#1f4fd8`, 4 paket, 13 model berlogo (8 teks, gambar, musik, suara, video, embedding; v1.1 dengan `provider`, `logo`, `media`). Logo contoh dimuat dari jsDelivr |
 | Daftar / masuk | email apa pun, sandi minimal 8 karakter |
 | Kode verifikasi | `123456` |
 | Kupon | `HEMAT10` (potongan 10%) |

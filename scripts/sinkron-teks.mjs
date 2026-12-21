@@ -3,6 +3,7 @@
 // karena t() jatuh ke teks bawaan sebelum menampilkan jalur mentah.
 //   starters/next/src/tema/teks.ts → starters/next/src/inti/teks-bawaan.ts
 //   starters/html/tema/teks.js     → starters/html/inti/teks-bawaan.js
+//   starters/html/tema/ikon.js     → starters/html/inti/ikon-bawaan.js (v1.1)
 // Pakai: node scripts/sinkron-teks.mjs [--cek]   (--cek: gagal bila hasil berbeda, untuk CI)
 import { readFileSync, writeFileSync } from 'node:fs';
 
@@ -25,6 +26,16 @@ const target = {
     'export const TEKS_BAWAAN = ',
   ),
   'starters/html/inti/teks-bawaan.js': buat('starters/html/tema/teks.js', 'window.TEKS = ', 'window.TEKS_BAWAAN = '),
+  // Ikon bawaan HTML (v1.1): ikon baru dari rilis berikut tetap tampil walau tema/ikon.js milik mitra versi lama.
+  'starters/html/inti/ikon-bawaan.js': buat(
+    'starters/html/tema/ikon.js',
+    'window.TOKO_IKON = ',
+    'window.TOKO_IKON_BAWAAN = ',
+  )
+    .replace(/\n\/\* Logo Google[\s\S]*$/, '')
+    .replace('Teks bawaan: dipakai bila kunci', 'Ikon bawaan: dipakai bila nama ikon')
+    .replace('tema/teks milik Anda', 'tema/ikon.js milik Anda')
+    .replace('Untuk mengubah teks, edit tema/teks', 'Untuk mengubah ikon, edit tema/ikon.js'),
 };
 let beda = 0;
 for (const [berkas, isi] of Object.entries(target)) {

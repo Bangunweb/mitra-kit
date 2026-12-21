@@ -70,57 +70,64 @@ export const demoCustomAmount = { min: 5_000, max: 5_000_000, step: 1_000 };
 /** Kupon contoh: potongan 10% untuk semua paket. */
 export const DEMO_KUPON = 'HEMAT10';
 
-/** Model media (musik, suara, video): harga per satuan `price` + `unit_label`, tanpa harga per token. */
+/** Logo contoh (lobe-icons, MIT) lewat jsDelivr. Toko sungguhan mengirim logo dari domainnya sendiri. */
+const LOGO = 'https://cdn.jsdelivr.net/npm/@lobehub/icons-static-svg@1.107.0/icons/';
+type Teks = [
+  id: string,
+  name: string,
+  provider: string,
+  nama: string,
+  logo: string,
+  i: number,
+  o: number,
+  ctx?: number,
+];
+const teks = ([id, name, provider, nama, logo, i, o, ctx]: Teks, beli = false): Model => ({
+  id,
+  name,
+  family: nama,
+  kind: 'text',
+  input_per_million: i,
+  output_per_million: o,
+  context: ctx ?? null,
+  requires_purchase: beli,
+  provider,
+  provider_name: nama,
+  logo: LOGO + logo,
+  logo_mono: logo === 'openai.svg' || logo === 'grok.svg' || logo === 'kimi.svg',
+});
+
+/**
+ * Model contoh. Teks: harga per 1 juta token. Gambar, musik, suara, video: harga per satuan `price` + `unit_label`.
+ * Field v1.1 (provider, logo, media) ikut agar tampilan contoh sama dengan toko sungguhan.
+ */
 export const demoModels: Model[] = [
-  {
-    id: 'deepseek-v4-flash',
-    name: 'DeepSeek V4 Flash',
-    family: 'deepseek',
-    kind: 'text',
-    input_per_million: 2_000,
-    output_per_million: 8_000,
-    context: 128_000,
-    requires_purchase: false,
-  },
-  {
-    id: 'qwen3-max',
-    name: 'Qwen3 Max',
-    family: 'qwen',
-    kind: 'text',
-    input_per_million: 9_000,
-    output_per_million: 36_000,
-    context: 256_000,
-    requires_purchase: false,
-  },
-  {
-    id: 'gpt-5-mini',
-    name: 'GPT-5 mini',
-    family: 'openai',
-    kind: 'text',
-    input_per_million: 4_500,
-    output_per_million: 36_000,
-    context: 400_000,
-    requires_purchase: false,
-  },
-  {
-    id: 'claude-sonnet-4-6',
-    name: 'Claude Sonnet 4.6',
-    family: 'anthropic',
-    kind: 'text',
-    input_per_million: 54_000,
-    output_per_million: 270_000,
-    context: 200_000,
-    requires_purchase: true,
-  },
+  teks(['gpt-5-mini', 'GPT-5 mini', 'openai', 'OpenAI', 'openai.svg', 4_500, 36_000, 400_000]),
+  teks(
+    ['claude-sonnet-4-6', 'Claude Sonnet 4.6', 'claude', 'Claude', 'claude-color.svg', 54_000, 270_000, 200_000],
+    true,
+  ),
+  teks(['gemini-3-flash', 'Gemini 3 Flash', 'google', 'Google', 'gemini-color.svg', 5_000, 40_000, 1_000_000]),
+  teks(['deepseek-v4-flash', 'DeepSeek V4 Flash', 'deepseek', 'DeepSeek', 'deepseek-color.svg', 2_000, 8_000, 128_000]),
+  teks(['qwen3-max', 'Qwen3 Max', 'qwen', 'Qwen', 'qwen-color.svg', 9_000, 36_000, 256_000]),
+  teks(['kimi-k2', 'Kimi K2', 'kimi', 'Kimi', 'kimi.svg', 6_000, 25_000, 256_000]),
+  teks(['glm-5', 'GLM 5', 'glm', 'GLM', 'zhipu-color.svg', 5_500, 22_000, 200_000]),
+  teks(['grok-4-fast', 'Grok 4 Fast', 'grok', 'xAI Grok', 'grok.svg', 3_200, 8_000, 2_000_000]),
   {
     id: 'gemini-3-flash-image',
     name: 'Gemini 3 Flash Image',
-    family: 'google',
+    family: 'Google',
     kind: 'image',
-    input_per_million: 5_000,
-    output_per_million: 540_000,
-    context: 32_000,
+    input_per_million: null,
+    output_per_million: null,
+    context: null,
+    price: 650,
+    unit: 'gambar',
+    unit_label: 'per gambar',
     requires_purchase: false,
+    provider: 'google',
+    provider_name: 'Google',
+    logo: `${LOGO}gemini-color.svg`,
   },
   {
     id: 'suno-v5',
@@ -131,6 +138,11 @@ export const demoModels: Model[] = [
     unit: 'permintaan',
     unit_label: 'per permintaan',
     endpoint: '/v1/music/generations',
+    provider: 'suno',
+    provider_name: 'Suno',
+    logo: `${LOGO}suno.svg`,
+    logo_mono: true,
+    media: { songs_per_request: 2, formats: ['mp3'] },
   },
   {
     id: 'eleven-v4',
@@ -141,6 +153,19 @@ export const demoModels: Model[] = [
     unit: 'seribu_karakter',
     unit_label: 'per 1.000 karakter',
     endpoint: '/v1/audio/speech',
+    provider: 'elevenlabs',
+    provider_name: 'ElevenLabs',
+    logo: `${LOGO}elevenlabs.svg`,
+    logo_mono: true,
+    media: {
+      voices_count: 2,
+      voices: [
+        { id: 'rani', name: 'Rani' },
+        { id: 'bayu', name: 'Bayu' },
+      ],
+      max_characters: 5_000,
+      language: 'multi',
+    },
   },
   {
     id: 'veo-3.1-fast',
@@ -151,16 +176,24 @@ export const demoModels: Model[] = [
     unit: 'video',
     unit_label: 'per video',
     endpoint: '/v1/videos/generations',
+    provider: 'google',
+    provider_name: 'Google',
+    logo: `${LOGO}google-color.svg`,
+    media: { duration_seconds: 8, aspect_ratios: ['16:9', '9:16'], resolutions: ['720p'], image_input: 'opsional' },
   },
   {
     id: 'text-embedding-3-small',
     name: 'Text Embedding 3 Small',
-    family: 'openai',
+    family: 'OpenAI',
     kind: 'embedding',
     input_per_million: 360,
     output_per_million: null,
     context: 8_192,
     requires_purchase: false,
+    provider: 'openai',
+    provider_name: 'OpenAI',
+    logo: `${LOGO}openai.svg`,
+    logo_mono: true,
   },
 ];
 

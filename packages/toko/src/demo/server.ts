@@ -506,13 +506,21 @@ export function buatBackendContoh(simpan: SimpanSinkron | null): BackendContoh {
           perModel.set(x.model, pm);
         }
         const tokens = milik.reduce((a, x) => a + x.tokens, 0);
+        const rp = (t: number) => Math.floor(t / TOKEN_PER_RUPIAH);
         const usage: Usage = {
           days,
           requests: milik.length,
           tokens,
-          display: rupiah(Math.floor(tokens / TOKEN_PER_RUPIAH)),
-          by_day: [...perHari].map(([date, t]) => ({ date, tokens: t })),
-          by_model: [...perModel].map(([model, v]) => ({ model, ...v })),
+          display: rupiah(rp(tokens)),
+          rupiah: rp(tokens),
+          by_day: [...perHari].map(([date, t]) => ({ date, tokens: t, rupiah: rp(t), display: rupiah(rp(t)) })),
+          by_model: [...perModel].map(([model, v]) => ({
+            model,
+            name: demoModels.find((m) => m.id === model)?.name ?? null,
+            ...v,
+            rupiah: rp(v.tokens),
+            display: rupiah(rp(v.tokens)),
+          })),
         };
         return json(200, usage);
       }

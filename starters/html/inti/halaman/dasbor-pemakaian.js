@@ -1,15 +1,17 @@
-/* INTI — jangan diedit. Pemakaian 7/30/90 hari: ringkasan, grafik per hari, tabel per model. */
+/* INTI — jangan diedit. Pemakaian 7/30/90 hari: ringkasan (biaya, permintaan, token), grafik per hari, tabel per model. */
 Situs.halaman('dasbor-pemakaian', async (ctx, isi) => {
   const { h, t, ikon, ganti } = Situs;
   const { toko } = ctx;
   const PILIHAN = [7, 30, 90];
-  let hari = 7;
+  let hari = 30;
   const badan = h('div', { style: { display: 'grid', gap: '20px' } });
-  const filter = h('div', { class: 'filter', role: 'group', 'aria-label': t('pemakaian.judul') });
+  const segmen = h('div', { class: 'segmen', role: 'group', 'aria-label': t('pemakaian.judul') });
+  const models = await toko.store.models().catch(() => []);
+  const perId = new Map(models.map((m) => [m.id, m]));
 
-  function gambarFilter() {
+  function gambarSegmen() {
     ganti(
-      filter,
+      segmen,
       PILIHAN.map((n) =>
         h(
           'button',
@@ -18,7 +20,7 @@ Situs.halaman('dasbor-pemakaian', async (ctx, isi) => {
             'aria-pressed': String(n === hari),
             onclick: () => {
               hari = n;
-              gambarFilter();
+              gambarSegmen();
               muat();
             },
           },
@@ -28,30 +30,52 @@ Situs.halaman('dasbor-pemakaian', async (ctx, isi) => {
     );
   }
 
+  let nomorMinta = 0;
   async function muat() {
+    const nomor = ++nomorMinta;
     ganti(badan, Situs.memuat(4));
     let u;
     try {
       u = await toko.me.usage({ days: hari });
+      if (nomor !== nomorMinta) return; // jawaban usang
     } catch (e) {
+      if (nomor !== nomorMinta) return;
       ganti(badan, Situs.kotakGalat(e, muat));
       return;
     }
-    const model = [...(u.by_model || [])].sort((a, b) => (b.tokens || 0) - (a.tokens || 0));
+    const { rupiah, data } = Komponen.dataHarian(u);
+    const model = [...(u.by_model || [])].sort((a, b) => (b.rupiah ?? b.tokens ?? 0) - (a.rupiah ?? a.tokens ?? 0));
+    const maks = Math.max(1, ...model.map((m) => m.rupiah ?? m.tokens ?? 0));
+    const stat = (ik, label, nilai, sub) =>
+      h(
+        'section',
+        { class: 'kartu stat' },
+        h('div', { class: 'stat-label' }, ikon(ik), label),
+        h('div', { class: 'stat-angka' }, nilai),
+        sub ? h('p', { class: 'stat-sub' }, sub) : null,
+      );
     ganti(
       badan,
       h(
         'div',
-        { class: 'kartu statistik' },
-        h('div', null, h('span', null, t('pemakaian.total_token')), h('strong', null, Format.angka(u.tokens))),
-        h('div', null, h('span', null, t('pemakaian.permintaan')), h('strong', null, Format.angka(u.requests))),
-        h('div', null, h('span', null, t('pemakaian.biaya')), h('strong', null, u.display || '-')),
+        { class: 'stat-kisi', style: { gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))' } },
+        stat(
+          'dompet',
+          t('pemakaian.biaya'),
+          typeof u.rupiah === 'number' ? Format.rupiah(u.rupiah) : u.display || '-',
+          t('pemakaian.hari', { n: hari }),
+        ),
+        stat('chat', t('pemakaian.permintaan'), Format.angka(u.requests)),
+        stat('lapis', t('pemakaian.total_token'), Format.ringkas(u.tokens), `${Format.angka(u.tokens)} token`),
       ),
       h(
         'section',
         { class: 'kartu' },
         h('div', { class: 'kartu-kepala' }, h('h2', null, t('pemakaian.per_hari'))),
-        h('div', { class: 'kartu-isi' }, Komponen.grafikBatang(u.by_day, t('pemakaian.per_hari'))),
+        Komponen.grafikHarian(data, {
+          label: t('pemakaian.per_hari'),
+          sumbu: (n) => (rupiah ? Format.angka(n) : Format.ringkas(n)),
+        }),
       ),
       h(
         'section',
@@ -73,24 +97,51 @@ Situs.halaman('dasbor-pemakaian', async (ctx, isi) => {
                     h('th', { scope: 'col' }, t('pemakaian.kol_model')),
                     h('th', { scope: 'col', class: 'kanan' }, t('pemakaian.kol_permintaan')),
                     h('th', { scope: 'col', class: 'kanan' }, t('pemakaian.kol_token')),
+                    h('th', { scope: 'col', class: 'kanan' }, t('pemakaian.kol_biaya')),
                   ),
                 ),
                 h(
                   'tbody',
                   null,
-                  model.map((m) =>
-                    h(
+                  model.map((x) => {
+                    const m = perId.get(x.model);
+                    const nilai = x.rupiah ?? x.tokens ?? 0;
+                    return h(
                       'tr',
                       null,
-                      h('td', null, h('span', { class: 'mono' }, m.model || '-')),
+                      h(
+                        'td',
+                        null,
+                        h(
+                          'div',
+                          { class: 'model-sel' },
+                          Katalog.logo(m || { id: x.model, name: x.name || x.model }),
+                          h(
+                            'div',
+                            { style: { flex: '1' } },
+                            h('strong', { class: 'tebal' }, x.name || m?.name || x.model || '-'),
+                            h('span', { class: 'tabel-sub mono' }, x.model),
+                            h(
+                              'div',
+                              { class: 'meter', style: { marginTop: '6px', maxWidth: '240px' } },
+                              h('span', { style: { width: `${Math.max(3, (nilai / maks) * 100)}%` } }),
+                            ),
+                          ),
+                        ),
+                      ),
                       h(
                         'td',
                         { class: 'kanan', 'data-label': t('pemakaian.kol_permintaan') },
-                        Format.angka(m.requests || 0),
+                        Format.angka(x.requests || 0),
                       ),
-                      h('td', { class: 'kanan', 'data-label': t('pemakaian.kol_token') }, Format.angka(m.tokens || 0)),
-                    ),
-                  ),
+                      h('td', { class: 'kanan', 'data-label': t('pemakaian.kol_token') }, Format.angka(x.tokens || 0)),
+                      h(
+                        'td',
+                        { class: 'kanan', 'data-label': t('pemakaian.kol_biaya') },
+                        h('strong', null, typeof x.rupiah === 'number' ? Format.rupiah(x.rupiah) : x.display || '-'),
+                      ),
+                    );
+                  }),
                 ),
               ),
             )
@@ -99,7 +150,7 @@ Situs.halaman('dasbor-pemakaian', async (ctx, isi) => {
     );
   }
 
-  gambarFilter();
-  ganti(isi, Komponen.judulDasbor(t('pemakaian.judul'), t('pemakaian.sub'), filter), badan);
+  gambarSegmen();
+  ganti(isi, Komponen.judulDasbor(t('pemakaian.judul'), t('pemakaian.sub_v2'), segmen), badan);
   await muat();
 });

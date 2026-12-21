@@ -15,6 +15,8 @@
   // Teks bawaan inti: dipakai bila kunci belum ada di tema/teks.js (mis. sesudah pembaruan template).
   const TEKS_BAWAAN = window.TEKS_BAWAAN || {};
   const IKON = window.TOKO_IKON || {};
+  // Ikon bawaan inti: dipakai bila nama ikon belum ada di tema/ikon.js (mis. sesudah pembaruan template).
+  const IKON_BAWAAN = window.TOKO_IKON_BAWAAN || {};
   const TEMA = window.TOKO_TEMA || {};
   const SVG = 'http://www.w3.org/2000/svg';
 
@@ -76,7 +78,7 @@
     svg.setAttribute('viewBox', '0 0 24 24');
     svg.setAttribute('aria-hidden', 'true');
     svg.setAttribute('class', `ikon${kelas ? ` ${kelas}` : ''}`);
-    svg.innerHTML = IKON[nama] || '';
+    svg.innerHTML = IKON[nama] || IKON_BAWAAN[nama] || '';
     return svg;
   }
 
@@ -246,11 +248,23 @@
     const g = parseInt(warna.slice(3, 5), 16) / 255;
     const b = parseInt(warna.slice(5, 7), 16) / 255;
     const lin = (c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
-    const L = 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+    const lum = (rr, gg, bb) => 0.2126 * lin(rr) + 0.7152 * lin(gg) + 0.0722 * lin(bb);
+    const L = lum(r, g, b);
     const akar = document.documentElement.style;
     akar.setProperty('--warna-merek', warna);
-    // Warna terang (kuning, hijau muda) → teks tombol gelap agar kontras tetap AA.
-    akar.setProperty('--merek-teks', L > 0.45 ? '#0e1726' : '#ffffff');
+    // Teks tombol: putih atau gelap, mana yang kontrasnya lebih tinggi (amber/oranye/hijau 500 → gelap).
+    const kontras = (a, c) => (Math.max(a, c) + 0.05) / (Math.min(a, c) + 0.05);
+    akar.setProperty('--merek-teks', kontras(L, 1) >= kontras(L, 0.0088) ? '#ffffff' : '#0e1726');
+    // Teks aksen (tautan, label) di latar putih: gelapkan warna merek sampai kontras ≥ 4,5 (AA).
+    let k = 0;
+    while (k < 0.9 && kontras(lum(r * (1 - k), g * (1 - k), b * (1 - k)), 1) < 4.6) k += 0.04;
+    if (k > 0) {
+      const hx = (c) =>
+        Math.round(c * (1 - k) * 255)
+          .toString(16)
+          .padStart(2, '0');
+      akar.setProperty('--tautan-terang', `#${hx(r)}${hx(g)}${hx(b)}`);
+    } else akar.removeProperty('--tautan-terang');
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute('content', warna);
   }
@@ -259,7 +273,7 @@
 
   function logo(store) {
     const nama = store?.name || '';
-    const gambar = store?.logo_url ? urlAman(store.logo_url) : null;
+    const gambar = store?.logo_url ? window.Katalog?.logoAman(store.logo_url) || null : null;
     return h(
       'a',
       { class: 'logo', href: tautan('') },
@@ -273,19 +287,22 @@
   }
 
   const NAV_PUBLIK = [
-    ['', 'nav.beranda', 'rumah'],
-    ['harga/', 'nav.harga', 'tag'],
     ['model/', 'nav.model', 'model'],
+    ['harga/', 'nav.harga', 'tag'],
+    ['panduan/', 'nav.panduan', 'buku'],
+    ['#kalkulator', 'nav.kalkulator', 'kalkulator'],
+    ['#faq', 'nav.faq', 'info'],
   ];
 
   function kepala(ctx) {
-    const aktif = (j) => (ctx.jalurNav === j ? 'page' : null);
+    const aktif = (j) => (ctx.jalurNav === j || (j === 'model/' && ctx.jalurNav.startsWith('model/')) ? 'page' : null);
     const aksi = h('div', { class: 'kepala-aksi' });
     const menuHp = h('div', { class: 'menu-hp', id: 'menu-hp', hidden: true });
     const tombolMenu = h(
       'button',
       {
-        class: 'tombol tombol-hantu tombol-ikon tombol-menu',
+        type: 'button',
+        class: 'tombol tombol-ikon tombol-menu',
         'aria-expanded': 'false',
         'aria-controls': 'menu-hp',
         'aria-label': t('nav.menu'),
@@ -298,16 +315,24 @@
       },
       ikon('menu'),
     );
+    // Tautan jangkar (#kalkulator) menutup menu HP sesudah diklik.
+    menuHp.addEventListener('click', (e) => {
+      if (e.target.closest('a')) {
+        menuHp.hidden = true;
+        tombolMenu.setAttribute('aria-expanded', 'false');
+        ganti(tombolMenu, ikon('menu'));
+      }
+    });
 
     function isiAksi() {
       const sudah = ctx.toko.auth.isLoggedIn();
       ganti(
         aksi,
         sudah
-          ? h('a', { class: 'tombol tombol-utama sembunyi-hp', href: tautan('dasbor/') }, t('nav.dasbor'))
+          ? h('a', { class: 'tombol tombol-utama tombol-kecil sembunyi-hp', href: tautan('dasbor/') }, t('nav.dasbor'))
           : [
-              h('a', { class: 'tombol tombol-hantu sembunyi-hp', href: tautan('masuk/') }, t('nav.masuk')),
-              h('a', { class: 'tombol tombol-utama sembunyi-hp', href: tautan('daftar/') }, t('nav.daftar')),
+              h('a', { class: 'tombol tombol-hantu tombol-kecil sembunyi-hp', href: tautan('masuk/') }, t('nav.masuk')),
+              h('a', { class: 'tombol tombol-utama tombol-kecil', href: tautan('daftar/') }, t('nav.daftar_gratis')),
             ],
         tombolMenu,
       );
@@ -318,7 +343,7 @@
           ? h('a', { class: 'tombol tombol-utama', href: tautan('dasbor/') }, t('nav.dasbor'))
           : [
               h('a', { href: tautan('masuk/') }, ikon('pengguna'), t('nav.masuk')),
-              h('a', { class: 'tombol tombol-utama', href: tautan('daftar/') }, t('nav.daftar')),
+              h('a', { class: 'tombol tombol-utama', href: tautan('daftar/') }, t('nav.daftar_gratis')),
             ],
       );
     }
@@ -343,31 +368,40 @@
     );
   }
 
-  function kaki(ctx) {
-    const s = ctx.store || {};
-    const c = s.contact || {};
-    const kontak = [];
-    if (c.email) kontak.push(h('li', null, h('a', { href: `mailto:${c.email}` }, c.email)));
+  function kontakToko(store) {
+    const c = store?.contact || {};
+    const o = [];
+    if (c.email) o.push(h('li', null, h('a', { href: `mailto:${c.email}` }, c.email)));
     const wa = c.whatsapp_url && urlAman(c.whatsapp_url);
-    if (wa) kontak.push(h('li', null, h('a', { href: wa, rel: 'noopener', target: '_blank' }, t('kaki.whatsapp'))));
+    if (wa) o.push(h('li', null, h('a', { href: wa, rel: 'noopener', target: '_blank' }, t('kaki.whatsapp'))));
     const tg = c.telegram_url && urlAman(c.telegram_url);
-    if (tg) kontak.push(h('li', null, h('a', { href: tg, rel: 'noopener', target: '_blank' }, t('kaki.telegram'))));
+    if (tg) o.push(h('li', null, h('a', { href: tg, rel: 'noopener', target: '_blank' }, t('kaki.telegram'))));
     if (c.telegram_bot && /^[A-Za-z0-9_]{3,64}$/.test(c.telegram_bot)) {
-      kontak.push(
+      o.push(
         h(
           'li',
           null,
-          h('a', { href: `https://t.me/${c.telegram_bot}`, rel: 'noopener', target: '_blank' }, t('kaki.bot')),
+          h(
+            'a',
+            { href: `https://t.me/${c.telegram_bot}`, rel: 'noopener', target: '_blank' },
+            `${t('kaki.bot')} @${c.telegram_bot}`,
+          ),
         ),
       );
     }
+    return o;
+  }
+
+  function kaki(ctx) {
+    const s = ctx.store || {};
+    const li = (j, k) => h('li', null, h('a', { href: tautan(j) }, t(k)));
     return h(
       'footer',
       { class: 'kaki' },
       h(
         'div',
         { class: 'wadah' },
-        h('div', null, logo(s), s.tagline ? h('p', { class: 'kaki-tentang' }, s.tagline) : null),
+        h('div', null, logo(s), h('p', { class: 'kaki-tentang' }, s.tagline || t('kaki.tentang_cadangan'))),
         h(
           'div',
           null,
@@ -375,23 +409,29 @@
           h(
             'ul',
             null,
-            h('li', null, h('a', { href: tautan('harga/') }, t('nav.harga'))),
-            h('li', null, h('a', { href: tautan('model/') }, t('nav.model'))),
-            h('li', null, h('a', { href: tautan('daftar/') }, t('nav.daftar'))),
-            h('li', null, h('a', { href: tautan('dasbor/') }, t('nav.dasbor'))),
+            li('model/', 'nav.model'),
+            li('harga/', 'nav.harga'),
+            li('#kalkulator', 'nav.kalkulator'),
+            li('dasbor/', 'nav.dasbor'),
+          ),
+        ),
+        h(
+          'div',
+          null,
+          h('h3', null, t('kaki.developer')),
+          h(
+            'ul',
+            null,
+            li('panduan/', 'kaki.panduan'),
+            li('panduan/#kode', 'kaki.contoh_kode'),
+            li('dasbor/kunci/', 'dasbor.menu.kunci'),
           ),
         ),
         h(
           'div',
           null,
           h('h3', null, t('kaki.bantuan')),
-          h(
-            'ul',
-            null,
-            kontak,
-            h('li', null, h('a', { href: tautan('syarat/') }, t('legal.syarat_judul'))),
-            h('li', null, h('a', { href: tautan('privasi/') }, t('legal.privasi_judul'))),
-          ),
+          h('ul', null, kontakToko(s), li('syarat/', 'legal.syarat_judul'), li('privasi/', 'legal.privasi_judul')),
         ),
       ),
       h(
@@ -400,9 +440,14 @@
         h(
           'div',
           { class: 'wadah' },
-          s.name
-            ? t('kaki.hak_cipta', { tahun: new Date().getFullYear(), toko: s.name })
-            : t('kaki.hak_cipta_tanpa_nama', { tahun: new Date().getFullYear() }),
+          h(
+            'span',
+            null,
+            s.name
+              ? t('kaki.hak_cipta', { tahun: new Date().getFullYear(), toko: s.name })
+              : t('kaki.hak_cipta_tanpa_nama', { tahun: new Date().getFullYear() }),
+          ),
+          h('span', null, t('kaki.merek_logo')),
         ),
       ),
     );
@@ -410,31 +455,177 @@
 
   /* ---------- dasbor ---------- */
 
-  const MENU_DASBOR = [
-    ['dasbor/', 'ringkasan', 'rumah'],
-    ['dasbor/isi-saldo/', 'isi_saldo', 'isi'],
-    ['dasbor/riwayat/', 'riwayat', 'riwayat'],
-    ['dasbor/kunci/', 'kunci', 'kunci'],
-    ['dasbor/pemakaian/', 'pemakaian', 'grafik'],
+  // [jalur, kunci teks dasbor.menu.*, ikon, halaman <body data-halaman>]
+  const GRUP_DASBOR = [
+    [
+      null,
+      [
+        ['dasbor/', 'ringkasan', 'kisi', 'dasbor-ringkasan'],
+        ['dasbor/chat/', 'chat', 'chat', 'dasbor-chat'],
+      ],
+    ],
+    [
+      'api',
+      [
+        ['dasbor/kunci/', 'kunci', 'kunci', 'dasbor-kunci'],
+        ['dasbor/pemakaian/', 'pemakaian', 'grafik', 'dasbor-pemakaian'],
+        ['panduan/', 'panduan', 'buku', 'panduan'],
+      ],
+    ],
+    [
+      'saldo',
+      [
+        ['dasbor/isi-saldo/', 'isi_saldo', 'dompet', 'dasbor-isi-saldo'],
+        ['dasbor/riwayat/', 'riwayat', 'riwayat', 'dasbor-riwayat'],
+        ['dasbor/tagihan/', 'tagihan', 'struk', 'dasbor-tagihan'],
+      ],
+    ],
+    ['akun', [['dasbor/akun/', 'akun', 'pengguna', 'dasbor-akun']]],
+  ];
+  // Navigasi bawah di HP: 5 tujuan paling sering.
+  const NAV_BAWAH = [
+    ['dasbor/', 'ringkasan', 'kisi'],
+    ['dasbor/kunci/', 'kunci_pendek', 'kunci'],
     ['dasbor/chat/', 'chat', 'chat'],
-    ['dasbor/akun/', 'akun', 'pengguna'],
+    ['dasbor/isi-saldo/', 'saldo_pendek', 'dompet'],
+    ['dasbor/akun/', 'akun_pendek', 'pengguna'],
   ];
 
-  function tataDasbor(ctx, isi) {
-    const sisi = h(
+  function inisial(nama) {
+    const kata = String(nama || '')
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean);
+    return ((kata[0]?.[0] || '') + (kata[1]?.[0] || '')).toUpperCase() || '?';
+  }
+
+  function grupNav(ctx) {
+    return GRUP_DASBOR.map(([grup, daftar]) =>
+      h(
+        'div',
+        { class: 'grup-nav' },
+        grup ? h('small', null, t(`dasbor.grup.${grup}`)) : null,
+        daftar.map(([j, k, i]) =>
+          h(
+            'a',
+            { href: tautan(j), 'aria-current': ctx.jalurNav === j ? 'page' : null },
+            ikon(i),
+            t(`dasbor.menu.${k}`),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /** Kerangka dasbor: sidebar bergrup (PC), bilah atas + nav bawah + laci menu (HP). */
+  function tataDasbor(ctx, isi, banner) {
+    const pelanggan = ctx.toko.auth.session()?.customer || {};
+    const nama = pelanggan.name || '';
+    const halamanIni = document.body.dataset.halaman;
+    const entri = GRUP_DASBOR.flatMap(([, d]) => d).find((x) => x[3] === halamanIni);
+    const judul = entri ? t(`dasbor.menu.${entri[1]}`) : t('nav.dasbor');
+
+    const kakiSisiDari = (p) =>
+      h(
+        'a',
+        { class: 'das-sisi-kaki', href: tautan('dasbor/akun/'), style: { color: 'inherit' } },
+        h('span', { class: 'avatar', 'aria-hidden': 'true' }, inisial(p.name)),
+        h('div', null, h('strong', null, p.name || ''), h('span', null, p.email || '')),
+      );
+    const kakiSisi = () => kakiSisiDari({ name: nama, email: pelanggan.email });
+
+    const laci = h(
+      'dialog',
+      { class: 'das-laci', 'aria-label': t('nav.menu') },
+      h(
+        'div',
+        { class: 'das-laci-atas' },
+        logo(ctx.store),
+        h(
+          'button',
+          {
+            type: 'button',
+            class: 'tombol tombol-hantu tombol-ikon',
+            'aria-label': t('umum.tutup'),
+            onclick: () => laci.close(),
+          },
+          ikon('tutup'),
+        ),
+      ),
+      grupNav(ctx),
+      h('div', { class: 'grup-nav' }, h('a', { href: tautan('') }, ikon('rumah'), t('dasbor.ke_situs'))),
+    );
+    laci.addEventListener('click', (e) => {
+      if (e.target === laci) laci.close();
+    });
+
+    const saldoPil = h(
+      'a',
+      { class: 'saldo-pil', href: tautan('dasbor/isi-saldo/'), 'aria-label': t('dasbor.saldo') },
+      ikon('dompet'),
+      h('span', { 'data-uji': 'saldo-atas' }, '…'),
+    );
+    ctx.segarkanSaldo = () =>
+      ctx
+        .ambilPelanggan(true)
+        .then((p) => {
+          saldoPil.lastChild.textContent = p.balance?.display || Format.angka(p.balance?.tokens);
+          // Nama/email terbaru (mis. sesudah ganti nama di perangkat lain).
+          const kaki = document.querySelector('.das-sisi-kaki');
+          if (kaki && p.name) kaki.replaceWith(kakiSisiDari(p));
+        })
+        .catch(() => {
+          saldoPil.lastChild.textContent = '-';
+        });
+    ctx.segarkanSaldo();
+
+    const atas = h(
+      'header',
+      { class: 'das-atas' },
+      h(
+        'button',
+        {
+          type: 'button',
+          class: 'tombol tombol-ikon tombol-menu',
+          'aria-label': t('nav.menu'),
+          onclick: () => laci.showModal(),
+        },
+        ikon('menu'),
+      ),
+      h('div', { class: 'das-atas-judul' }, judul),
+      h(
+        'div',
+        { class: 'das-atas-kanan' },
+        saldoPil,
+        h(
+          'a',
+          { class: 'tombol tombol-utama tombol-kecil sembunyi-hp', href: tautan('dasbor/isi-saldo/') },
+          ikon('tambah', 'ikon-kecil'),
+          t('dasbor.isi_saldo'),
+        ),
+      ),
+    );
+
+    const navBawah = h(
       'nav',
-      { class: 'dasbor-sisi', 'aria-label': 'Dasbor' },
-      MENU_DASBOR.map(([j, k, i]) =>
+      { class: 'nav-bawah', 'aria-label': 'Dasbor' },
+      NAV_BAWAH.map(([j, k, i]) =>
         h('a', { href: tautan(j), 'aria-current': ctx.jalurNav === j ? 'page' : null }, ikon(i), t(`dasbor.menu.${k}`)),
       ),
     );
-    // Di HP menu bergulir mendatar: geser supaya item aktif terlihat.
-    requestAnimationFrame(() => {
-      const a = sisi.querySelector('[aria-current="page"]');
-      if (a && sisi.scrollWidth > sisi.clientWidth)
-        sisi.scrollLeft = a.offsetLeft - (sisi.clientWidth - a.offsetWidth) / 2;
-    });
-    return h('div', { class: 'wadah' }, h('div', { class: 'dasbor' }, sisi, isi));
+
+    return h(
+      'div',
+      { class: 'das' },
+      h(
+        'div',
+        { class: 'das-kolom' },
+        h('aside', { class: 'das-sisi', 'aria-label': 'Dasbor' }, logo(ctx.store), grupNav(ctx), kakiSisi()),
+      ),
+      h('div', { class: 'das-utama' }, banner, atas, isi),
+      navBawah,
+      laci,
+    );
   }
 
   /* ---------- status muat / galat ---------- */
@@ -532,6 +723,18 @@
       tautan,
       pergi,
     };
+    // Data pelanggan dipakai bersama kerangka dasbor (saldo di bilah atas) dan halaman: satu permintaan saja.
+    let janjiPelanggan = null;
+    ctx.ambilPelanggan = (segar) => {
+      if (!janjiPelanggan || segar) {
+        janjiPelanggan = toko.me.get();
+        janjiPelanggan.catch(() => {
+          janjiPelanggan = null;
+        });
+      }
+      return janjiPelanggan;
+    };
+    ctx.segarkanSaldo = () => Promise.resolve();
     window.Situs.ctx = ctx;
 
     // Sesi lebih dulu (cepat, dari storage) agar halaman dasbor bisa langsung dialihkan bila belum masuk.
@@ -566,7 +769,7 @@
       if (kunciMeta === 'beranda' || !kunciMeta) {
         document.title = ctx.store.tagline ? `${ctx.store.name} · ${ctx.store.tagline}` : ctx.store.name;
       } else document.title = `${t(`meta.${kunciMeta}`, { toko: ctx.store.name })} · ${ctx.store.name}`;
-      if (ctx.store.logo_url && urlAman(ctx.store.logo_url)) {
+      if (ctx.store.logo_url && window.Katalog?.logoAman(ctx.store.logo_url)) {
         const ikonTab = document.querySelector('link[rel="icon"]');
         if (ikonTab) ikonTab.href = ctx.store.logo_url;
       }
@@ -592,10 +795,17 @@
     if (location.protocol === 'file:') banner.push(bannerBerkas());
     else if (ctx.galatToko) banner.push(bannerGalat(ctx.galatToko));
 
-    const isi = h('main', { id: 'isi', tabindex: '-1' });
-    const lompat = h('a', { class: 'lompat', href: '#isi' }, t('umum.lewati'));
-    // Tata auth tanpa kaki. Jangan masukkan null ke replaceChildren: DOM mengubahnya jadi teks "null".
-    body.replaceChildren(lompat, ...banner, kepala(ctx), isi, ...(tata === 'auth' ? [] : [kaki(ctx)]));
+    const lompat = h('a', { class: 'lompat', href: `${location.pathname}${location.search}#isi` }, t('umum.lewati'));
+    let wadahHalaman;
+    if (tata === 'dasbor') {
+      // Dasbor: kerangka bersidebar sendiri (tanpa kepala/kaki situs publik).
+      wadahHalaman = h('main', { id: 'isi', class: 'dasbor-isi', tabindex: '-1' });
+      body.replaceChildren(lompat, tataDasbor(ctx, wadahHalaman, banner));
+    } else {
+      wadahHalaman = h('main', { id: 'isi', tabindex: '-1' });
+      // Tata auth tanpa kaki. Jangan masukkan null ke replaceChildren: DOM mengubahnya jadi teks "null".
+      body.replaceChildren(lompat, ...banner, kepala(ctx), wadahHalaman, ...(tata === 'auth' ? [] : [kaki(ctx)]));
+    }
     body.classList.add(`tata-${tata}`);
 
     // Keluar di tab lain → tinggalkan halaman dasbor.
@@ -603,13 +813,6 @@
       if (!s) window.Chat?.hapusJejak(toko);
       if (!s && wajibMasuk && !window.Situs.sedangKeluar) location.replace(tautan('masuk/'));
     });
-
-    let wadahHalaman = isi;
-    if (tata === 'dasbor') {
-      const isiDasbor = h('section', { class: 'dasbor-isi' });
-      isi.append(tataDasbor(ctx, isiDasbor));
-      wadahHalaman = isiDasbor;
-    }
 
     if (fnHalaman) await fnHalaman(ctx, wadahHalaman);
     TEMA.sesudahRender?.(body.dataset.halaman, ctx);

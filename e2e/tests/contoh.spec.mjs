@@ -12,7 +12,9 @@ test.describe('mode contoh', () => {
     for (const [nama, judul] of [
       ['', null],
       ['harga/', 'Harga'],
-      ['model/', 'Model AI'],
+      ['model/', 'Model'],
+      ['model/?id=deepseek-v4-flash', 'DeepSeek V4 Flash'],
+      ['panduan/', 'Panduan mulai cepat'],
       ['masuk/', 'Masuk'],
       ['daftar/', 'Buat akun'],
       ['lupa-sandi/', 'Lupa sandi'],
@@ -40,12 +42,16 @@ test.describe('mode contoh', () => {
           .map((n) => n.textContent.trim()),
       );
       expect(teksLepas, nama || 'beranda').toEqual([]);
-      await foto(page, info, nama.replace(/\/$/, '') || 'beranda');
+      await foto(page, info, nama.replace(/\/$/, '').replace(/[^a-z0-9-]+/gi, '-') || 'beranda');
     }
     // Beranda memuat data contoh: paket dan contoh kode.
     await page.goto('');
+    await expect(page.locator('footer a[href$="syarat/"], footer a[href$="/syarat"]').first()).toBeVisible();
     await expect(page.getByText('Toko Contoh').first()).toBeVisible();
-    await expect(page.locator('.kode pre')).toContainText('toko-contoh.invalid/v1');
+    await expect(page.locator('.kode pre').first()).toContainText('toko-contoh.invalid/v1');
+    // v1.1: etalase berlogo, kisi penyedia, kalkulator.
+    await expect(page.locator('.kisi-penyedia a').first()).toBeVisible();
+    await expect(page.locator('#kalkulator .besar')).toContainText('Rp');
     // Dasbor tanpa sesi → dialihkan ke masuk dengan ?ke=
     await page.goto('dasbor/kunci/');
     await expect(page).toHaveURL(/masuk\/?\?ke=(%2F)?dasbor%2Fkunci/);
@@ -74,14 +80,12 @@ test.describe('mode contoh', () => {
     await foto(page, info, 'verifikasi');
     await page.getByLabel('Kode verifikasi').fill('123456');
     await expect(page).toHaveURL(/dasbor\/?$/);
-    await expect(page.getByRole('heading', { name: 'Halo, Pelanggan Uji' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Halo, Pelanggan' })).toBeVisible();
     await expect(page.locator('[data-uji="saldo"]')).toBeVisible();
     await tanpaOverflow(page);
     await foto(page, info, 'dasbor');
-    // Tautan syarat & privasi ada di kaki.
-    if (starter === 'html' || starter === 'next') {
-      await expect(page.locator('footer a[href$="syarat/"], footer a[href$="/syarat"]').first()).toBeVisible();
-    }
+    // Dasbor v1.1 tanpa kaki situs: sidebar/nav bawah. Tautan syarat & privasi tetap ada di kaki halaman publik.
+    await expect(page.locator('.nav-bawah, .das-sisi').filter({ visible: true }).first()).toBeVisible();
 
     // Isi saldo → tagihan QR → lunas otomatis (mode contoh: 15 detik).
     await page.goto('dasbor/isi-saldo/?paket=hemat-50');
@@ -108,11 +112,11 @@ test.describe('mode contoh', () => {
 
     // Kunci API: buat → tampil sekali → daftar.
     await page.goto('dasbor/kunci/');
+    await page.getByRole('button', { name: 'Buat kunci' }).first().click();
     await page.getByLabel('Nama kunci').fill('Laptop uji');
-    await page.getByRole('button', { name: 'Buat kunci' }).click();
+    await page.locator('dialog').getByRole('button', { name: 'Buat kunci' }).click();
     await expect(page.locator('[data-uji="kunci-baru"]')).toBeVisible();
     await foto(page, info, 'kunci-baru');
-    await page.getByRole('button', { name: 'Sudah saya simpan' }).click();
     await expect(page.locator('[data-uji="daftar-kunci"]')).toContainText('Laptop uji');
     await tanpaOverflow(page);
     await foto(page, info, 'kunci');
@@ -129,7 +133,7 @@ test.describe('mode contoh', () => {
     // Perkiraan hari saldo di mode contoh masuk akal (bukan ribuan hari).
     await page.goto('dasbor/');
     const perkiraan = await page
-      .getByText(/Cukup untuk sekitar/)
+      .getByText(/Cukup (untuk sekitar|±)/)
       .first()
       .textContent();
     const hari = Number((perkiraan || '').replace(/\./g, '').match(/(\d+)\s*hari/)?.[1]);
@@ -138,7 +142,7 @@ test.describe('mode contoh', () => {
 
     // Pemakaian & akun.
     await page.goto('dasbor/pemakaian/');
-    await expect(page.getByRole('heading', { name: 'Pemakaian' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Pemakaian', exact: true })).toBeVisible();
     await page.getByRole('button', { name: '30 hari' }).click();
     await tanpaOverflow(page);
     await foto(page, info, 'pemakaian');
@@ -228,10 +232,10 @@ test.describe('mode contoh', () => {
     // Meniru kunci chat milik perangkat lain: ada di server dengan nama kunci chat, tetapi rahasianya tidak
     // tersimpan di perangkat ini (akun Google contoh bersaldo 0, jadi chat sungguhan tidak bisa dibuka di sini).
     await page.goto('dasbor/kunci/');
+    await page.getByRole('button', { name: 'Buat kunci' }).first().click();
     await page.getByLabel('Nama kunci').fill('Chat website');
-    await page.getByRole('button', { name: 'Buat kunci' }).click();
+    await page.locator('dialog').getByRole('button', { name: 'Buat kunci' }).click();
     await expect(page.locator('[data-uji="kunci-baru"]')).toBeVisible();
-    await page.getByRole('button', { name: 'Sudah saya simpan' }).click();
     expect(await jumlahKunciChatAktif(page)).toBe(1);
     expect(await page.evaluate(() => Object.keys(localStorage).some((k) => k.startsWith('toko-chat:')))).toBe(false);
     await page.goto('dasbor/akun/');
@@ -285,8 +289,8 @@ test('SDK cadangan lokal bila CDN gagal (HTML)', async ({ page }, info) => {
     r.fulfill({ status: 200, contentType: 'text/css', body: '' }),
   );
   await page.goto('harga/');
-  await expect(page.getByRole('heading', { name: 'Harga' })).toBeVisible();
-  await expect(page.getByText('Paket Hemat').first()).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Harga', exact: true })).toBeVisible();
+  await expect(page.getByText('Paket Hemat').filter({ visible: true }).first()).toBeVisible();
 });
 
 test('CDN menggantung → halaman tetap tampil ≤ 8 detik dengan SDK lokal (HTML)', async ({ page }, info) => {
@@ -298,8 +302,10 @@ test('CDN menggantung → halaman tetap tampil ≤ 8 detik dengan SDK lokal (HTM
   );
   const mulai = Date.now();
   await page.goto('harga/', { waitUntil: 'commit' });
-  await expect(page.getByRole('heading', { name: 'Harga' })).toBeVisible({ timeout: 8_000 });
-  await expect(page.getByText('Paket Hemat').first()).toBeVisible({ timeout: 8_000 - (Date.now() - mulai) });
+  await expect(page.getByRole('heading', { name: 'Harga', exact: true })).toBeVisible({ timeout: 8_000 });
+  await expect(page.getByText('Paket Hemat').filter({ visible: true }).first()).toBeVisible({
+    timeout: 8_000 - (Date.now() - mulai),
+  });
   expect(await page.evaluate(() => typeof window.BangunWebToko?.createToko)).toBe('function');
 });
 

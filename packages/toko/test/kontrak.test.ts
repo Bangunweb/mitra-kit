@@ -55,8 +55,8 @@ function fetchDiperiksa() {
 beforeEach(() => vi.spyOn(console, 'info').mockImplementation(() => {}));
 
 describe('kontrak openapi.yaml', () => {
-  it('openapi.yaml versi 1.0.0 dan memuat semua endpoint Storefront', () => {
-    expect(spec.info.version).toBe('1.0.0');
+  it('openapi.yaml versi 1.1.0 dan memuat semua endpoint Storefront', () => {
+    expect(spec.info.version).toBe('1.1.0');
     expect(Object.keys(spec.paths)).toEqual(
       expect.arrayContaining(['/store', '/packages', '/models', '/auth/refresh', '/me/orders/{id}', '/qris/{id}.png']),
     );

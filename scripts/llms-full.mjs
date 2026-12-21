@@ -13,6 +13,7 @@ const URUTAN = [
   'server-side',
   'api-referensi',
   'galat',
+  'tampilan-v1-1',
   'pembaruan-template',
   'versi-dan-kompatibilitas',
 ];

@@ -53,3 +53,40 @@ Semua galat: `{ "error": { "code", "message", "fields?" } }`. Lihat [Kode galat]
 - Musik dan suara sama-sama `kind: "audio"`, jadi `?kind=audio` mengembalikan keduanya. Bedakan dengan `category`.
   Server lama tanpa `category`: anggap semua `audio` sebagai suara.
 - Starter Next dan HTML sejak v1.0.4 menampilkan tab Musik, Suara, dan Video dengan harga per satuan.
+- Sejak API v1.1 (21 Des 2026) model **gambar** juga mengirim `price` + `unit: "gambar"` + `unit_label: "per gambar"`.
+
+## Penyedia, logo, dan info media (v1.1)
+
+Tambahan aditif di setiap model `GET /models` (klien lama aman mengabaikannya):
+
+| Field | Tipe | Isi |
+|---|---|---|
+| `provider` | string · null | Kunci merek pembuat untuk pengelompokan & logo: `openai`, `claude`, `google`, `qwen`, `deepseek`, `grok`, `kimi`, `glm`, `minimax`, `doubao`, `bytedance`, `mistral`, `suno`, `elevenlabs`, `kling`, `vidu`, … `null` = model racikan toko atau pembuat tak tercatat |
+| `provider_name` | string · null | Nama merek siap tampil (`OpenAI`, `xAI Grok`, …) |
+| `logo` | string · null | URL **https** logo SVG (lobe-icons, MIT) di domain toko. `null` → tampilkan kotak huruf |
+| `logo_mono` | boolean | Logo hitam satu warna; balik warnanya di tema gelap |
+| `description` | string · null | Deskripsi singkat bila tersedia |
+| `media` | object · null | Hanya model video/musik/suara; kunci muncul bila datanya ada |
+
+Isi `media`: `duration_seconds`, `durations` (`[{seconds, price}]`), `aspect_ratios`, `resolutions`, `image_input`
+(`tidak` · `opsional` · `wajib`), `songs_per_request`, `formats`, `voices_count`, `voices` (`[{id, name}]`, maks 40, `id`
+dipakai di field `voice`), `max_characters`, `language`.
+
+```json
+{ "id": "veo-3.1", "name": "Veo 3.1", "kind": "video", "category": "video", "price": 28600, "unit": "video",
+  "unit_label": "per video", "endpoint": "/v1/videos/generations", "provider": "google", "provider_name": "Google",
+  "logo": "https://toko-anda.com/toko/bersama/logo-ai/google.svg", "logo_mono": false, "description": null,
+  "media": { "duration_seconds": 8, "aspect_ratios": ["16:9", "9:16"], "resolutions": ["720p"], "image_input": "opsional" } }
+```
+
+::: warning Keamanan tampilan
+Pasang `logo` hanya bila diawali `https://` (atau alamat relatif), dan tampilkan semua teks sebagai teks biasa (bukan HTML).
+Starter v1.1 sudah melakukannya (`Katalog.logo` di HTML, `src/inti/katalog.ts` di Next).
+:::
+
+Nama model yang memuat merek platform (mis. "BW Hemat V2") dikirim tanpa merek itu ("Hemat V2"); `id` tidak berubah.
+
+## Pemakaian dalam Rupiah (v1.1)
+
+`GET /me/usage` menambah `rupiah` (total), dan di tiap baris `by_day[]` / `by_model[]`: `rupiah` + `display` (sesuai
+satuan toko). `by_model[].name` = nama tampil model. Server lama tanpa field ini: tampilkan `tokens` seperti sebelumnya.

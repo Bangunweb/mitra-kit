@@ -1,34 +1,31 @@
-// Pemelihara: salin gaya starter HTML (sumber) ke starter Next agar tampilan keduanya sama.
-// starters/html/tema/gaya.css → starters/next/src/tema/tokens.css (token) + gaya.css (komponen).
+// Pemelihara: salin gaya starter HTML (sumber) ke starter Next agar tampilan keduanya sama (v1.1).
+//   starters/html/inti/dasar.css → starters/next/src/inti/dasar.css   (gaya dasar, ikut pembaruan otomatis)
+//   starters/html/inti/font/*    → starters/next/src/inti/font/*      (huruf self-host, OFL)
+//   starters/html/tema/gaya.css  → starters/next/src/tema/gaya.css    (token milik mitra)
 // Pakai: node scripts/sinkron-gaya.mjs [--cek]   (--cek: gagal bila hasil berbeda, untuk CI)
-import { readFileSync, writeFileSync } from 'node:fs';
-
-const sumber = readFileSync('starters/html/tema/gaya.css', 'utf8');
-const batas = sumber.indexOf('/* ===== 2. DASAR');
-if (batas < 0) throw new Error('Penanda "/* ===== 2. DASAR" tidak ditemukan di gaya.css HTML');
-
-const token = sumber
-  .slice(0, batas)
-  .replace(
-    /^\/\*[\s\S]*?\*\//,
-    '/*\n * Token tampilan (MILIK ANDA — bebas diubah, tidak disentuh pembaruan otomatis).\n * --warna-merek diisi otomatis dari warna toko di panel. Komponen ada di gaya.css.\n */',
-  )
-  .replace('--font-ui: "Plus Jakarta Sans",', '--font-ui: var(--font-jakarta, "Plus Jakarta Sans"),')
-  .replace('--font-judul: "Newsreader",', '--font-judul: var(--font-newsreader, "Newsreader"),');
-if (!token.includes('var(--font-jakarta') || !token.includes('var(--font-newsreader')) {
-  throw new Error('Baris --font-ui/--font-judul di gaya.css HTML berubah: perbarui pola di sinkron-gaya.mjs');
-}
-const komponen = `/*\n * Komponen tampilan (MILIK ANDA). Kelas sama dengan starter HTML agar mudah dipindah.\n */\n\n${sumber.slice(batas)}`;
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 
 const target = {
-  'starters/next/src/tema/tokens.css': token,
-  'starters/next/src/tema/gaya.css': komponen,
+  'starters/next/src/inti/dasar.css': readFileSync('starters/html/inti/dasar.css', 'utf8').replace(
+    'Ubah tampilan lewat tema/gaya.css',
+    'Ubah tampilan lewat src/tema/gaya.css',
+  ),
+  'starters/next/src/tema/gaya.css': readFileSync('starters/html/tema/gaya.css', 'utf8').replace(
+    'Tema gelap mengikuti setelan perangkat. Paksa selalu terang dengan <html data-tema="terang">.',
+    'Tema gelap mengikuti setelan perangkat. Paksa selalu terang: tambahkan data-tema="terang" pada <html> di src/app/layout.tsx.',
+  ),
 };
+mkdirSync('starters/next/src/inti/font', { recursive: true });
+for (const f of readdirSync('starters/html/inti/font')) {
+  target[`starters/next/src/inti/font/${f}`] = readFileSync(`starters/html/inti/font/${f}`);
+}
+
 let beda = 0;
 for (const [berkas, isi] of Object.entries(target)) {
   if (process.argv.includes('--cek')) {
-    if (readFileSync(berkas, 'utf8') !== isi) {
-      console.error(`[sinkron-gaya] ${berkas} tidak sama dengan starters/html/tema/gaya.css`);
+    const lama = existsSync(berkas) ? readFileSync(berkas) : Buffer.alloc(0);
+    if (!lama.equals(Buffer.isBuffer(isi) ? isi : Buffer.from(isi))) {
+      console.error(`[sinkron-gaya] ${berkas} tidak sama dengan starter HTML (jalankan node scripts/sinkron-gaya.mjs)`);
       beda++;
     }
   } else writeFileSync(berkas, isi);

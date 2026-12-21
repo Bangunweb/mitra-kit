@@ -37,7 +37,7 @@ for (const f of berkas.filter((x) => x.endsWith('.html'))) {
 for (const f of berkas.filter((x) => x.includes('/inti/') && x.endsWith('.js') && !x.includes('/vendor/'))) {
   const isi = readFileSync(f, 'utf8');
   for (const [, j] of isi.matchAll(/tautan\(\s*'([^'`$]*)'/g)) {
-    const jalur = j.split('?')[0];
+    const jalur = j.split(/[?#]/)[0];
     const halaman = jalur === '' ? 'index.html' : join(jalur, 'index.html');
     if (!existsSync(join(AKAR, halaman))) galat.push(`${relative(AKAR, f)}: tautan('${j}') tidak punya halaman`);
   }

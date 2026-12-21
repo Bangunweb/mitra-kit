@@ -5,6 +5,38 @@ Situs.halaman('dasbor-tagihan', async (ctx, isi) => {
   const id = Number(param.get('id'));
 
   const judul = () => Komponen.judulDasbor(t('tagihan.judul', { id: id || '' }), null);
+  // Tanpa ?id= → daftar tagihan (pesanan terbaru); pilih satu untuk melihat QR atau bukti bayar.
+  if (!param.get('id')) {
+    const kepala = () => Komponen.judulDasbor(t('tagihan.daftar_judul'), t('tagihan.daftar_sub'));
+    ganti(isi, kepala(), Situs.memuat(5));
+    try {
+      const [r, paket] = await Promise.all([
+        toko.orders.list({ limit: 50 }),
+        toko.store.packages().catch(() => ({ packages: [] })),
+      ]);
+      const nama = Object.fromEntries((paket.packages || []).map((p) => [p.slug, p.name]));
+      ganti(
+        isi,
+        kepala(),
+        r.orders.length
+          ? h('section', { class: 'kartu' }, Komponen.tabelPesanan(r.orders, nama))
+          : h(
+              'div',
+              { class: 'kartu kosong' },
+              ikon('struk'),
+              h('strong', null, t('riwayat.kosong')),
+              h('a', { class: 'tombol tombol-utama', href: tautan('dasbor/isi-saldo/') }, t('dasbor.isi_saldo')),
+            ),
+      );
+    } catch (e) {
+      ganti(
+        isi,
+        kepala(),
+        Situs.kotakGalat(e, () => location.reload()),
+      );
+    }
+    return;
+  }
   if (!Number.isInteger(id) || id <= 0) {
     ganti(isi, judul(), Situs.kotakGalat({ code: 'not_found', message: t('tak_ada.isi') }));
     return;
@@ -258,6 +290,7 @@ Situs.halaman('dasbor-tagihan', async (ctx, isi) => {
       // Batas tunggu habis: periksa status sekali lagi (mis. sudah kedaluwarsa).
       const baru = await toko.orders.get(id).catch(() => null);
       if (baru && baru.status !== 'pending') {
+        if (baru.status === 'paid') ctx.segarkanSaldo?.();
         hasil(baru, baru.status === 'paid' ? await toko.me.get().catch(() => null) : null);
         return;
       }

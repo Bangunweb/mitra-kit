@@ -25,6 +25,7 @@
       "!e2e/test-results",
       "!starters/next/src/tema/tokens.css",
       "!starters/next/src/tema/gaya.css",
+      "!starters/next/src/inti/dasar.css",
       "!starters/next/next-env.d.ts"
     ]
   },

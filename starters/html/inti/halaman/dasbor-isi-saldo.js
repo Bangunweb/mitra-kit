@@ -64,6 +64,13 @@ Situs.halaman('dasbor-isi-saldo', async (ctx, isi) => {
       }),
     });
     Object.assign(inputBebas.input, { min: bebas.min, max: bebas.max, step: bebas.step || 1000 });
+    // ?bebas=1&nominal=25000 (dari tabel paket di beranda/harga) → isian langsung terisi.
+    const awalNominal = Number(param.get('nominal'));
+    if (param.get('bebas') && Number.isFinite(awalNominal) && awalNominal > 0) {
+      inputBebas.input.value = String(Math.round(awalNominal));
+      nominal = Math.round(awalNominal);
+      slug = null;
+    }
     inputBebas.input.addEventListener('input', () => {
       const n = Number(inputBebas.input.value);
       nominal = Number.isFinite(n) && n > 0 ? n : null;

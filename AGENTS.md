@@ -18,7 +18,7 @@ toko AI (`starters/next`, `starters/html`), dokumentasi (`docs`), dan kontrak AP
 7. **Tanpa emoji di UI.** Ikon = SVG garis di `tema/ikon`. Hindari gradasi ungu/glow; pakai warna merek solid `--warna-merek`.
 8. **Keamanan tampilan:** jangan memasukkan data server ke `innerHTML`/`dangerouslySetInnerHTML` kecuali lewat
    `inti/markdown` (meng-escape dulu). Tautan luar hanya `http(s)`.
-9. Jangan menambah dependensi runtime ke SDK (`packages/toko`): anggaran IIFE ≤ 14 KB gzip.
+9. Jangan menambah dependensi runtime ke SDK (`packages/toko`): anggaran IIFE ≤ 15 KB gzip.
 10. API `/toko/v1` tidak boleh dipatahkan: hanya tambahan. Klien wajib toleran field/kode galat baru.
 
 ## Uji dengan mode contoh

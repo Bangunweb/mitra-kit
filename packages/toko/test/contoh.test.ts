@@ -21,7 +21,7 @@ describe('mode contoh', () => {
     expect(s.name).toBe('Toko Contoh');
     expect(s.color).toBe('#1f4fd8');
     expect((await toko.store.packages()).packages).toHaveLength(4);
-    expect(await toko.store.models()).toHaveLength(9);
+    expect(await toko.store.models()).toHaveLength(13);
     expect((await toko.store.models({ kind: 'image' })).every((m) => m.kind === 'image')).toBe(true);
     // Model media: harga per satuan, musik & suara sama-sama kind audio (dibedakan category).
     const audio = await toko.store.models({ kind: 'audio' });

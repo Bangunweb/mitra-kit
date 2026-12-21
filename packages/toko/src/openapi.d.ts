@@ -724,7 +724,7 @@ export interface components {
             output_per_million?: number | null;
             context?: number | null;
             /**
-             * @description Rupiah per satuan `unit` (model media); sudah final
+             * @description Rupiah per satuan `unit` (model media, dan sejak v1.1 model gambar: per gambar); sudah final
              * @example 6703
              */
             price?: number | null;
@@ -745,6 +745,74 @@ export interface components {
             endpoint?: string | null;
             /** @description hanya untuk pelanggan yang pernah membeli */
             requires_purchase?: boolean;
+            /**
+             * @description (v1.1) Kunci merek pembuat model untuk pengelompokan & logo (huruf kecil, mis. openai, claude, google, qwen,
+             *     deepseek, grok, kimi, suno, elevenlabs). null = model racikan toko sendiri atau pembuat tidak tercatat.
+             *     Daftar kunci bisa bertambah; klien wajib toleran.
+             * @example openai
+             */
+            provider?: string | null;
+            /**
+             * @description (v1.1) Nama merek siap tampil
+             * @example OpenAI
+             */
+            provider_name?: string | null;
+            /**
+             * Format: uri
+             * @description (v1.1) URL https logo SVG merek (lobe-icons, MIT). Tampilkan hanya bila https; null = pakai kotak huruf
+             * @example https://toko-anda.com/toko/bersama/logo-ai/openai.svg
+             */
+            logo?: string | null;
+            /** @description (v1.1) true = logo hitam satu warna; balik warnanya di tema gelap */
+            logo_mono?: boolean;
+            /** @description (v1.1) Deskripsi singkat 1-2 kalimat bila tersedia */
+            description?: string | null;
+            /** @description (v1.1) Info model media (video, musik, suara). Kunci hanya muncul bila datanya ada; klien wajib toleran. */
+            media?: {
+                /** @description durasi video tetap (detik) */
+                duration_seconds?: number;
+                /** @description pilihan durasi video beserta harganya */
+                durations?: {
+                    seconds?: number;
+                    price?: number | null;
+                }[];
+                /**
+                 * @example [
+                 *       "16:9",
+                 *       "9:16"
+                 *     ]
+                 */
+                aspect_ratios?: string[];
+                /**
+                 * @example [
+                 *       "720p"
+                 *     ]
+                 */
+                resolutions?: string[];
+                /**
+                 * @description foto awal (image_url) untuk video
+                 * @enum {string}
+                 */
+                image_input?: "tidak" | "opsional" | "wajib";
+                /** @description jumlah lagu per permintaan musik */
+                songs_per_request?: number;
+                /**
+                 * @example [
+                 *       "mp3"
+                 *     ]
+                 */
+                formats?: string[];
+                voices_count?: number;
+                /** @description pilihan suara TTS (maks 40); id dipakai di field voice */
+                voices?: {
+                    id?: string;
+                    name?: string;
+                }[];
+                /** @description batas karakter teks per permintaan TTS */
+                max_characters?: number;
+                /** @example multi */
+                language?: string;
+            } | null;
         };
         Session: {
             /** @example ct_… */
@@ -791,15 +859,27 @@ export interface components {
             tokens: number;
             /** @description total sesuai satuan toko */
             display?: string;
+            /** @description (v1.1) total biaya dalam Rupiah; null bila tak bisa dihitung */
+            rupiah?: number | null;
             by_day: {
                 /** Format: date */
                 date?: string;
                 tokens?: number;
+                /** @description (v1.1) biaya hari itu dalam Rupiah */
+                rupiah?: number | null;
+                /** @description (v1.1) biaya hari itu sesuai satuan toko */
+                display?: string;
             }[];
             by_model: {
                 model?: string;
+                /** @description (v1.1) nama tampil model dari katalog toko */
+                name?: string | null;
                 tokens?: number;
                 requests?: number;
+                /** @description (v1.1) biaya dalam Rupiah */
+                rupiah?: number | null;
+                /** @description (v1.1) biaya sesuai satuan toko */
+                display?: string;
             }[];
         };
         ApiKey: {

@@ -28,6 +28,12 @@ Aktifkan sekali: **Settings → Actions → General → Workflow permissions →
   tidak berubah tanda tangannya dalam satu versi mayor. Perubahan yang memutus hanya terjadi di versi mayor baru dan
   ditulis di catatan rilis beserta cara pindah.
 
+## Pembaruan ke v1.1 (tampilan Etalase)
+
+v1.1 mengganti tampilan. Starter HTML langsung tampil baru lewat PR `inti/**` (gaya lama `tema/gaya.css` dimatikan
+otomatis); starter Next tetap tampilan lama sampai berkas `src/app` + `src/tema` baru disalin. Rincian dan daftar berkas:
+[Tampilan v1.1](./tampilan-v1-1#memperbarui-situs-lama-v1-0-x).
+
 ## Manual
 
 ```bash

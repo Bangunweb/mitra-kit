@@ -9,10 +9,7 @@
   <title>Tidak ditemukan</title>
   <meta name="description" content="">
   <meta name="robots" content="noindex">
-  <meta name="theme-color" content="#1f4fd8">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+  <meta name="theme-color" content="#0f766e">
   <script>
     // Cari akar situs: folder terdekat (mulai dari "/") yang berisi inti/muat.js, lalu muat gaya, config, dan pemuat.
     (async () => {
@@ -41,10 +38,13 @@
       const ikon = document.createElement('link');
       ikon.rel = 'icon';
       ikon.href = `${akar}favicon.svg`;
+      const dasar = document.createElement('link');
+      dasar.rel = 'stylesheet';
+      dasar.href = `${akar}inti/dasar.css`;
       const gaya = document.createElement('link');
       gaya.rel = 'stylesheet';
       gaya.href = `${akar}tema/gaya.css`;
-      document.head.append(ikon, gaya);
+      document.head.append(ikon, dasar, gaya);
       for (const b of ['config.js', 'inti/muat.js']) {
         const s = document.createElement('script');
         s.src = akar + b;
