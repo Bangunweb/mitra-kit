@@ -25,6 +25,7 @@ browser (origin terdaftar, localhost selalu boleh), `sk_live_` hanya server; tan
 
 - [openapi.yaml](https://bangunweb.github.io/mitra-kit/openapi.yaml): kontrak Storefront API (OpenAPI 3.1)
 - [Referensi API (Redoc)](https://bangunweb.github.io/mitra-kit/api/)
+- [Harga model](https://bangunweb.github.io/mitra-kit/profesional/api-referensi#harga-model-per-token-dan-per-satuan): teks per 1 juta token; musik/suara/video `price` + `unit_label` (`category` music/speech/video)
 - [llms-full.txt](https://bangunweb.github.io/mitra-kit/llms-full.txt): seluruh halaman Profesional dalam satu berkas
 - [AGENTS.md](https://github.com/Bangunweb/mitra-kit/blob/main/AGENTS.md)
 

@@ -45,7 +45,13 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Etalase model AI + harga per 1 juta token (sudah termasuk markup toko) */
+        /**
+         * Etalase model AI + harga (sudah termasuk markup toko)
+         * @description Model teks, gambar, dan embedding memakai harga per 1 juta token (`input_per_million`, `output_per_million`).
+         *     Model musik, suara (TTS), dan video memakai harga per satuan: `price` dalam Rupiah per `unit`
+         *     (`unit_label` siap tampil, mis. "per video"), dengan `category` = `music` | `speech` | `video`.
+         *     Musik dan suara sama-sama `kind: audio`; bedakan lewat `category`. Filter `?kind=audio` mengembalikan keduanya.
+         */
         get: operations["listModels"];
         put?: never;
         post?: never;
@@ -702,13 +708,41 @@ export interface components {
             id: string;
             name: string;
             family?: string | null;
-            /** @enum {string} */
+            /**
+             * @description musik dan suara (TTS) = audio; bedakan dengan `category`
+             * @enum {string}
+             */
             kind?: "text" | "image" | "audio" | "video" | "embedding";
-            /** @description Rupiah */
+            /**
+             * @description Hanya model media (harga per satuan). Tidak ada (atau null) untuk teks, gambar, embedding.
+             * @enum {string|null}
+             */
+            category?: "music" | "speech" | "video" | null;
+            /** @description Rupiah per 1 juta token input; null untuk model media */
             input_per_million?: number | null;
-            /** @description Rupiah */
+            /** @description Rupiah per 1 juta token output; null untuk model media */
             output_per_million?: number | null;
             context?: number | null;
+            /**
+             * @description Rupiah per satuan `unit` (model media); sudah final
+             * @example 6703
+             */
+            price?: number | null;
+            /**
+             * @description Satuan harga model media: permintaan, video, seribu_karakter, atau satuan baru lain (klien wajib toleran)
+             * @example video
+             */
+            unit?: string | null;
+            /**
+             * @description Teks satuan siap tampil (bahasa Indonesia), mis. "per 1.000 karakter"
+             * @example per video
+             */
+            unit_label?: string | null;
+            /**
+             * @description Endpoint gerbang AI untuk model media
+             * @example /v1/videos/generations
+             */
+            endpoint?: string | null;
             /** @description hanya untuk pelanggan yang pernah membeli */
             requires_purchase?: boolean;
         };

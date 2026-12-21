@@ -21,8 +21,15 @@ describe('mode contoh', () => {
     expect(s.name).toBe('Toko Contoh');
     expect(s.color).toBe('#1f4fd8');
     expect((await toko.store.packages()).packages).toHaveLength(4);
-    expect(await toko.store.models()).toHaveLength(6);
+    expect(await toko.store.models()).toHaveLength(9);
     expect((await toko.store.models({ kind: 'image' })).every((m) => m.kind === 'image')).toBe(true);
+    // Model media: harga per satuan, musik & suara sama-sama kind audio (dibedakan category).
+    const audio = await toko.store.models({ kind: 'audio' });
+    expect(audio.map((m) => m.category).sort()).toEqual(['music', 'speech']);
+    const video = (await toko.store.models({ kind: 'video' }))[0];
+    expect(video).toMatchObject({ category: 'video', unit: 'video', unit_label: 'per video' });
+    expect(video?.input_per_million ?? null).toBeNull();
+    expect(video?.price).toBeGreaterThan(0);
     expect(mata).not.toHaveBeenCalled();
     vi.unstubAllGlobals();
   });

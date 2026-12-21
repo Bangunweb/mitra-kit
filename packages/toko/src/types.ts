@@ -14,6 +14,8 @@ export type CustomAmount = Skema['CustomAmount'];
 export type Model = Skema['Model'];
 /** Jenis model AI. */
 export type ModelKind = NonNullable<Model['kind']>;
+/** Kategori model media (harga per satuan): musik, suara (TTS), video. */
+export type ModelCategory = NonNullable<Model['category']>;
 /** Hasil cek kupon. */
 export type CouponResult = Skema['CouponResult'];
 /** Pelanggan yang sedang masuk. */

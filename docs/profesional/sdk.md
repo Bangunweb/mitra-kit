@@ -30,11 +30,15 @@ const toko = createToko({ apiUrl, publishableKey });
 ```ts
 const store = await toko.store.get();          // nama, logo, warna, kontak, fitur, ai_base_url, balance_unit
 const { packages, custom_amount, coupons_enabled } = await toko.store.packages();
-const models = await toko.store.models({ kind: 'text' });
+const models = await toko.store.models({ kind: 'text' }); // 'text' | 'image' | 'audio' | 'video' | 'embedding'
 const kupon = await toko.store.checkCoupon('HEMAT10', 'hemat-50'); // { valid, total, … }
 ```
 
 Harga di `Package` sudah final (`price`, `fee` biaya QRIS, `total`). **Jangan pernah menghitung harga sendiri.**
+
+Model teks memakai `input_per_million`/`output_per_million`. Model musik, suara, dan video memakai `price` + `unit_label`
+(mis. `Rp6.703 per video`) dan punya `category` (`music` | `speech` | `video`); lihat
+[Harga model](./api-referensi#harga-model-per-token-dan-per-satuan).
 
 ## `toko.auth`
 

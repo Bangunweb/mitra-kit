@@ -3,6 +3,20 @@
 Semua paket (`@bangunweb/toko`, `create-bangunweb-toko`, `toko-next`, `toko-html`) memakai satu nomor versi.
 Rincian per paket ada di `CHANGELOG.md` masing-masing (dibuat changesets).
 
+## 1.0.4 — model musik, suara, dan video
+
+- Halaman Model AI (Next.js dan HTML): tab **Musik**, **Suara**, dan **Video** terpisah. Model media menampilkan harga
+  per satuan, mis. `Rp6.703 per video`, `Rp6.224 per permintaan`, `Rp2.235 per 1.000 karakter` (sebelumnya "- -"
+  di kolom per 1 juta token, dan musik berlabel "Suara"). Jalur gerbang AI-nya tampil kecil di bawah nama model.
+- Subjudul halaman tidak lagi menulis "per 1 juta token" untuk semua model bila toko menjual musik, suara, atau video
+  (teks baru `model.sub_media`).
+- API `GET /toko/v1/models` (sudah hidup): field baru `category` (`music` | `speech` | `video`), `price`, `unit`,
+  `unit_label`, `endpoint` untuk model media. Hanya tambahan; website lama tetap jalan.
+- SDK: tipe `Model` ikut field baru + tipe `ModelCategory`; mode contoh punya contoh musik, suara, dan video.
+
+Website lama: kunci teks baru (`model.sub_media`, `model.jenis.music`, `model.kol_harga`) memakai teks bawaan bila belum
+ada di `tema/teks`. Starter Next: halaman `src/tema/halaman/Model.tsx` milik Anda; salin versi baru bila ingin tampilan ini.
+
 ## 1.0.3 — pesan alamat belum terdaftar lebih jelas
 
 - Template Next.js dan HTML: pita merah saat alamat website belum didaftarkan kini menulis

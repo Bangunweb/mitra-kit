@@ -124,11 +124,15 @@ const toko = createToko({ apiUrl, publishableKey });
 ```ts
 const store = await toko.store.get();          // nama, logo, warna, kontak, fitur, ai_base_url, balance_unit
 const { packages, custom_amount, coupons_enabled } = await toko.store.packages();
-const models = await toko.store.models({ kind: 'text' });
+const models = await toko.store.models({ kind: 'text' }); // 'text' | 'image' | 'audio' | 'video' | 'embedding'
 const kupon = await toko.store.checkCoupon('HEMAT10', 'hemat-50'); // { valid, total, … }
 ```
 
 Harga di `Package` sudah final (`price`, `fee` biaya QRIS, `total`). **Jangan pernah menghitung harga sendiri.**
+
+Model teks memakai `input_per_million`/`output_per_million`. Model musik, suara, dan video memakai `price` + `unit_label`
+(mis. `Rp6.703 per video`) dan punya `category` (`music` | `speech` | `video`); lihat
+[Harga model](./api-referensi#harga-model-per-token-dan-per-satuan).
 
 ## `toko.auth`
 
@@ -223,7 +227,7 @@ Template menampilkan banner kuning "Mode contoh: data bukan sungguhan."
 
 | Hal | Perilaku di mode contoh |
 |---|---|
-| Toko | "Toko Contoh", warna `#1f4fd8`, 4 paket, 6 model |
+| Toko | "Toko Contoh", warna `#1f4fd8`, 4 paket, 9 model (termasuk contoh musik, suara, video) |
 | Daftar / masuk | email apa pun, sandi minimal 8 karakter |
 | Kode verifikasi | `123456` |
 | Kupon | `HEMAT10` (potongan 10%) |
@@ -683,7 +687,7 @@ Alamat dasar: `https://<host-toko>/toko/v1` (host toko = `https://<domain>` atau
 |---|---|---|---|
 | GET | `/store` | pk/sk | info toko |
 | GET | `/packages` | pk/sk | paket + nominal bebas |
-| GET | `/models` | pk/sk | model + harga per 1 jt token |
+| GET | `/models` | pk/sk | model + harga (teks per 1 jt token; musik, suara, video per satuan) |
 | POST | `/coupons/check` | pk/sk (+ct) | cek kupon |
 | POST | `/auth/register` · `/auth/login` | pk/sk | daftar · masuk → sesi |
 | GET | `/auth/google` | — | mulai OAuth (PKCE S256) |
@@ -698,6 +702,31 @@ Alamat dasar: `https://<host-toko>/toko/v1` (host toko = `https://<domain>` atau
 | GET | `/qris/{id}.png?exp&sig` | — | gambar QR bertanda tangan |
 
 Semua galat: `{ "error": { "code", "message", "fields?" } }`. Lihat [Kode galat](./galat).
+
+## Harga model: per token dan per satuan
+
+`GET /models` mengirim dua bentuk harga. Tampilkan apa adanya, jangan menghitung sendiri.
+
+| Jenis | Ciri | Harga |
+|---|---|---|
+| Teks, gambar, embedding | `category` tidak ada | `input_per_million`, `output_per_million` (Rupiah per 1 juta token) |
+| Musik | `kind: "audio"`, `category: "music"` | `price` (Rupiah) per `unit`, mis. `permintaan` |
+| Suara (TTS) | `kind: "audio"`, `category: "speech"` | `price` per `seribu_karakter` |
+| Video | `kind: "video"`, `category: "video"` | `price` per `video` |
+
+```json
+{ "id": "minimax-h3", "name": "MiniMax H3", "family": "MiniMax", "kind": "video", "category": "video",
+  "input_per_million": null, "output_per_million": null, "context": null,
+  "price": 6703, "unit": "video", "unit_label": "per video", "endpoint": "/v1/videos/generations",
+  "requires_purchase": false }
+```
+
+- `unit_label` sudah siap tampil (bahasa Indonesia), jadi tulis `Rp6.703 per video` tanpa menerjemahkan `unit` sendiri.
+  Satuan baru bisa muncul kelak; klien wajib toleran.
+- `endpoint` = jalur gerbang AI untuk model media (mis. `/v1/music/generations`, `/v1/audio/speech`).
+- Musik dan suara sama-sama `kind: "audio"`, jadi `?kind=audio` mengembalikan keduanya. Bedakan dengan `category`.
+  Server lama tanpa `category`: anggap semua `audio` sebagai suara.
+- Starter Next dan HTML sejak v1.0.4 menampilkan tab Musik, Suara, dan Video dengan harga per satuan.
 
 ---
 

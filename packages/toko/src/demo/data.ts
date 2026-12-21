@@ -70,6 +70,7 @@ export const demoCustomAmount = { min: 5_000, max: 5_000_000, step: 1_000 };
 /** Kupon contoh: potongan 10% untuk semua paket. */
 export const DEMO_KUPON = 'HEMAT10';
 
+/** Model media (musik, suara, video): harga per satuan `price` + `unit_label`, tanpa harga per token. */
 export const demoModels: Model[] = [
   {
     id: 'deepseek-v4-flash',
@@ -120,6 +121,36 @@ export const demoModels: Model[] = [
     output_per_million: 540_000,
     context: 32_000,
     requires_purchase: false,
+  },
+  {
+    id: 'suno-v5',
+    name: 'Suno v5',
+    kind: 'audio',
+    category: 'music',
+    price: 6_500,
+    unit: 'permintaan',
+    unit_label: 'per permintaan',
+    endpoint: '/v1/music/generations',
+  },
+  {
+    id: 'eleven-v4',
+    name: 'ElevenLabs v4',
+    kind: 'audio',
+    category: 'speech',
+    price: 10_900,
+    unit: 'seribu_karakter',
+    unit_label: 'per 1.000 karakter',
+    endpoint: '/v1/audio/speech',
+  },
+  {
+    id: 'veo-3.1-fast',
+    name: 'Veo 3.1 Fast',
+    kind: 'video',
+    category: 'video',
+    price: 16_000,
+    unit: 'video',
+    unit_label: 'per video',
+    endpoint: '/v1/videos/generations',
   },
   {
     id: 'text-embedding-3-small',
