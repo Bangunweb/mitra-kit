@@ -29,6 +29,24 @@ Sesudah website online dan alamatnya terdaftar, Anda bisa membuat **semua pengun
 - Toko berdomain sendiri: domain toko **tetap** di server kami dan mengalihkan pengunjung. Jangan mengubah DNS-nya;
   website Anda memakai alamat lain. Lihat [Toko dengan domain sendiri](./domain-sendiri).
 
+## Menjual VPS, domain, hosting, dan AI Studio
+
+1. Nyalakan di panel → **Layanan & Studio**, atur untung tiap produk, lalu simpan.
+2. Template v1.2 ke atas menampilkan menu **Layanan** otomatis (di menu atas, menu HP, dan kaki halaman). Tidak perlu mengubah kode.
+3. Pelanggan yang menekan menu itu dibawa ke halaman Layanan di alamat toko Anda (`namatoko.bangunweb.com/layanan` atau
+   `domaintoko.com/layanan`), dengan nama dan logo toko Anda. Saat memesan mereka masuk **sekali lagi** dengan email dan
+   sandi yang sama, karena alamatnya berbeda dari website Anda.
+
+Template lama (v1.0–v1.1): perbarui dulu, lihat [Pembaruan template](/profesional/pembaruan-template). Khusus Next.js, salin juga
+`src/tema/Kepala.tsx` dan `src/tema/Kaki.tsx`. Bila Anda membuat tampilan sendiri, alamatnya ada di `services_url` pada
+`GET /toko/v1/store` (`null` bila tidak ada layanan yang dinyalakan).
+
+## Tema di panel dan website sendiri
+
+Yang ikut ke website sendiri dari panel hanya **nama, logo, warna utama, tagline, dan deskripsi**. Pilihan tema, susunan
+beranda, dan banner di menu **Tampilan** hanya berlaku untuk tema bawaan. Untuk gaya website, lihat
+[Ganti warna, logo, dan teks](./ganti-tampilan).
+
 ## Bila website Anda mati
 
 Server kami memeriksa website Anda setiap 5 menit. Bila **tidak bisa dibuka lebih dari 10 menit**, pengunjung sementara

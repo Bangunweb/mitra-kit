@@ -643,6 +643,13 @@ export interface components {
                 referral: boolean;
             };
             /**
+             * Format: uri
+             * @description halaman Layanan toko (VPS, domain, hosting, AI Studio) di alamat toko; null bila tidak dijual
+             */
+            services_url?: string | null;
+            /** @description layanan yang dinyalakan mitra di panel */
+            services?: ("vps" | "domain" | "hosting" | "studio")[];
+            /**
              * @description satuan saldo yang dipilih mitra untuk ditampilkan
              * @enum {string}
              */

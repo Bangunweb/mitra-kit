@@ -1,5 +1,11 @@
 # @bangunweb/toko
 
+## 1.2.0
+
+### Minor Changes
+
+- Menu Layanan otomatis di starter; `store.services_url` dan `store.services` di Storefront API.
+
 ## 1.1.0
 
 ### Minor Changes

@@ -29,6 +29,10 @@ Tergantung cara website Anda dibuat:
 Rinciannya di [Pembaruan template](/profesional/pembaruan-template). Panel menandai **Ada versi baru** di kartu
 **Versi template**.
 
+### Bisakah website sendiri menjual VPS, domain, hosting, dan AI Studio?
+Bisa. Nyalakan di panel → **Layanan & Studio**; template v1.2 ke atas menampilkan menu **Layanan** otomatis. Lihat
+[Aktifkan Website sendiri](./aktifkan-website-sendiri#menjual-vps-domain-hosting-dan-ai-studio).
+
 ### Apakah aman menaruh kunci publik di website?
 Ya. Kunci publik hanya berfungsi dari alamat website yang Anda daftarkan. Jangan menaruh kunci **rahasia** (`sk_live_…`).
 

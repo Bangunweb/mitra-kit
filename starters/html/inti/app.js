@@ -294,6 +294,29 @@
     ['#faq', 'nav.faq', 'info'],
   ];
 
+  /** Menu publik + "Layanan" (alamat toko) bila mitra menjualnya. Alamat hanya https dari server toko. */
+  function navPublik(store) {
+    const url = urlLayanan(store);
+    return url ? [...NAV_PUBLIK, [url, 'nav.layanan', 'lapis']] : NAV_PUBLIK;
+  }
+
+  function urlLayanan(store) {
+    const u = store?.services_url && urlAman(store.services_url);
+    return u?.startsWith('https://') ? u : null;
+  }
+
+  const hrefNav = (j) => (j.startsWith('https://') ? j : tautan(j));
+
+  /** Mitra yang sudah memasang tautan Layanan sendiri lewat tema/tema.js: sisakan satu saja per menu. */
+  function rapikanLayanan(store) {
+    const url = urlLayanan(store);
+    if (!url) return;
+    for (const s of ['.kepala .nav', '#menu-hp']) {
+      const sama = [...document.querySelectorAll(`${s} a`)].filter((a) => a.href === url);
+      for (const a of sama.slice(1)) a.remove();
+    }
+  }
+
   function kepala(ctx) {
     const aktif = (j) => (ctx.jalurNav === j || (j === 'model/' && ctx.jalurNav.startsWith('model/')) ? 'page' : null);
     const aksi = h('div', { class: 'kepala-aksi' });
@@ -338,7 +361,7 @@
       );
       ganti(
         menuHp,
-        NAV_PUBLIK.map(([j, k, i]) => h('a', { href: tautan(j), 'aria-current': aktif(j) }, ikon(i), t(k))),
+        navPublik(ctx.store).map(([j, k, i]) => h('a', { href: hrefNav(j), 'aria-current': aktif(j) }, ikon(i), t(k))),
         sudah
           ? h('a', { class: 'tombol tombol-utama', href: tautan('dasbor/') }, t('nav.dasbor'))
           : [
@@ -360,7 +383,7 @@
         h(
           'nav',
           { class: 'nav', 'aria-label': 'Utama' },
-          NAV_PUBLIK.map(([j, k]) => h('a', { href: tautan(j), 'aria-current': aktif(j) }, t(k))),
+          navPublik(ctx.store).map(([j, k]) => h('a', { href: hrefNav(j), 'aria-current': aktif(j) }, t(k))),
         ),
         aksi,
       ),
@@ -412,6 +435,7 @@
             li('model/', 'nav.model'),
             li('harga/', 'nav.harga'),
             li('#kalkulator', 'nav.kalkulator'),
+            urlLayanan(s) ? h('li', null, h('a', { href: urlLayanan(s) }, t('nav.layanan'))) : null,
             li('dasbor/', 'nav.dasbor'),
           ),
         ),
@@ -816,6 +840,7 @@
 
     if (fnHalaman) await fnHalaman(ctx, wadahHalaman);
     TEMA.sesudahRender?.(body.dataset.halaman, ctx);
+    rapikanLayanan(ctx.store);
   }
 
   /** Petunjuk teknis hanya untuk pengembang: localhost/127.x/[::1]/*.local atau ?debug di alamat. */

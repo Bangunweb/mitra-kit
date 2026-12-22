@@ -876,6 +876,11 @@ components:
             custom_amount: { type: boolean }
             coupons: { type: boolean }
             referral: { type: boolean }
+        services_url: { type: [string, 'null'], format: uri, description: 'halaman Layanan toko (VPS, domain, hosting, AI Studio) di alamat toko; null bila tidak dijual' }
+        services:
+          type: array
+          items: { type: string, enum: [vps, domain, hosting, studio] }
+          description: layanan yang dinyalakan mitra di panel
         balance_unit:
           type: string
           enum: [rupiah, token]

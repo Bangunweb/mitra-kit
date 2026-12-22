@@ -3,6 +3,17 @@
 Semua paket (`@bangunweb/toko`, `create-bangunweb-toko`, `toko-next`, `toko-html`) memakai satu nomor versi.
 Rincian per paket ada di `CHANGELOG.md` masing-masing (dibuat changesets).
 
+## 1.2.0 — menu Layanan
+
+- **Menu Layanan otomatis**: toko yang menjual VPS, domain, hosting, atau AI Studio (panel → Layanan & Studio) kini punya menu
+  "Layanan" di menu atas, menu HP, dan kaki halaman. Toko yang tidak menjual tidak melihat perubahan apa pun.
+- **API**: `GET /toko/v1/store` membawa `services_url` dan `services` (hanya tambahan).
+- Perbaikan di server: pelanggan website sendiri kini bisa menyelesaikan pesanan layanan (dulu dialihkan kembali ke website
+  sebelum sempat masuk). Berlaku untuk semua versi template.
+
+Cara memperbarui: **HTML** ganti folder `inti/` saja (kode Layanan yang pernah Anda pasang di `tema/tema.js` boleh dibiarkan, tidak
+akan dobel). **Next.js** gabungkan PR pembaruan, lalu salin `src/tema/Kepala.tsx` dan `src/tema/Kaki.tsx` dari template.
+
 ## 1.1.0 — tampilan baru "Etalase"
 
 Tampilan kedua template dirombak: pembeli langsung melihat model apa saja yang ada dan berapa harganya, lengkap dengan
