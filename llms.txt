@@ -14,9 +14,12 @@ browser (origin terdaftar, localhost selalu boleh), `sk_live_` hanya server; tan
 - [Sesi & keamanan](https://bangunweb.github.io/mitra-kit/profesional/sesi-dan-keamanan): pk/sk, token ct_/rt_, rotasi, CORS
 - [Google login](https://bangunweb.github.io/mitra-kit/profesional/google-login): loginWithGoogle + handleRedirect (PKCE)
 - [Pembayaran QRIS](https://bangunweb.github.io/mitra-kit/profesional/pembayaran-qris): orders.create, waitForPayment
+- [Jual layanan](https://bangunweb.github.io/mitra-kit/profesional/layanan): VPS, domain, hosting, GPU, Studio: `services.catalog()`, `orders.create({ type })`, `services.list()`, `portalLink()`
 - [Chat AI streaming](https://bangunweb.github.io/mitra-kit/profesional/chat-ai-streaming): ai.chatStream
 - [Webhook](https://bangunweb.github.io/mitra-kit/profesional/webhook): BW-Signature HMAC, contoh Node/PHP/Python
 - [Server-side](https://bangunweb.github.io/mitra-kit/profesional/server-side): sk_live_ + X-Client-IP, SSR
+- [Tanpa SDK](https://bangunweb.github.io/mitra-kit/profesional/tanpa-sdk): cURL, PHP, Python
+- [API & MCP pemilik toko](https://bangunweb.github.io/mitra-kit/profesional/api-pemilik-toko): laporan penjualan, pelanggan, atur untung (`https://bangunweb.com/api/v1/mitra`, MCP `mitra_*`)
 - [Kode galat](https://bangunweb.github.io/mitra-kit/profesional/galat)
 - [Mode contoh](https://bangunweb.github.io/mitra-kit/profesional/mode-contoh)
 - [Pembaruan template](https://bangunweb.github.io/mitra-kit/profesional/pembaruan-template)

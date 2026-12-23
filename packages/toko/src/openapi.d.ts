@@ -61,6 +61,47 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/services": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Katalog layanan non-token + harga (VPS, domain, hosting, GPU, Studio)
+         * @description Hanya memuat produk yang dijual toko (`types`). `price` = harga toko, `total` = yang dibayar pelanggan (termasuk biaya QRIS).
+         *     Bagian `vps`, `domain`, `hosting`, `gpu`, `studio` hanya ada bila produknya dijual. Studio dipotong dari saldo, tidak dipesan.
+         */
+        get: operations["listServices"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/services/domains": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Cek ketersediaan nama domain + harga
+         * @description Dibatasi 8 pengecekan per menit per pengunjung. Panggil saat pelanggan menekan Cari, bukan tiap ketikan.
+         */
+        get: operations["searchDomains"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/coupons/check": {
         parameters: {
             query?: never;
@@ -357,13 +398,91 @@ export interface paths {
         get: operations["listOrders"];
         put?: never;
         /**
-         * Pesan paket atau nominal bebas → tagihan QRIS
+         * Pesan paket saldo, nominal bebas, atau layanan → tagihan QRIS
          * @description Kirim `package` ATAU `amount` (nominal bebas, bila `custom_amount` tidak null). Harga dihitung server
          *     (skema harga toko + kupon + biaya QRIS). Kupon hanya untuk `package`.
          *     Pesanan paket sama yang masih menunggu (< 30 menit) dikembalikan apa adanya (200), bukan dibuat baru.
+         *     Untuk layanan kirim `type` (`vps`, `domain`, `hosting`, `gpu`) beserta isiannya; harga dan kode paket dari `GET /services`.
+         *     Perpanjang: `type` + `service_id` (dari `GET /me/services`) + lama sewa. Layanan disiapkan otomatis sesudah lunas; bila gagal
+         *     disiapkan, dana kembali ke saldo pelanggan dan pesanan menjadi `refunded`.
          *     Header `Idempotency-Key` (disarankan) membuat klik dobel mengembalikan pesanan yang sama selama 24 jam.
          */
         post: operations["createOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/services": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Layanan milik pelanggan */
+        get: operations["listMyServices"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/services/link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Tautan masuk sekali pakai ke portal layanan atau AI Studio toko
+         * @description Arahkan browser pelanggan ke `url` dalam 60 detik. Tautan terikat peramban + jaringan yang meminta. Panggilan dari server (`sk_live_`)
+         *     wajib meneruskan `X-Client-IP` dan `X-Client-User-Agent` milik pengunjung.
+         */
+        post: operations["createServiceLink"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/services/{type}/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Detail satu layanan (GPU yang berjalan memuat data login) */
+        get: operations["getMyService"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/services/{type}/{id}/actions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Nyalakan, matikan, mulai ulang VPS, atau atur sandinya
+         * @description Hanya tindakan yang tercantum di `actions` layanan itu. `set_password` memulai ulang server.
+         */
+        post: operations["runServiceAction"];
         delete?: never;
         options?: never;
         head?: never;
@@ -596,7 +715,7 @@ export interface components {
                  * @description Klien wajib menerima code baru yang belum dikenal (perlakukan seperti `internal`).
                  * @enum {string}
                  */
-                code: "invalid_request" | "invalid_key" | "unauthorized" | "session_rotated" | "invalid_credentials" | "invalid_code" | "invalid_token" | "email_taken" | "email_unverified" | "already_verified" | "account_disabled" | "registration_closed" | "not_found" | "conflict" | "rate_limited" | "store_closed" | "api_disabled" | "origin_not_allowed" | "origin_required" | "secret_key_in_browser" | "google_unavailable" | "payment_unavailable" | "internal" | "expired" | "denied";
+                code: "invalid_request" | "invalid_key" | "unauthorized" | "session_rotated" | "invalid_credentials" | "invalid_code" | "invalid_token" | "email_taken" | "email_unverified" | "already_verified" | "account_disabled" | "registration_closed" | "not_found" | "conflict" | "rate_limited" | "store_closed" | "api_disabled" | "origin_not_allowed" | "origin_required" | "secret_key_in_browser" | "google_unavailable" | "payment_unavailable" | "service_not_sold" | "order_rejected" | "service_unavailable" | "internal" | "expired" | "denied";
                 message: string;
                 /** @description galat per isian */
                 fields?: {
@@ -641,6 +760,8 @@ export interface components {
                 custom_amount: boolean;
                 coupons: boolean;
                 referral: boolean;
+                /** @description layanan (VPS, domain, hosting, GPU) bisa dipesan lewat API ini; lihat GET /services */
+                service_orders?: boolean;
             };
             /**
              * Format: uri
@@ -907,6 +1028,22 @@ export interface components {
         };
         Order: {
             id: number;
+            /**
+             * @description jenis pesanan (sejak v1.2)
+             * @enum {string}
+             */
+            type?: "ai_tokens" | "vps" | "domain" | "hosting" | "gpu";
+            /** @description nama layanan yang dipesan; null untuk saldo */
+            title?: string | null;
+            /** @description null untuk pesanan saldo */
+            service?: {
+                /** @enum {string} */
+                type: "vps" | "domain" | "hosting" | "gpu";
+                /** @enum {string} */
+                action: "new" | "renew" | "traffic";
+                /** @description id di GET /me/services; terisi sesudah layanan dibuat */
+                id: number | null;
+            } | null;
             /** @enum {string} */
             status: "pending" | "paid" | "expired" | "cancelled" | "refunded";
             /** @description slug paket; null untuk nominal bebas */
@@ -948,6 +1085,252 @@ export interface components {
                 fallback_url?: string;
             } | null;
         };
+        /** @enum {string} */
+        ServiceKind: "vps" | "domain" | "hosting" | "gpu" | "studio";
+        /** @enum {string} */
+        ServiceAction: "start" | "stop" | "reboot" | "set_password";
+        ServicePrice: {
+            /** @description harga toko (Rupiah) */
+            price: number;
+            /** @description biaya QRIS */
+            fee: number;
+            /** @description yang dibayar pelanggan */
+            total: number;
+            /** @description lama sewa (VPS dan hosting) */
+            months?: number;
+            /** @description false = stok habis untuk periode ini (VPS) */
+            available?: boolean;
+        };
+        ServiceCatalog: {
+            /** @constant */
+            currency: "IDR";
+            payment_fee_percent?: number;
+            /** @description produk yang dijual toko */
+            types: components["schemas"]["ServiceKind"][];
+            /** Format: uri */
+            portal_url?: string | null;
+            vps?: {
+                locations: {
+                    /** @example ap-jakarta */
+                    id: string;
+                    /** @example Jakarta */
+                    name: string;
+                    plans: components["schemas"]["VpsPlan"][];
+                }[];
+            };
+            domain?: {
+                max_years?: number;
+                tlds: {
+                    /** @example com */
+                    tld: string;
+                    register: components["schemas"]["ServicePrice"];
+                    renew?: components["schemas"]["ServicePrice"] | null;
+                    popular?: boolean;
+                }[];
+            };
+            hosting?: {
+                plans: components["schemas"]["HostingPlan"][];
+            };
+            gpu?: {
+                max_hours?: number;
+                cards: components["schemas"]["GpuCard"][];
+                templates: {
+                    template: string;
+                    name: string;
+                    description?: string;
+                    min_vram_gb?: number;
+                }[];
+            };
+            studio?: {
+                /**
+                 * @description dipotong dari saldo pelanggan
+                 * @constant
+                 */
+                billing?: "balance";
+                tools: {
+                    tool: string;
+                    name: string;
+                    description?: string;
+                    from_price?: number | null;
+                }[];
+            };
+        };
+        VpsPlan: {
+            /** @description kode untuk POST /me/orders */
+            plan: string;
+            cpu: number;
+            /** @example 2 GB */
+            ram: string;
+            disk_gb: number;
+            /** @description kuota data per bulan */
+            traffic?: string | null;
+            popular?: boolean;
+            available: boolean;
+            /** @description kunci = period: monthly, quarterly, yearly */
+            prices: {
+                [key: string]: components["schemas"]["ServicePrice"];
+            };
+        };
+        RenewalOption: {
+            /** @enum {string} */
+            period?: "monthly" | "quarterly" | "yearly";
+            months?: number;
+            years?: number;
+            hours?: number;
+            price: number;
+            fee: number;
+            total: number;
+        };
+        HostingPlan: {
+            plan: string;
+            name: string;
+            description?: string;
+            disk_gb?: number;
+            custom_domains?: number;
+            features?: string[];
+            popular?: boolean;
+            /** @description kunci = months: "1", "3", "6", "12" */
+            prices: {
+                [key: string]: components["schemas"]["ServicePrice"];
+            };
+        };
+        GpuCard: {
+            gpu: string;
+            name: string;
+            /** @description per kartu */
+            vram_gb: number;
+            count: number;
+            counts_available?: number[];
+            popular?: boolean;
+            /** @description kunci = hours: "1", "4", "12", … (hanya durasi yang ada stoknya) */
+            prices: {
+                [key: string]: components["schemas"]["ServicePrice"];
+            };
+        };
+        DomainSearch: {
+            name: string;
+            results: {
+                domain: string;
+                tld: string;
+                available: boolean;
+                register?: components["schemas"]["ServicePrice"] | null;
+                renew?: components["schemas"]["ServicePrice"] | null;
+            }[];
+        };
+        /** @description data pemilik yang dicatat di registri domain */
+        Registrant: {
+            first_name: string;
+            last_name: string;
+            organization?: string;
+            /** Format: email */
+            email: string;
+            /** @example 081234567890 */
+            phone: string;
+            address: string;
+            city: string;
+            /** @description provinsi */
+            state: string;
+            postal_code: string;
+            /** @example ID */
+            country: string;
+        };
+        OrderInput: {
+            /**
+             * @description kosong = ai_tokens
+             * @enum {string}
+             */
+            type?: "ai_tokens" | "vps" | "domain" | "hosting" | "gpu";
+            package?: string;
+            /** @description Rupiah, nominal bebas, kelipatan 1000 */
+            amount?: number;
+            coupon?: string;
+            /** @description perpanjang layanan ini */
+            service_id?: number;
+            /** @description VPS dan hosting */
+            plan?: string;
+            /**
+             * @description VPS
+             * @enum {string}
+             */
+            period?: "monthly" | "quarterly" | "yearly";
+            /**
+             * @description hosting
+             * @enum {integer}
+             */
+            months?: 1 | 3 | 6 | 12;
+            /** @description nama server (3-30 huruf kecil, angka, tanda hubung) atau nama alamat hosting */
+            name?: string;
+            /** @description nama lengkap domain */
+            domain?: string;
+            /** @description domain; daftar baru maksimal 5 */
+            years?: number;
+            registrant?: components["schemas"]["Registrant"];
+            gpu?: string;
+            hours?: number;
+            /** @description jumlah kartu GPU */
+            count?: number;
+            template?: string;
+            /** @description kunci publik SSH (GPU) */
+            ssh_key?: string;
+        };
+        Service: {
+            /** @enum {string} */
+            type: "vps" | "domain" | "hosting" | "gpu";
+            id: number;
+            name: string;
+            /** @enum {string} */
+            status: "pending" | "provisioning" | "active" | "stopped" | "suspended" | "expired" | "ended" | "failed";
+            /** @description status mentah untuk rincian */
+            state?: string;
+            /** Format: date-time */
+            expires_at?: string | null;
+            renewable: boolean;
+            actions: components["schemas"]["ServiceAction"][];
+            /** @description pilihan perpanjang + harga (hanya di detail). Kirim period/months/years/hours-nya ke POST /me/orders bersama service_id */
+            renewal_options?: components["schemas"]["RenewalOption"][];
+            /** Format: date-time */
+            created_at?: string | null;
+            vps?: {
+                ip?: string | null;
+                location?: string | null;
+                location_name?: string;
+                os?: string | null;
+                plan?: string | null;
+                cpu?: number | null;
+                ram?: string | null;
+                disk_gb?: number | null;
+                username?: string;
+                /** @description false = atur dulu lewat set_password */
+                password_set?: boolean;
+            };
+            domain?: {
+                domain?: string;
+                /** Format: date-time */
+                registered_at?: string | null;
+            };
+            hosting?: {
+                host?: string;
+                url?: string;
+                plan?: string | null;
+                disk_gb?: number | null;
+            };
+            gpu?: {
+                vram_gb?: number;
+                count?: number;
+                template?: string | null;
+                hours?: number;
+                /** Format: date-time */
+                started_at?: string | null;
+                /** @description hanya di detail dan selama mesin berjalan */
+                access?: {
+                    host?: string;
+                    port?: number;
+                    username?: string;
+                    password?: string | null;
+                    web_url?: string | null;
+                };
+            };
+        };
         CliStore: {
             id: number;
             name: string;
@@ -967,7 +1350,7 @@ export interface components {
             /** @example evt_9f2c1a7b3d4e5f60718293a4 */
             id: string;
             /** @enum {string} */
-            type: "order.paid" | "order.expired" | "order.cancelled" | "customer.created" | "balance.low" | "webhook.test";
+            type: "order.paid" | "order.expired" | "order.cancelled" | "service.active" | "customer.created" | "balance.low" | "webhook.test";
             /** Format: date-time */
             created_at: string;
             store?: {
@@ -976,6 +1359,8 @@ export interface components {
             };
             data: {
                 order?: components["schemas"]["Order"];
+                /** @description hanya pada service.active */
+                service?: components["schemas"]["Service"];
                 customer?: {
                     id?: number;
                     name?: string;
@@ -1068,6 +1453,15 @@ export interface components {
                 "application/json": components["schemas"]["Error"];
             };
         };
+        /** @description Layanan sedang sibuk (service_unavailable); coba lagi */
+        ServiceUnavailable: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": components["schemas"]["Error"];
+            };
+        };
     };
     parameters: never;
     requestBodies: never;
@@ -1144,6 +1538,59 @@ export interface operations {
             };
             403: components["responses"]["Forbidden"];
             503: components["responses"]["StoreClosed"];
+        };
+    };
+    listServices: {
+        parameters: {
+            query?: {
+                /** @description ambil satu jenis saja */
+                type?: components["schemas"]["ServiceKind"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ServiceCatalog"];
+                };
+            };
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["Invalid"];
+            429: components["responses"]["TooMany"];
+        };
+    };
+    searchDomains: {
+        parameters: {
+            query: {
+                /** @description nama tanpa atau dengan akhiran, mis. "tokoanda" atau "tokoanda.com" */
+                q: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DomainSearch"];
+                };
+            };
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["Invalid"];
+            429: components["responses"]["TooMany"];
+            503: components["responses"]["ServiceUnavailable"];
         };
     };
     checkCoupon: {
@@ -1628,6 +2075,8 @@ export interface operations {
                 limit?: number;
                 /** @description id pesanan terakhir halaman sebelumnya */
                 before?: number;
+                /** @description bawaan hanya pesanan saldo; `all` = termasuk layanan */
+                type?: "ai_tokens" | "all" | "vps" | "domain" | "hosting" | "gpu";
             };
             header?: never;
             path?: never;
@@ -1661,12 +2110,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": {
-                    package?: string;
-                    /** @description Rupiah, nominal bebas, kelipatan 1000 */
-                    amount?: number;
-                    coupon?: string;
-                };
+                "application/json": components["schemas"]["OrderInput"];
             };
         };
         responses: {
@@ -1690,9 +2134,139 @@ export interface operations {
             };
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
             422: components["responses"]["Invalid"];
             429: components["responses"]["TooMany"];
             503: components["responses"]["PaymentUnavailable"];
+        };
+    };
+    listMyServices: {
+        parameters: {
+            query?: {
+                type?: "vps" | "domain" | "hosting" | "gpu";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        services: components["schemas"]["Service"][];
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            422: components["responses"]["Invalid"];
+        };
+    };
+    createServiceLink: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description hanya untuk panggilan server */
+                "X-Client-User-Agent"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    type: components["schemas"]["ServiceKind"];
+                    /** @description buka langsung satu layanan */
+                    id?: number;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uri */
+                        url: string;
+                        expires_in: number;
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["Invalid"];
+            429: components["responses"]["TooMany"];
+        };
+    };
+    getMyService: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                type: "vps" | "domain" | "hosting" | "gpu";
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Service"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    runServiceAction: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                type: "vps" | "domain" | "hosting" | "gpu";
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    action: components["schemas"]["ServiceAction"];
+                    /** @description untuk set_password: huruf besar, huruf kecil, angka, dan simbol !@#$%^&* */
+                    password?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Keadaan terbaru */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Service"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Invalid"];
+            429: components["responses"]["TooMany"];
+            503: components["responses"]["ServiceUnavailable"];
         };
     };
     getOrder: {

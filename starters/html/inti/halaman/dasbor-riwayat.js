@@ -19,7 +19,7 @@ Situs.halaman('dasbor-riwayat', async (ctx, isi) => {
     const pulih = lanjut ? Situs.sibuk(tombolLagi) : null;
     try {
       const [r, paket] = await Promise.all([
-        toko.orders.list({ limit: BATAS, before: lanjut ? terakhir : undefined }),
+        toko.orders.list({ type: 'all', limit: BATAS, before: lanjut ? terakhir : undefined }),
         lanjut ? null : toko.store.packages().catch(() => ({ packages: [] })),
       ]);
       if (paket) namaPaket = Object.fromEntries((paket.packages || []).map((p) => [p.slug, p.name]));

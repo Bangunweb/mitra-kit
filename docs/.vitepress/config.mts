@@ -124,9 +124,12 @@ export default defineConfig({
           items: [
             { text: 'Masuk dengan Google', link: '/profesional/google-login' },
             { text: 'Pembayaran QRIS', link: '/profesional/pembayaran-qris' },
+            { text: 'Layanan: VPS, domain, hosting, GPU', link: '/profesional/layanan' },
             { text: 'Chat AI streaming', link: '/profesional/chat-ai-streaming' },
             { text: 'Webhook', link: '/profesional/webhook' },
             { text: 'Server-side (sk_)', link: '/profesional/server-side' },
+            { text: 'Tanpa SDK: cURL, PHP, Python', link: '/profesional/tanpa-sdk' },
+            { text: 'API & MCP pemilik toko', link: '/profesional/api-pemilik-toko' },
           ],
         },
         {

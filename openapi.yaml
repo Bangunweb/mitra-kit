@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: BangunWeb Storefront API
-  version: 1.1.0
+  version: 1.2.0
   summary: API toko AI untuk website mitra yang di-hosting sendiri.
   description: |
     API ini dipakai website mitra (Next.js, HTML, aplikasi apa pun) untuk menjalankan toko AI
@@ -19,7 +19,7 @@ info:
     ## Kunci (header `X-Toko-Key`)
     | Kunci | Di mana | Untuk |
     |---|---|---|
-    | `pk_live_…` (publik) | browser | semua endpoint. Wajib dari origin yang didaftarkan mitra (`http://localhost:*` dan `http://127.0.0.1:*` selalu boleh). Tanpa header `Origin` hanya boleh `GET /store`, `GET /packages`, `GET /models` (SSR). |
+    | `pk_live_…` (publik) | browser | semua endpoint. Wajib dari origin yang didaftarkan mitra (`http://localhost:*` dan `http://127.0.0.1:*` selalu boleh). Tanpa header `Origin` hanya boleh `GET /store`, `GET /packages`, `GET /models`, `GET /services`, `GET /services/domains` (SSR). |
     | `sk_live_…` (rahasia) | HANYA server mitra | semua endpoint tanpa cek origin. Kirim IP pengunjung asli di `X-Client-IP` (dipakai pembatas laju). Ditolak bila request membawa header `Origin` (tanda kunci rahasia bocor ke browser). |
 
     Token pelanggan `ct_…` dikirim di `Authorization: Bearer ct_…` untuk endpoint pelanggan.
@@ -61,6 +61,10 @@ tags:
     description: Akun, saldo, pemakaian, kunci API.
   - name: Pembayaran
     description: Pesan paket / nominal bebas, QRIS, status.
+  - name: Layanan
+    description: |
+      VPS, domain, hosting, GPU, dan AI Studio yang dijual toko (sejak v1.2). Alur: `GET /services` → `POST /me/orders`
+      dengan `type` → bayar QRIS → `GET /me/services`. Kelola mendalam (DNS, berkas, konsol) lewat `POST /me/services/link`.
   - name: Mitra CLI
     description: |
       Dipakai `npx create-bangunweb-toko` (BUKAN bagian Storefront API publik). Alamat
@@ -122,6 +126,45 @@ paths:
                   models: { type: array, items: { $ref: '#/components/schemas/Model' } }
         '403': { $ref: '#/components/responses/Forbidden' }
         '503': { $ref: '#/components/responses/StoreClosed' }
+
+  /services:
+    get:
+      tags: [Layanan]
+      operationId: listServices
+      summary: Katalog layanan non-token + harga (VPS, domain, hosting, GPU, Studio)
+      description: |
+        Hanya memuat produk yang dijual toko (`types`). `price` = harga toko, `total` = yang dibayar pelanggan (termasuk biaya QRIS).
+        Bagian `vps`, `domain`, `hosting`, `gpu`, `studio` hanya ada bila produknya dijual. Studio dipotong dari saldo, tidak dipesan.
+      parameters:
+        - { in: query, name: type, schema: { $ref: '#/components/schemas/ServiceKind' }, description: ambil satu jenis saja }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ServiceCatalog' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/Invalid' }
+        '429': { $ref: '#/components/responses/TooMany' }
+
+  /services/domains:
+    get:
+      tags: [Layanan]
+      operationId: searchDomains
+      summary: Cek ketersediaan nama domain + harga
+      description: Dibatasi 8 pengecekan per menit per pengunjung. Panggil saat pelanggan menekan Cari, bukan tiap ketikan.
+      parameters:
+        - { in: query, name: q, required: true, schema: { type: string, maxLength: 120 }, description: 'nama tanpa atau dengan akhiran, mis. "tokoanda" atau "tokoanda.com"' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DomainSearch' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/Invalid' }
+        '429': { $ref: '#/components/responses/TooMany' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
 
   /coupons/check:
     post:
@@ -502,6 +545,7 @@ paths:
       parameters:
         - { in: query, name: limit, schema: { type: integer, minimum: 1, maximum: 100, default: 20 } }
         - { in: query, name: before, schema: { type: integer }, description: 'id pesanan terakhir halaman sebelumnya' }
+        - { in: query, name: type, schema: { type: string, enum: [ai_tokens, all, vps, domain, hosting, gpu], default: ai_tokens }, description: 'bawaan hanya pesanan saldo; `all` = termasuk layanan' }
       responses:
         '200':
           description: OK
@@ -518,11 +562,14 @@ paths:
       tags: [Pembayaran]
       operationId: createOrder
       security: [{ tokoKey: [], customerToken: [] }]
-      summary: Pesan paket atau nominal bebas → tagihan QRIS
+      summary: Pesan paket saldo, nominal bebas, atau layanan → tagihan QRIS
       description: |
         Kirim `package` ATAU `amount` (nominal bebas, bila `custom_amount` tidak null). Harga dihitung server
         (skema harga toko + kupon + biaya QRIS). Kupon hanya untuk `package`.
         Pesanan paket sama yang masih menunggu (< 30 menit) dikembalikan apa adanya (200), bukan dibuat baru.
+        Untuk layanan kirim `type` (`vps`, `domain`, `hosting`, `gpu`) beserta isiannya; harga dan kode paket dari `GET /services`.
+        Perpanjang: `type` + `service_id` (dari `GET /me/services`) + lama sewa. Layanan disiapkan otomatis sesudah lunas; bila gagal
+        disiapkan, dana kembali ke saldo pelanggan dan pesanan menjadi `refunded`.
         Header `Idempotency-Key` (disarankan) membuat klik dobel mengembalikan pesanan yang sama selama 24 jam.
       parameters:
         - { in: header, name: Idempotency-Key, schema: { type: string, maxLength: 64, pattern: '^[A-Za-z0-9_-]{8,64}$' } }
@@ -530,12 +577,19 @@ paths:
         required: true
         content:
           application/json:
-            schema:
-              type: object
-              properties:
-                package: { type: string, pattern: '^[a-z0-9-]{2,40}$' }
-                amount: { type: integer, description: 'Rupiah, nominal bebas, kelipatan 1000' }
-                coupon: { type: string, maxLength: 40 }
+            schema: { $ref: '#/components/schemas/OrderInput' }
+            examples:
+              saldo: { value: { package: hemat, coupon: HEMAT10 } }
+              vps: { value: { type: vps, plan: jkt-2c2g-40, period: monthly, name: server-toko } }
+              perpanjang_vps: { value: { type: vps, service_id: 645, period: quarterly } }
+              domain:
+                value:
+                  type: domain
+                  domain: tokoanda.com
+                  years: 1
+                  registrant: { first_name: Budi, last_name: Santoso, email: budi@contoh.com, phone: '081234567890', address: Jl. Mawar 1, city: Bandung, state: Jawa Barat, postal_code: '40111', country: ID }
+              hosting: { value: { type: hosting, plan: hosting-web, months: 12, name: tokoanda } }
+              gpu: { value: { type: gpu, gpu: rtx-4090, hours: 4, count: 1, template: kosong } }
       responses:
         '200':
           description: Pesanan menunggu yang sama sudah ada
@@ -549,9 +603,121 @@ paths:
               schema: { $ref: '#/components/schemas/Order' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
         '422': { $ref: '#/components/responses/Invalid' }
         '429': { $ref: '#/components/responses/TooMany' }
         '503': { $ref: '#/components/responses/PaymentUnavailable' }
+
+  /me/services:
+    get:
+      tags: [Layanan]
+      operationId: listMyServices
+      security: [{ tokoKey: [], customerToken: [] }]
+      summary: Layanan milik pelanggan
+      parameters:
+        - { in: query, name: type, schema: { type: string, enum: [vps, domain, hosting, gpu] } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [services]
+                properties:
+                  services: { type: array, items: { $ref: '#/components/schemas/Service' } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/Invalid' }
+
+  /me/services/link:
+    post:
+      tags: [Layanan]
+      operationId: createServiceLink
+      security: [{ tokoKey: [], customerToken: [] }]
+      summary: Tautan masuk sekali pakai ke portal layanan atau AI Studio toko
+      description: |
+        Arahkan browser pelanggan ke `url` dalam 60 detik. Tautan terikat peramban + jaringan yang meminta. Panggilan dari server (`sk_live_`)
+        wajib meneruskan `X-Client-IP` dan `X-Client-User-Agent` milik pengunjung.
+      parameters:
+        - { in: header, name: X-Client-User-Agent, schema: { type: string }, description: hanya untuk panggilan server }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [type]
+              properties:
+                type: { $ref: '#/components/schemas/ServiceKind' }
+                id: { type: integer, description: buka langsung satu layanan }
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [url, expires_in]
+                properties:
+                  url: { type: string, format: uri }
+                  expires_in: { type: integer }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Invalid' }
+        '429': { $ref: '#/components/responses/TooMany' }
+
+  /me/services/{type}/{id}:
+    get:
+      tags: [Layanan]
+      operationId: getMyService
+      security: [{ tokoKey: [], customerToken: [] }]
+      summary: Detail satu layanan (GPU yang berjalan memuat data login)
+      parameters:
+        - { in: path, name: type, required: true, schema: { type: string, enum: [vps, domain, hosting, gpu] } }
+        - { in: path, name: id, required: true, schema: { type: integer } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Service' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /me/services/{type}/{id}/actions:
+    post:
+      tags: [Layanan]
+      operationId: runServiceAction
+      security: [{ tokoKey: [], customerToken: [] }]
+      summary: Nyalakan, matikan, mulai ulang VPS, atau atur sandinya
+      description: Hanya tindakan yang tercantum di `actions` layanan itu. `set_password` memulai ulang server.
+      parameters:
+        - { in: path, name: type, required: true, schema: { type: string, enum: [vps, domain, hosting, gpu] } }
+        - { in: path, name: id, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [action]
+              properties:
+                action: { $ref: '#/components/schemas/ServiceAction' }
+                password: { type: string, minLength: 10, maxLength: 30, description: 'untuk set_password: huruf besar, huruf kecil, angka, dan simbol !@#$%^&*' }
+      responses:
+        '200':
+          description: Keadaan terbaru
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Service' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/Invalid' }
+        '429': { $ref: '#/components/responses/TooMany' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
 
   /me/orders/{id}:
     get:
@@ -828,6 +994,9 @@ components:
     PaymentUnavailable:
       description: 'code = payment_unavailable: pembayaran sedang gangguan / harga sedang diperbarui'
       content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+    ServiceUnavailable:
+      description: Layanan sedang sibuk (service_unavailable); coba lagi
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
 
   schemas:
     Error:
@@ -845,7 +1014,7 @@ components:
                      invalid_token, email_taken, email_unverified, already_verified, account_disabled,
                      registration_closed, not_found, conflict, rate_limited, store_closed, api_disabled,
                      origin_not_allowed, origin_required, secret_key_in_browser, google_unavailable,
-                     payment_unavailable, internal, expired, denied]
+                     payment_unavailable, service_not_sold, order_rejected, service_unavailable, internal, expired, denied]
             message: { type: string }
             fields: { type: object, additionalProperties: { type: string }, description: galat per isian }
 
@@ -876,6 +1045,7 @@ components:
             custom_amount: { type: boolean }
             coupons: { type: boolean }
             referral: { type: boolean }
+            service_orders: { type: boolean, description: 'layanan (VPS, domain, hosting, GPU) bisa dipesan lewat API ini; lihat GET /services' }
         services_url: { type: [string, 'null'], format: uri, description: 'halaman Layanan toko (VPS, domain, hosting, AI Studio) di alamat toko; null bila tidak dijual' }
         services:
           type: array
@@ -1078,6 +1248,16 @@ components:
       required: [id, status, total, created_at]
       properties:
         id: { type: integer }
+        type: { type: string, enum: [ai_tokens, vps, domain, hosting, gpu], description: 'jenis pesanan (sejak v1.2)' }
+        title: { type: [string, 'null'], description: 'nama layanan yang dipesan; null untuk saldo' }
+        service:
+          type: [object, 'null']
+          description: null untuk pesanan saldo
+          required: [type, action, id]
+          properties:
+            type: { type: string, enum: [vps, domain, hosting, gpu] }
+            action: { type: string, enum: [new, renew, traffic] }
+            id: { type: [integer, 'null'], description: 'id di GET /me/services; terisi sesudah layanan dibuat' }
         status: { type: string, enum: [pending, paid, expired, cancelled, refunded] }
         package: { type: [string, 'null'], description: slug paket; null untuk nominal bebas }
         tokens: { type: integer }
@@ -1102,6 +1282,265 @@ components:
             nmid: { type: [string, 'null'] }
             fallback_url: { type: string, format: uri, description: halaman bayar cadangan bila QR tak tersedia }
 
+    ServiceKind: { type: string, enum: [vps, domain, hosting, gpu, studio] }
+    ServiceAction: { type: string, enum: [start, stop, reboot, set_password] }
+
+    ServicePrice:
+      type: object
+      required: [price, fee, total]
+      properties:
+        price: { type: integer, description: harga toko (Rupiah) }
+        fee: { type: integer, description: biaya QRIS }
+        total: { type: integer, description: yang dibayar pelanggan }
+        months: { type: integer, description: lama sewa (VPS dan hosting) }
+        available: { type: boolean, description: 'false = stok habis untuk periode ini (VPS)' }
+
+    ServiceCatalog:
+      type: object
+      required: [currency, types]
+      properties:
+        currency: { type: string, const: IDR }
+        payment_fee_percent: { type: number }
+        types: { type: array, items: { $ref: '#/components/schemas/ServiceKind' }, description: produk yang dijual toko }
+        portal_url: { type: [string, 'null'], format: uri }
+        vps:
+          type: object
+          required: [locations]
+          properties:
+            locations:
+              type: array
+              items:
+                type: object
+                required: [id, name, plans]
+                properties:
+                  id: { type: string, example: ap-jakarta }
+                  name: { type: string, example: Jakarta }
+                  plans: { type: array, items: { $ref: '#/components/schemas/VpsPlan' } }
+        domain:
+          type: object
+          required: [tlds]
+          properties:
+            max_years: { type: integer }
+            tlds:
+              type: array
+              items:
+                type: object
+                required: [tld, register]
+                properties:
+                  tld: { type: string, example: com }
+                  register: { $ref: '#/components/schemas/ServicePrice' }
+                  renew: { oneOf: [{ $ref: '#/components/schemas/ServicePrice' }, { type: 'null' }] }
+                  popular: { type: boolean }
+        hosting:
+          type: object
+          required: [plans]
+          properties:
+            plans: { type: array, items: { $ref: '#/components/schemas/HostingPlan' } }
+        gpu:
+          type: object
+          required: [cards, templates]
+          properties:
+            max_hours: { type: integer }
+            cards: { type: array, items: { $ref: '#/components/schemas/GpuCard' } }
+            templates:
+              type: array
+              items:
+                type: object
+                required: [template, name]
+                properties:
+                  template: { type: string }
+                  name: { type: string }
+                  description: { type: string }
+                  min_vram_gb: { type: integer }
+        studio:
+          type: object
+          required: [tools]
+          properties:
+            billing: { type: string, const: balance, description: dipotong dari saldo pelanggan }
+            tools:
+              type: array
+              items:
+                type: object
+                required: [tool, name]
+                properties:
+                  tool: { type: string }
+                  name: { type: string }
+                  description: { type: string }
+                  from_price: { type: [integer, 'null'] }
+
+    VpsPlan:
+      type: object
+      required: [plan, cpu, ram, disk_gb, available, prices]
+      properties:
+        plan: { type: string, description: kode untuk POST /me/orders }
+        cpu: { type: integer }
+        ram: { type: string, example: 2 GB }
+        disk_gb: { type: integer }
+        traffic: { type: [string, 'null'], description: kuota data per bulan }
+        popular: { type: boolean }
+        available: { type: boolean }
+        prices:
+          type: object
+          description: 'kunci = period: monthly, quarterly, yearly'
+          additionalProperties: { $ref: '#/components/schemas/ServicePrice' }
+
+    RenewalOption:
+      type: object
+      required: [price, fee, total]
+      properties:
+        period: { type: string, enum: [monthly, quarterly, yearly] }
+        months: { type: integer }
+        years: { type: integer }
+        hours: { type: integer }
+        price: { type: integer }
+        fee: { type: integer }
+        total: { type: integer }
+
+    HostingPlan:
+      type: object
+      required: [plan, name, prices]
+      properties:
+        plan: { type: string }
+        name: { type: string }
+        description: { type: string }
+        disk_gb: { type: integer }
+        custom_domains: { type: integer }
+        features: { type: array, items: { type: string } }
+        popular: { type: boolean }
+        prices:
+          type: object
+          description: 'kunci = months: "1", "3", "6", "12"'
+          additionalProperties: { $ref: '#/components/schemas/ServicePrice' }
+
+    GpuCard:
+      type: object
+      required: [gpu, name, vram_gb, count, prices]
+      properties:
+        gpu: { type: string }
+        name: { type: string }
+        vram_gb: { type: integer, description: per kartu }
+        count: { type: integer }
+        counts_available: { type: array, items: { type: integer } }
+        popular: { type: boolean }
+        prices:
+          type: object
+          description: 'kunci = hours: "1", "4", "12", … (hanya durasi yang ada stoknya)'
+          additionalProperties: { $ref: '#/components/schemas/ServicePrice' }
+
+    DomainSearch:
+      type: object
+      required: [name, results]
+      properties:
+        name: { type: string }
+        results:
+          type: array
+          items:
+            type: object
+            required: [domain, tld, available]
+            properties:
+              domain: { type: string }
+              tld: { type: string }
+              available: { type: boolean }
+              register: { oneOf: [{ $ref: '#/components/schemas/ServicePrice' }, { type: 'null' }] }
+              renew: { oneOf: [{ $ref: '#/components/schemas/ServicePrice' }, { type: 'null' }] }
+
+    Registrant:
+      type: object
+      description: data pemilik yang dicatat di registri domain
+      required: [first_name, last_name, email, phone, address, city, state, postal_code, country]
+      properties:
+        first_name: { type: string, minLength: 2, maxLength: 60 }
+        last_name: { type: string, minLength: 2, maxLength: 60 }
+        organization: { type: string, maxLength: 100 }
+        email: { type: string, format: email }
+        phone: { type: string, example: '081234567890' }
+        address: { type: string, minLength: 5, maxLength: 150 }
+        city: { type: string }
+        state: { type: string, description: provinsi }
+        postal_code: { type: string }
+        country: { type: string, minLength: 2, maxLength: 2, example: ID }
+
+    OrderInput:
+      type: object
+      properties:
+        type: { type: string, enum: [ai_tokens, vps, domain, hosting, gpu], description: 'kosong = ai_tokens' }
+        package: { type: string, pattern: '^[a-z0-9-]{2,40}$' }
+        amount: { type: integer, description: 'Rupiah, nominal bebas, kelipatan 1000' }
+        coupon: { type: string, maxLength: 40 }
+        service_id: { type: integer, description: perpanjang layanan ini }
+        plan: { type: string, description: VPS dan hosting }
+        period: { type: string, enum: [monthly, quarterly, yearly], description: VPS }
+        months: { type: integer, enum: [1, 3, 6, 12], description: hosting }
+        name: { type: string, description: 'nama server (3-30 huruf kecil, angka, tanda hubung) atau nama alamat hosting' }
+        domain: { type: string, description: nama lengkap domain }
+        years: { type: integer, minimum: 1, maximum: 9, description: 'domain; daftar baru maksimal 5' }
+        registrant: { $ref: '#/components/schemas/Registrant' }
+        gpu: { type: string }
+        hours: { type: integer, minimum: 1, maximum: 720 }
+        count: { type: integer, description: jumlah kartu GPU }
+        template: { type: string }
+        ssh_key: { type: string, description: kunci publik SSH (GPU) }
+
+    Service:
+      type: object
+      required: [type, id, name, status, renewable, actions]
+      properties:
+        type: { type: string, enum: [vps, domain, hosting, gpu] }
+        id: { type: integer }
+        name: { type: string }
+        status: { type: string, enum: [pending, provisioning, active, stopped, suspended, expired, ended, failed] }
+        state: { type: string, description: status mentah untuk rincian }
+        expires_at: { type: [string, 'null'], format: date-time }
+        renewable: { type: boolean }
+        actions: { type: array, items: { $ref: '#/components/schemas/ServiceAction' } }
+        renewal_options:
+          type: array
+          description: 'pilihan perpanjang + harga (hanya di detail). Kirim period/months/years/hours-nya ke POST /me/orders bersama service_id'
+          items: { $ref: '#/components/schemas/RenewalOption' }
+        created_at: { type: [string, 'null'], format: date-time }
+        vps:
+          type: object
+          properties:
+            ip: { type: [string, 'null'] }
+            location: { type: [string, 'null'] }
+            location_name: { type: string }
+            os: { type: [string, 'null'] }
+            plan: { type: [string, 'null'] }
+            cpu: { type: [integer, 'null'] }
+            ram: { type: [string, 'null'] }
+            disk_gb: { type: [integer, 'null'] }
+            username: { type: string }
+            password_set: { type: boolean, description: 'false = atur dulu lewat set_password' }
+        domain:
+          type: object
+          properties:
+            domain: { type: string }
+            registered_at: { type: [string, 'null'], format: date-time }
+        hosting:
+          type: object
+          properties:
+            host: { type: string }
+            url: { type: string }
+            plan: { type: [string, 'null'] }
+            disk_gb: { type: [integer, 'null'] }
+        gpu:
+          type: object
+          properties:
+            vram_gb: { type: integer }
+            count: { type: integer }
+            template: { type: [string, 'null'] }
+            hours: { type: integer }
+            started_at: { type: [string, 'null'], format: date-time }
+            access:
+              type: object
+              description: hanya di detail dan selama mesin berjalan
+              properties:
+                host: { type: string }
+                port: { type: integer }
+                username: { type: string }
+                password: { type: [string, 'null'] }
+                web_url: { type: [string, 'null'] }
+
     CliStore:
       type: object
       required: [id, name, api_url, headless_enabled]
@@ -1120,13 +1559,14 @@ components:
       required: [id, type, created_at, data]
       properties:
         id: { type: string, example: evt_9f2c1a7b3d4e5f60718293a4 }
-        type: { type: string, enum: [order.paid, order.expired, order.cancelled, customer.created, balance.low, webhook.test] }
+        type: { type: string, enum: [order.paid, order.expired, order.cancelled, service.active, customer.created, balance.low, webhook.test] }
         created_at: { type: string, format: date-time }
         store: { type: object, properties: { id: { type: integer }, name: { type: string } } }
         data:
           type: object
           properties:
             order: { $ref: '#/components/schemas/Order' }
+            service: { $ref: '#/components/schemas/Service', description: 'hanya pada service.active' }
             customer:
               type: object
               properties:

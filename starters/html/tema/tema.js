@@ -8,5 +8,7 @@
  *   }
  */
 window.TOKO_TEMA = {
+  // true = halaman layanan/ dan dasbor/layanan/ ada di situs ini. false = menu Layanan membuka alamat toko.
+  layanan: true,
   sesudahRender(_halaman, _ctx) {},
 };

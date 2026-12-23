@@ -11,7 +11,7 @@ Situs.halaman('dasbor-tagihan', async (ctx, isi) => {
     ganti(isi, kepala(), Situs.memuat(5));
     try {
       const [r, paket] = await Promise.all([
-        toko.orders.list({ limit: 50 }),
+        toko.orders.list({ type: 'all', limit: 50 }),
         toko.store.packages().catch(() => ({ packages: [] })),
       ]);
       const nama = Object.fromEntries((paket.packages || []).map((p) => [p.slug, p.name]));
@@ -73,11 +73,15 @@ Situs.halaman('dasbor-tagihan', async (ctx, isi) => {
     const [ik, kJudul, kIsi, kelas] = peta[o.status] || peta.expired;
     const saldo = pelanggan?.balance?.display;
     const teks =
-      o.status === 'paid'
-        ? t('tagihan.lunas_isi', { nilai: o.display_value || Format.rupiah(o.price), saldo: saldo || '-' })
-        : kIsi
-          ? t(kIsi)
-          : '';
+      o.service && o.status === 'paid'
+        ? t(o.service.action === 'new' ? 'layanan.lunas_isi' : 'layanan.lunas_perpanjang', { nama: o.title })
+        : o.service && o.status === 'refunded'
+          ? t('layanan.kembali_isi')
+          : o.status === 'paid'
+            ? t('tagihan.lunas_isi', { nilai: o.display_value || Format.rupiah(o.price), saldo: saldo || '-' })
+            : kIsi
+              ? t(kIsi)
+              : '';
     ganti(
       isi,
       judul(),
@@ -90,10 +94,14 @@ Situs.halaman('dasbor-tagihan', async (ctx, isi) => {
         h(
           'div',
           { class: 'hero-aksi', style: { marginTop: '8px', justifyContent: 'center' } },
-          o.status === 'paid'
-            ? h('a', { class: 'tombol tombol-utama', href: tautan('dasbor/') }, t('tagihan.ke_dasbor'))
-            : h('a', { class: 'tombol tombol-utama', href: tautan('dasbor/isi-saldo/') }, t('tagihan.buat_baru')),
-          o.status === 'paid'
+          o.service && Situs.layananDiSini(ctx.store)
+            ? o.status === 'paid'
+              ? h('a', { class: 'tombol tombol-utama', href: tautan('dasbor/layanan/') }, t('layanan.ke_layanan'))
+              : h('a', { class: 'tombol tombol-utama', href: tautan('layanan/') }, t('layanan.tambah'))
+            : o.status === 'paid'
+              ? h('a', { class: 'tombol tombol-utama', href: tautan('dasbor/') }, t('tagihan.ke_dasbor'))
+              : h('a', { class: 'tombol tombol-utama', href: tautan('dasbor/isi-saldo/') }, t('tagihan.buat_baru')),
+          o.status === 'paid' && !o.service
             ? h('a', { class: 'tombol', href: tautan('dasbor/kunci/') }, t('dasbor.buat_kunci'))
             : h('a', { class: 'tombol', href: tautan('dasbor/') }, t('tagihan.ke_dasbor')),
         ),
@@ -225,7 +233,9 @@ Situs.halaman('dasbor-tagihan', async (ctx, isi) => {
         h(
           'div',
           { class: 'rincian' },
-          baris(t('tagihan.paket'), o.package ? namaPaket[o.package] || o.package : t('tagihan.nominal_bebas')),
+          o.title
+            ? baris(t('tagihan.layanan'), o.title)
+            : baris(t('tagihan.paket'), o.package ? namaPaket[o.package] || o.package : t('tagihan.nominal_bebas')),
           o.coupon ? baris(t('tagihan.kupon'), o.coupon) : null,
           baris(t('isi_saldo.harga'), Format.rupiah(o.price)),
           baris(t('isi_saldo.biaya'), Format.rupiah(o.fee)),

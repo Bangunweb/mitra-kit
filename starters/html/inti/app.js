@@ -296,8 +296,18 @@
 
   /** Menu publik + "Layanan" (alamat toko) bila mitra menjualnya. Alamat hanya https dari server toko. */
   function navPublik(store) {
+    if (layananDiSini(store))
+      return [...NAV_PUBLIK.slice(0, 2), ['layanan/', 'nav.layanan', 'lapis'], ...NAV_PUBLIK.slice(2)];
     const url = urlLayanan(store);
     return url ? [...NAV_PUBLIK, [url, 'nav.layanan', 'lapis']] : NAV_PUBLIK;
+  }
+
+  /**
+   * Halaman Layanan ada di situs ini (template v1.3) dan toko menjual layanan yang bisa dipesan lewat API.
+   * Situs lama yang hanya menerima pembaruan inti belum punya foldernya: menu tetap membuka alamat toko.
+   */
+  function layananDiSini(store) {
+    return TEMA.layanan === true && store?.features?.service_orders === true;
   }
 
   function urlLayanan(store) {
@@ -310,7 +320,7 @@
   /** Mitra yang sudah memasang tautan Layanan sendiri lewat tema/tema.js: sisakan satu saja per menu. */
   function rapikanLayanan(store) {
     const url = urlLayanan(store);
-    if (!url) return;
+    if (!url || layananDiSini(store)) return;
     for (const s of ['.kepala .nav', '#menu-hp']) {
       const sama = [...document.querySelectorAll(`${s} a`)].filter((a) => a.href === url);
       for (const a of sama.slice(1)) a.remove();
@@ -435,7 +445,11 @@
             li('model/', 'nav.model'),
             li('harga/', 'nav.harga'),
             li('#kalkulator', 'nav.kalkulator'),
-            urlLayanan(s) ? h('li', null, h('a', { href: urlLayanan(s) }, t('nav.layanan'))) : null,
+            layananDiSini(s)
+              ? li('layanan/', 'nav.layanan')
+              : urlLayanan(s)
+                ? h('li', null, h('a', { href: urlLayanan(s) }, t('nav.layanan')))
+                : null,
             li('dasbor/', 'nav.dasbor'),
           ),
         ),
@@ -497,6 +511,13 @@
       ],
     ],
     [
+      'layanan',
+      [
+        ['dasbor/layanan/', 'layanan', 'lapis', 'dasbor-layanan'],
+        ['layanan/', 'pesan_layanan', 'tambah', 'layanan'],
+      ],
+    ],
+    [
       'saldo',
       [
         ['dasbor/isi-saldo/', 'isi_saldo', 'dompet', 'dasbor-isi-saldo'],
@@ -524,7 +545,7 @@
   }
 
   function grupNav(ctx) {
-    return GRUP_DASBOR.map(([grup, daftar]) =>
+    return GRUP_DASBOR.filter(([grup]) => grup !== 'layanan' || layananDiSini(ctx.store)).map(([grup, daftar]) =>
       h(
         'div',
         { class: 'grup-nav' },
@@ -927,6 +948,7 @@
     jalurAman,
     jalurSekarang,
     urlAman,
+    layananDiSini,
     param,
     toast,
     konfirmasi,

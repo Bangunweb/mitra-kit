@@ -12,10 +12,17 @@ import type {
   ChatMessage,
   CouponResult,
   Customer,
+  DomainSearch,
   Model,
   ModelKind,
   Order,
+  OrderableService,
+  OrderInput,
   PackageList,
+  Service,
+  ServiceAction,
+  ServiceCatalog,
+  ServiceKind,
   SessionInfo,
   SessionResponse,
   StorageAdapter,
@@ -34,6 +41,8 @@ export interface TokoOptions {
   secretKey?: string;
   /** IP pengunjung asli (dikirim sebagai `X-Client-IP` bersama `secretKey`). */
   clientIp?: string;
+  /** User-Agent pengunjung (bersama `secretKey`); wajib untuk `services.portalLink()` dari server. */
+  clientUserAgent?: string;
   /** Paksa mode contoh. */
   demo?: boolean;
   /** Penyimpanan sesi. Bawaan: 'local' di browser, 'memory' di server. */
@@ -111,8 +120,13 @@ export interface Toko {
     revoke(id: number): Promise<void>;
   };
   orders: {
-    list(p?: { limit?: number; before?: number }): Promise<{ orders: Order[]; hasMore: boolean }>;
-    create(i: { package?: string; amount?: number; coupon?: string; idempotencyKey?: string }): Promise<Order>;
+    /** Bawaan hanya pesanan saldo; `type: 'all'` = termasuk layanan. */
+    list(p?: { limit?: number; before?: number; type?: 'all' | 'ai_tokens' | OrderableService }): Promise<{
+      orders: Order[];
+      hasMore: boolean;
+    }>;
+    /** Pesan saldo (`package`/`amount`) atau layanan (`type` + isiannya, lihat `services.catalog()`). */
+    create(i: OrderInput & { idempotencyKey?: string }): Promise<Order>;
     get(id: number): Promise<Order>;
     cancel(id: number): Promise<void>;
     /** Pantau sampai status bukan `pending`. Berhenti sementara saat tab tersembunyi. */
@@ -120,6 +134,20 @@ export interface Toko {
       id: number,
       o?: { intervalMs?: number; timeoutMs?: number; signal?: AbortSignal; onUpdate?: (o: Order) => void },
     ): Promise<Order>;
+  };
+  /** Layanan selain saldo: VPS, domain, hosting, GPU, AI Studio. Pesan lewat `orders.create({ type, … })`. */
+  services: {
+    /** Katalog + harga produk yang dijual toko (memo 60 detik). */
+    catalog(p?: { type?: ServiceKind }): Promise<ServiceCatalog>;
+    /** Cek nama domain. Panggil saat tombol Cari ditekan (dibatasi 8 kali per menit). */
+    searchDomains(q: string): Promise<DomainSearch>;
+    /** Layanan milik pelanggan yang sedang masuk. */
+    list(p?: { type?: OrderableService }): Promise<Service[]>;
+    get(type: OrderableService, id: number): Promise<Service>;
+    /** Jalankan tindakan yang tercantum di `service.actions`. */
+    action(type: OrderableService, id: number, action: ServiceAction, o?: { password?: string }): Promise<Service>;
+    /** Tautan masuk sekali pakai (60 detik) ke portal layanan / Studio toko. */
+    portalLink(i: { type: ServiceKind; id?: number }): Promise<string>;
   };
   ai: {
     /** Alamat gerbang AI OpenAI-compatible toko (= `store.ai_base_url`). */
@@ -254,6 +282,8 @@ export function createToko(options: TokoOptions = {}): Toko {
     header['X-Toko-Key'] = (secretKey ?? publishableKey) as string;
     const ip = bersih(options.clientIp);
     if (secretKey && ip) header['X-Client-IP'] = ip;
+    const ua = bersih(options.clientUserAgent);
+    if (secretKey && ua) header['X-Client-User-Agent'] = ua;
   }
   const ctx: KonteksHttp = {
     base: `${apiUrl}/toko/v1`,
@@ -505,18 +535,16 @@ export function createToko(options: TokoOptions = {}): Toko {
   const orders: Toko['orders'] = {
     list: async (p = {}) => {
       const r = await pelanggan<{ orders: Order[]; has_more: boolean }>('GET', '/me/orders', {
-        query: { limit: p.limit, before: p.before },
+        query: { limit: p.limit, before: p.before, type: p.type },
       });
       return { orders: r.orders, hasMore: r.has_more };
     },
     create: async (i) => {
-      const body: Record<string, unknown> = {};
-      if (i.package !== undefined) body.package = i.package;
-      if (i.amount !== undefined) body.amount = i.amount;
-      if (bersih(i.coupon)) body.coupon = (i.coupon as string).trim();
+      const { idempotencyKey, coupon, ...body } = i as typeof i & Record<string, unknown>;
+      if (bersih(coupon)) body.coupon = (coupon as string).trim();
       return pelanggan<Order>('POST', '/me/orders', {
         body,
-        header: { 'Idempotency-Key': i.idempotencyKey ?? `bwt_${buatState()}` },
+        header: { 'Idempotency-Key': idempotencyKey ?? `bwt_${buatState()}` },
       });
     },
     get: (id) => pelanggan<Order>('GET', `/me/orders/${encodeURIComponent(String(id))}`),
@@ -549,6 +577,22 @@ export function createToko(options: TokoOptions = {}): Toko {
     },
   };
 
+  const jalurLayanan = (type: string, id: number) =>
+    `/me/services/${encodeURIComponent(type)}/${encodeURIComponent(String(id))}`;
+  const services: Toko['services'] = {
+    catalog: (p = {}) =>
+      dariMemo(`services:${p.type ?? ''}`, () =>
+        publik<ServiceCatalog>('GET', '/services', { query: { type: p.type } }),
+      ),
+    searchDomains: (q) => publik<DomainSearch>('GET', '/services/domains', { query: { q }, timeoutMs: 45_000 }),
+    list: async (p = {}) =>
+      (await pelanggan<{ services: Service[] }>('GET', '/me/services', { query: { type: p.type } })).services,
+    get: (type, id) => pelanggan<Service>('GET', jalurLayanan(type, id)),
+    action: (type, id, action, o = {}) =>
+      pelanggan<Service>('POST', `${jalurLayanan(type, id)}/actions`, { body: { action, password: o.password } }),
+    portalLink: async (i) => (await pelanggan<{ url: string }>('POST', '/me/services/link', { body: i })).url,
+  };
+
   const ai: Toko['ai'] = {
     baseUrl: async () => (await store.get()).ai_base_url,
     chatStream(i) {
@@ -568,7 +612,7 @@ export function createToko(options: TokoOptions = {}): Toko {
     },
   };
 
-  return { isDemo, apiUrl, store, auth, me, keys, orders, ai };
+  return { isDemo, apiUrl, store, auth, me, keys, orders, services, ai };
 }
 
 /** Tunggu sampai tab terlihat lagi (polling dihentikan saat tab tersembunyi). */

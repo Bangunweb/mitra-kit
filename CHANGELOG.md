@@ -3,6 +3,24 @@
 Semua paket (`@bangunweb/toko`, `create-bangunweb-toko`, `toko-next`, `toko-html`) memakai satu nomor versi.
 Rincian per paket ada di `CHANGELOG.md` masing-masing (dibuat changesets).
 
+## 1.3.0 — jual layanan di website sendiri
+
+- **Halaman Layanan** (VPS, domain, hosting, GPU, AI Studio) dan **Dasbor → Layanan saya** di kedua template. Pelanggan memilih, membayar
+  QRIS, melihat status, memperpanjang, mengatur sandi, dan menyalakan/mematikan VPS tanpa keluar dari website Anda. Hanya tampil bila toko menjualnya.
+- **Storefront API 1.2** (hanya tambahan): `GET /services`, `GET /services/domains`, `GET /me/services`, `GET /me/services/{type}/{id}`,
+  `POST /me/services/{type}/{id}/actions`, `POST /me/services/link`. `POST /me/orders` menerima `type` layanan; pesanan membawa `type`, `title`, `service`.
+- **SDK**: `toko.services.*`, `orders.create({ type, … })`, `orders.list({ type: 'all' })`, opsi `clientUserAgent`.
+- **Webhook** `service.active`: layanan baru siap dipakai.
+- **Dokumentasi baru**: Jual layanan, Tanpa SDK (cURL, PHP, Python), API & MCP pemilik toko.
+
+Cara memperbarui dari v1.2:
+
+- **HTML**: ganti folder `inti/`, salin folder `layanan/` dan `dasbor/layanan/`, lalu tambahkan `layanan: true,` di `tema/tema.js`
+  (di dalam `window.TOKO_TEMA`). Tanpa langkah terakhir, menu Layanan tetap membuka alamat toko seperti sebelumnya.
+- **Next.js**: gabungkan PR pembaruan, lalu salin dari template: `src/app/layanan/`, `src/app/dasbor/layanan/`,
+  `src/tema/DialogLayanan.tsx`, `src/tema/halaman/Layanan.tsx`, `src/tema/halaman/dasbor/LayananSaya.tsx`, `Riwayat.tsx`, `DaftarTagihan.tsx`,
+  `Tagihan.tsx`, `src/tema/Etalase.tsx`, `Kepala.tsx`, `Kaki.tsx`, `KerangkaDasbor.tsx`.
+
 ## 1.2.0 — menu Layanan
 
 - **Menu Layanan otomatis**: toko yang menjual VPS, domain, hosting, atau AI Studio (panel → Layanan & Studio) kini punya menu

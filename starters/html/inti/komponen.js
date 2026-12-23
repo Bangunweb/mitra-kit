@@ -668,9 +668,11 @@
           null,
           orders.map((o) => {
             const tujuan = tautan(`dasbor/tagihan/?id=${o.id}`);
-            const nama = o.package
-              ? t('riwayat.paket_nama', { nama: namaPaket?.[o.package] || o.package })
-              : t('riwayat.nominal_bebas');
+            const nama = o.title
+              ? o.title
+              : o.package
+                ? t('riwayat.paket_nama', { nama: namaPaket?.[o.package] || o.package })
+                : t('riwayat.nominal_bebas');
             return h(
               'tr',
               null,

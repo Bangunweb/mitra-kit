@@ -32,14 +32,13 @@ Sesudah website online dan alamatnya terdaftar, Anda bisa membuat **semua pengun
 ## Menjual VPS, domain, hosting, dan AI Studio
 
 1. Nyalakan di panel → **Layanan & Studio**, atur untung tiap produk, lalu simpan.
-2. Template v1.2 ke atas menampilkan menu **Layanan** otomatis (di menu atas, menu HP, dan kaki halaman). Tidak perlu mengubah kode.
-3. Pelanggan yang menekan menu itu dibawa ke halaman Layanan di alamat toko Anda (`namatoko.bangunweb.com/layanan` atau
-   `domaintoko.com/layanan`), dengan nama dan logo toko Anda. Saat memesan mereka masuk **sekali lagi** dengan email dan
-   sandi yang sama, karena alamatnya berbeda dari website Anda.
+2. Template v1.3 ke atas menampilkan menu **Layanan** otomatis. Pelanggan memilih, membayar QRIS, dan melihat layanannya di
+   **Dasbor → Layanan saya**, semua di website Anda.
+3. Untuk urusan lanjutan (DNS, berkas website, konsol, AI Studio) tombol **Kelola** membuka portal berlogo toko Anda, tanpa masuk ulang.
 
-Template lama (v1.0–v1.1): perbarui dulu, lihat [Pembaruan template](/profesional/pembaruan-template). Khusus Next.js, salin juga
-`src/tema/Kepala.tsx` dan `src/tema/Kaki.tsx`. Bila Anda membuat tampilan sendiri, alamatnya ada di `services_url` pada
-`GET /toko/v1/store` (`null` bila tidak ada layanan yang dinyalakan).
+Template v1.2: menu Layanan masih membuka halaman di alamat toko. Perbarui untuk mendapat halaman di website sendiri, lihat
+[Pembaruan template](/profesional/pembaruan-template) dan [Catatan rilis](/profesional/changelog). Membuat tampilan sendiri? Baca
+[Jual layanan](/profesional/layanan).
 
 ## Tema di panel dan website sendiri
 

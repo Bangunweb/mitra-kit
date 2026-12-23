@@ -55,10 +55,19 @@ function fetchDiperiksa() {
 beforeEach(() => vi.spyOn(console, 'info').mockImplementation(() => {}));
 
 describe('kontrak openapi.yaml', () => {
-  it('openapi.yaml versi 1.1.0 dan memuat semua endpoint Storefront', () => {
-    expect(spec.info.version).toBe('1.1.0');
+  it('openapi.yaml versi 1.2.0 dan memuat semua endpoint Storefront', () => {
+    expect(spec.info.version).toBe('1.2.0');
     expect(Object.keys(spec.paths)).toEqual(
-      expect.arrayContaining(['/store', '/packages', '/models', '/auth/refresh', '/me/orders/{id}', '/qris/{id}.png']),
+      expect.arrayContaining([
+        '/services',
+        '/me/services',
+        '/store',
+        '/packages',
+        '/models',
+        '/auth/refresh',
+        '/me/orders/{id}',
+        '/qris/{id}.png',
+      ]),
     );
   });
 
@@ -106,6 +115,51 @@ describe('kontrak openapi.yaml', () => {
     vi.advanceTimersByTime(16_000);
     await toko.orders.get(o1.id); // paid
     await toko.orders.list({ limit: 1 });
+    // layanan
+    const kat = await toko.services.catalog();
+    await toko.services.catalog({ type: 'vps' });
+    const dom = await toko.services.searchDomains('tokoanda');
+    await toko.services.searchDomains('a').catch(() => {}); // 422
+    const plan = kat.vps!.locations[0]!.plans[0]!;
+    const ov = await toko.orders.create({ type: 'vps', plan: plan.plan, period: 'quarterly', name: 'server-uji' });
+    expect(ov.total).toBe(plan.prices.quarterly!.total);
+    expect(ov.service).toEqual({ type: 'vps', action: 'new', id: null });
+    await toko.orders.create({ type: 'domain', domain: dom.results[0]!.domain }).catch(() => {}); // 422
+    await toko.orders.create({
+      type: 'domain',
+      domain: dom.results[0]!.domain,
+      registrant: {
+        first_name: 'Budi',
+        last_name: 'S.',
+        email: 'b@contoh.id',
+        phone: '0812345678',
+        address: 'Jl. Mawar 1',
+        city: 'Bandung',
+        state: 'Jawa Barat',
+        postal_code: '40111',
+        country: 'ID',
+      },
+    });
+    await toko.orders.create({ type: 'hosting', plan: 'web', months: 12, name: 'tokoanda' });
+    await toko.orders.create({ type: 'gpu', gpu: 'rtx-4090', hours: 4 });
+    await toko.orders.create({ type: 'vps', plan: 'takada' }).catch(() => {}); // 422
+    vi.advanceTimersByTime(16_000);
+    const lunas = await toko.orders.get(ov.id);
+    expect(lunas.service?.id).toBeGreaterThan(0);
+    expect((await toko.orders.list({ type: 'all' })).orders.length).toBe((await toko.orders.list()).orders.length + 4);
+    const milik = await toko.services.list();
+    expect(milik.map((x) => x.type).sort()).toEqual(['domain', 'gpu', 'hosting', 'vps']);
+    const idV = lunas.service!.id!;
+    const rp = await toko.orders.create({ type: 'vps', service_id: idV, period: 'monthly' });
+    expect(rp.service).toEqual({ type: 'vps', action: 'renew', id: idV });
+    expect((await toko.services.action('vps', idV, 'stop')).status).toBe('stopped');
+    await toko.services.action('vps', idV, 'stop').catch(() => {}); // 409
+    await toko.services.action('vps', idV, 'set_password', { password: 'Kuat123!Sekali' });
+    const dv = await toko.services.get('vps', idV);
+    expect(dv.vps?.password_set).toBe(true);
+    expect(dv.renewal_options?.map((x) => x.period)).toEqual(['monthly', 'quarterly', 'yearly']);
+    await toko.services.get('vps', 999_999).catch(() => {}); // 404
+    await toko.services.portalLink({ type: 'studio' }).catch(() => {}); // 403
     vi.setSystemTime(Date.now() + 3_599_000);
     await toko.me.get(); // memicu /auth/refresh
     await toko.auth.forgotPassword('k@contoh.id');
@@ -140,6 +194,12 @@ describe('kontrak openapi.yaml', () => {
       'POST /me/orders',
       'GET /me/orders/{id}',
       'DELETE /me/orders/{id}',
+      'GET /services',
+      'GET /services/domains',
+      'GET /me/services',
+      'GET /me/services/{type}/{id}',
+      'POST /me/services/{type}/{id}/actions',
+      'POST /me/services/link',
     ];
     expect([...tercakup].sort()).toEqual(expect.arrayContaining(wajib));
   });

@@ -30,6 +30,29 @@ export type ApiKey = Skema['ApiKey'];
 export type ApiKeyCreated = Skema['ApiKeyCreated'];
 /** Pesanan / tagihan QRIS. */
 export type Order = Skema['Order'];
+/** Isi `POST /me/orders`. */
+export type OrderInput = Skema['OrderInput'];
+/** Jenis layanan yang dijual toko. */
+export type ServiceKind = Skema['ServiceKind'];
+/** Jenis layanan yang dipesan lewat tagihan (Studio memakai saldo). */
+export type OrderableService = Exclude<ServiceKind, 'studio'>;
+/** Katalog layanan + harga (`GET /services`). */
+export type ServiceCatalog = Skema['ServiceCatalog'];
+/** Harga satu pilihan: `price` + `fee` = `total`. */
+export type ServicePrice = Skema['ServicePrice'];
+export type VpsPlan = Skema['VpsPlan'];
+export type HostingPlan = Skema['HostingPlan'];
+export type GpuCard = Skema['GpuCard'];
+/** Hasil cek nama domain. */
+export type DomainSearch = Skema['DomainSearch'];
+/** Data pemilik domain. */
+export type Registrant = Skema['Registrant'];
+/** Layanan milik pelanggan. */
+export type Service = Skema['Service'];
+/** Pilihan perpanjang satu layanan (di `services.get()`). */
+export type RenewalOption = Skema['RenewalOption'];
+/** Tindakan pada layanan. */
+export type ServiceAction = Skema['ServiceAction'];
 /** Status pesanan. */
 export type OrderStatus = Order['status'];
 /** Data pembayaran (hanya ada saat pesanan `pending`). */

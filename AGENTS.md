@@ -7,7 +7,7 @@ toko AI (`starters/next`, `starters/html`), dokumentasi (`docs`), dan kontrak AP
 
 1. **Website pelanggan hanya tampilan.** Harga, saldo, pembayaran, dan AI diproses server toko lewat Storefront API
    `/toko/v1`. **Jangan pernah menghitung atau mengirim harga dari klien.** Tampilkan `price`, `fee`, `total`,
-   `display_value` apa adanya dari API.
+   `display_value` apa adanya dari API. Harga perpanjang layanan ada di `renewal_options`, bukan di katalog.
 2. **Pakai SDK, bukan `fetch` manual.** `createToko()` dari `@bangunweb/toko` sudah mengurus kunci, sesi, refresh antartab,
    PKCE Google, galat, dan mode contoh. Di starter HTML SDK tersedia sebagai global `BangunWebToko`.
 3. **Jangan edit `src/inti/**` (Next) atau `inti/**` (HTML).** Folder itu diganti otomatis oleh PR pembaruan template.
@@ -18,7 +18,7 @@ toko AI (`starters/next`, `starters/html`), dokumentasi (`docs`), dan kontrak AP
 7. **Tanpa emoji di UI.** Ikon = SVG garis di `tema/ikon`. Hindari gradasi ungu/glow; pakai warna merek solid `--warna-merek`.
 8. **Keamanan tampilan:** jangan memasukkan data server ke `innerHTML`/`dangerouslySetInnerHTML` kecuali lewat
    `inti/markdown` (meng-escape dulu). Tautan luar hanya `http(s)`.
-9. Jangan menambah dependensi runtime ke SDK (`packages/toko`): anggaran IIFE ≤ 15 KB gzip.
+9. Jangan menambah dependensi runtime ke SDK (`packages/toko`): anggaran IIFE ≤ 18 KB gzip.
 10. API `/toko/v1` tidak boleh dipatahkan: hanya tambahan. Klien wajib toleran field/kode galat baru.
 
 ## Uji dengan mode contoh
@@ -48,6 +48,7 @@ geser horizontal dan tanpa galat konsol. Tambahkan changeset (`pnpm changeset`) 
 | Butuh | Lihat |
 |---|---|
 | Daftar metode SDK | `packages/toko/src/client.ts`, docs `profesional/sdk.md` |
+| Halaman Layanan | docs `profesional/layanan.md`; Next `src/tema/halaman/Layanan.tsx` + `DialogLayanan.tsx`, HTML `inti/layanan.js` + `inti/halaman/layanan.js` |
 | Bentuk data API | `openapi.yaml` (`components.schemas`) |
 | Kode galat | docs `profesional/galat.md` |
 | Halaman Next | `starters/next/src/tema/halaman/**` |

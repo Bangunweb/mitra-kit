@@ -38,10 +38,10 @@ otomatis); starter Next tetap tampilan lama sampai berkas `src/app` + `src/tema`
 
 ```bash
 # Next.js
-npx degit Bangunweb/toko-next#v1.2.0 /tmp/toko-baru
+npx degit Bangunweb/toko-next#v1.3.0 /tmp/toko-baru
 rm -rf src/inti && cp -r /tmp/toko-baru/src/inti src/inti
-npm install @bangunweb/toko@1.2.0
-echo 1.2.0 > .mitra-kit-version
+npm install @bangunweb/toko@1.3.0
+echo 1.3.0 > .mitra-kit-version
 ```
 
 Untuk HTML ganti folder `inti/` dengan cara yang sama.

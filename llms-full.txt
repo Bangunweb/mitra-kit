@@ -182,10 +182,24 @@ const o = await toko.orders.create({ package: 'hemat-50', coupon: 'HEMAT10' });
 o.payment.qris_png_url;  // <img src> bertanda tangan
 const akhir = await toko.orders.waitForPayment(o.id, { onUpdate, signal, timeoutMs });
 await toko.orders.cancel(o.id);
-const { orders, hasMore } = await toko.orders.list({ limit: 20, before: lastId });
+const { orders, hasMore } = await toko.orders.list({ limit: 20, before: lastId });   // type: 'all' = termasuk layanan
 ```
 
 Lihat [Pembayaran QRIS](./pembayaran-qris).
+
+## `toko.services` — VPS, domain, hosting, GPU, Studio
+
+```ts
+await toko.services.catalog({ type: 'vps' });               // harga; tanpa type = semua yang dijual
+await toko.services.searchDomains('tokoanda');              // { name, results }
+await toko.services.list({ type: 'vps' });                  // milik pelanggan
+await toko.services.get('vps', id);                         // + renewal_options
+await toko.services.action('vps', id, 'reboot');            // yang ada di service.actions
+await toko.services.portalLink({ type: 'studio' });         // tautan masuk sekali pakai (60 detik)
+await toko.orders.create({ type: 'vps', plan, period });    // pesan; service_id = perpanjang
+```
+
+Penjelasan lengkap: [Jual layanan](./layanan).
 
 ## `toko.ai`
 
@@ -411,6 +425,92 @@ await toko.orders.cancel(o.id); // 204; lagi → 409 conflict
 
 ---
 
+<!-- https://bangunweb.github.io/mitra-kit/profesional/layanan -->
+# Jual layanan: VPS, domain, hosting, GPU, Studio
+
+Sejak v1.3 pelanggan bisa memesan layanan selain saldo AI **tanpa keluar dari website Anda**: pilih, bayar QRIS, lalu kelola
+di dasbor. Harga, untung Anda, penyiapan server, dan pengembalian dana tetap diurus server.
+
+**Syarat:** nyalakan produknya di panel mitra → **Layanan & Studio** dan atur untungnya. `store.features.service_orders` bernilai
+`true` bila sudah ada yang dijual. Template Next.js dan HTML v1.3 menampilkan halaman **Layanan** dan **Layanan saya** otomatis.
+
+## Alur
+
+1. `GET /services`: katalog + harga. Cukup `X-Toko-Key`.
+2. `POST /me/orders` dengan `type`: tagihan QRIS (pelanggan harus sudah masuk).
+3. Lunas → layanan disiapkan otomatis. Bila gagal disiapkan, dana kembali ke saldo pelanggan dan pesanan menjadi `refunded`.
+4. `GET /me/services`: status, alamat IP, masa aktif.
+
+## Katalog
+
+```ts
+const k = await toko.services.catalog();        // atau catalog({ type: 'vps' })
+k.types;                                        // ['vps', 'domain', 'hosting', 'gpu', 'studio'] yang dijual toko
+for (const lokasi of k.vps?.locations ?? []) {
+  for (const p of lokasi.plans) console.log(lokasi.name, p.plan, p.ram, p.prices.monthly.total);
+}
+```
+
+Tiap harga berbentuk `{ price, fee, total }`: harga toko, biaya QRIS, dan yang dibayar pelanggan. Tampilkan apa adanya.
+
+| Jenis | Kode paket | Lama sewa |
+|---|---|---|
+| `vps` | `plan` | `period`: `monthly`, `quarterly`, `yearly` |
+| `hosting` | `plan` | `months`: 1, 3, 6, 12 |
+| `domain` | nama lengkap di `domain` | `years` |
+| `gpu` | `gpu` + `count` | `hours`: kunci di `prices` |
+| `studio` | tidak dipesan | dipotong dari saldo; buka lewat `portalLink` |
+
+## Memesan
+
+```ts
+await toko.orders.create({ type: 'vps', plan: 'jkt-2c2g-40', period: 'monthly', name: 'server-toko' });
+await toko.orders.create({ type: 'hosting', plan: 'hosting-web', months: 12, name: 'tokoanda' });
+await toko.orders.create({ type: 'gpu', gpu: 'rtx-4090', hours: 4, template: 'kosong' });
+```
+
+Hasilnya pesanan biasa: tampilkan QR lalu `orders.waitForPayment(id)`, lihat [Pembayaran QRIS](./pembayaran-qris). Pesanan layanan
+membawa `type`, `title` (nama siap tampil), dan `service: { type, action, id }`. `service.id` terisi sesudah layanan dibuat.
+
+`orders.list()` tetap hanya berisi pesanan saldo supaya situs lama tidak berubah. Pakai `orders.list({ type: 'all' })` untuk semuanya.
+
+### Domain
+
+```ts
+const { results } = await toko.services.searchDomains('tokoanda');   // saat tombol Cari ditekan
+await toko.orders.create({
+  type: 'domain',
+  domain: 'tokoanda.com',
+  registrant: { first_name: 'Budi', last_name: 'Santoso', email: 'budi@contoh.com', phone: '081234567890',
+    address: 'Jl. Mawar 1', city: 'Bandung', state: 'Jawa Barat', postal_code: '40111', country: 'ID' },
+});
+```
+
+Data pemilik wajib dan dicatat di registri, jadi minta data asli pelanggan. Pencarian dibatasi 8 kali per menit per pengunjung.
+
+## Layanan milik pelanggan
+
+```ts
+const daftar = await toko.services.list();
+const s = await toko.services.get('vps', 645);        // + renewal_options
+if (s.actions.includes('reboot')) await toko.services.action('vps', 645, 'reboot');
+await toko.services.action('vps', 645, 'set_password', { password: 'Contoh123!Kuat' });
+await toko.orders.create({ type: 'vps', service_id: 645, period: s.renewal_options[0].period });   // perpanjang
+location.assign(await toko.services.portalLink({ type: 'vps', id: 645 }));                         // kelola lengkap
+```
+
+- `status`: `pending`, `provisioning`, `active`, `stopped`, `suspended`, `expired`, `ended`, `failed`.
+- VPS baru: pengguna `ubuntu`. Bila `vps.password_set` = `false`, minta pelanggan mengatur sandi dulu.
+- GPU: data login ada di `get()` selama mesin berjalan (`gpu.access`).
+- `portalLink` membuka portal berlogo toko Anda (DNS, berkas, konsol, Studio) tanpa masuk ulang. Berlaku 60 detik, sekali pakai, dan
+  terikat peramban yang meminta. Dari server, teruskan `clientIp` dan `clientUserAgent` pengunjung ke `createToko()`.
+
+## Webhook
+
+`service.active` dikirim sekali saat layanan baru siap dipakai, `order.paid` saat lunas. Lihat [Webhook](./webhook).
+
+---
+
 <!-- https://bangunweb.github.io/mitra-kit/profesional/chat-ai-streaming -->
 # Chat AI streaming
 
@@ -467,9 +567,10 @@ Server Anda dikabari saat ada kejadian di toko. Atur di panel: **Saluran → Web
 
 | `type` | Kapan |
 |---|---|
-| `order.paid` | Pesanan lunas, saldo sudah masuk |
+| `order.paid` | Pesanan lunas (saldo atau layanan; bedakan dengan `data.order.type`) |
 | `order.expired` | Tagihan kedaluwarsa tanpa dibayar |
 | `order.cancelled` | Tagihan dibatalkan pelanggan |
+| `service.active` | Layanan baru (VPS, domain, hosting, GPU) siap dipakai; `data.service` = keadaan layanannya |
 | `customer.created` | Pelanggan baru (website sendiri, tema bawaan, Google, atau bot) |
 | `balance.low` | Saldo < 10% dari paket terakhir (maks sekali per 24 jam per pelanggan) |
 | `webhook.test` | Tombol **Kirim uji** di panel |
@@ -671,6 +772,152 @@ Anda sendiri.
 
 ---
 
+<!-- https://bangunweb.github.io/mitra-kit/profesional/tanpa-sdk -->
+# Tanpa SDK: cURL, PHP, Python
+
+Storefront API adalah JSON biasa, jadi bisa dipakai dari bahasa apa pun: Laravel, CodeIgniter, WordPress, Python, Go, aplikasi Android.
+Dari **server** pakai kunci rahasia `sk_live_…` dan sertakan IP pengunjung. Dari **browser** pakai [SDK](./sdk).
+
+| Yang disiapkan | Dari mana |
+|---|---|
+| Alamat API | panel → **Saluran → Website sendiri**, mis. `https://namatoko.bangunweb.com/toko/v1` |
+| `X-Toko-Key` | kunci rahasia `sk_live_…` di halaman yang sama (hanya di server) |
+| `X-Client-IP` | IP pengunjung asli; wajib untuk `/auth/*` |
+| `Authorization: Bearer ct_…` | token pelanggan dari `/auth/login` atau `/auth/register` |
+
+## cURL
+
+```bash
+API=https://namatoko.bangunweb.com/toko/v1; KEY=sk_live_xxx
+
+curl -s $API/packages -H "X-Toko-Key: $KEY"          # paket saldo
+curl -s $API/services -H "X-Toko-Key: $KEY"          # VPS, domain, hosting, GPU, Studio
+
+# masuk → token pelanggan
+CT=$(curl -s $API/auth/login -H "X-Toko-Key: $KEY" -H "X-Client-IP: 203.0.113.7" -H "Content-Type: application/json" \
+  -d '{"email":"budi@contoh.com","password":"rahasia123"}' | jq -r .access_token)
+
+# pesan VPS → tagihan QRIS
+curl -s $API/me/orders -H "X-Toko-Key: $KEY" -H "Authorization: Bearer $CT" -H "Content-Type: application/json" \
+  -H "Idempotency-Key: pesanan-0001" -d '{"type":"vps","plan":"jkt-2c2g-40","period":"monthly"}' | jq '{id, total, qr: .payment.qris_png_url}'
+```
+
+## PHP
+
+```php
+<?php
+function toko(string $cara, string $jalur, ?array $isi = null, ?string $token = null, array $tambah = []): array
+{
+    $ch = curl_init(getenv('TOKO_API') . $jalur);
+    curl_setopt_array($ch, [
+        CURLOPT_CUSTOMREQUEST => $cara,
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_TIMEOUT => 45,
+        CURLOPT_HTTPHEADER => array_merge([
+            'X-Toko-Key: ' . getenv('TOKO_SECRET_KEY'),
+            'X-Client-IP: ' . $_SERVER['REMOTE_ADDR'],
+            'Content-Type: application/json',
+        ], $token ? ['Authorization: Bearer ' . $token] : [], $tambah),
+    ] + ($isi === null ? [] : [CURLOPT_POSTFIELDS => json_encode($isi)]));
+    $j = json_decode((string) curl_exec($ch), true) ?? [];
+    if (curl_getinfo($ch, CURLINFO_HTTP_CODE) >= 400 || !$j && $cara === 'GET') {
+        throw new RuntimeException($j['error']['message'] ?? 'Toko tidak bisa dihubungi.');   // aman ditampilkan
+    }
+    return $j;
+}
+
+$sesi = toko('POST', '/auth/login', ['email' => $_POST['email'], 'password' => $_POST['password']]);
+$_SESSION['ct'] = $sesi['access_token'];           // berlaku 60 menit; perbarui lewat /auth/refresh
+$_SESSION['rt'] = $sesi['refresh_token'];
+
+$o = toko('POST', '/me/orders', ['package' => 'hemat'], $_SESSION['ct'], ['Idempotency-Key: ' . bin2hex(random_bytes(16))]);
+echo '<img src="' . htmlspecialchars($o['payment']['qris_png_url'] ?? '') . '" width="280" alt="QRIS">';
+```
+
+## Python
+
+```python
+import os, uuid, requests
+
+S = requests.Session()
+S.headers.update({"X-Toko-Key": os.environ["TOKO_SECRET_KEY"], "X-Client-IP": "203.0.113.7"})
+API = os.environ["TOKO_API"]  # https://namatoko.bangunweb.com/toko/v1
+
+katalog = S.get(f"{API}/services", timeout=45).json()
+sesi = S.post(f"{API}/auth/login", json={"email": "budi@contoh.com", "password": "rahasia123"}, timeout=30).json()
+order = S.post(f"{API}/me/orders", json={"package": "hemat"}, timeout=45,
+               headers={"Authorization": f"Bearer {sesi['access_token']}", "Idempotency-Key": uuid.uuid4().hex}).json()
+print(order["total"], order["payment"]["qris_png_url"])
+```
+
+## Yang perlu diperhatikan
+
+- **Status bayar:** panggil `GET /me/orders/{id}` paling sering tiap 5 detik, atau pakai [webhook](./webhook) `order.paid`.
+- **Token pelanggan** habis tiap 60 menit. `POST /auth/refresh` mengembalikan pasangan baru; refresh token lama langsung tidak berlaku,
+  jadi simpan keduanya sekaligus.
+- **Harga** selalu dari API. Jangan menghitung atau mengirim harga sendiri.
+- **Postman / Insomnia:** impor [`openapi.yaml`](https://bangunweb.github.io/mitra-kit/openapi.yaml), semua endpoint langsung terisi.
+- `sk_live_…` yang terkirim dari browser ditolak (`secret_key_in_browser`). Buat kunci baru di panel bila sempat bocor.
+
+---
+
+<!-- https://bangunweb.github.io/mitra-kit/profesional/api-pemilik-toko -->
+# API & MCP pemilik toko
+
+Storefront API (`/toko/v1`) dipakai **website pelanggan**. Untuk urusan **Anda sebagai pemilik** (laporan penjualan, pelanggan, saldo untung,
+atur harga) pakai API akun BangunWeb. Cocok untuk dasbor sendiri, laporan otomatis ke spreadsheet, atau asisten AI.
+
+| | Storefront API | API pemilik toko |
+|---|---|---|
+| Alamat | `https://<toko>/toko/v1` | `https://bangunweb.com/api/v1/mitra` |
+| Kunci | `pk_live_…` / `sk_live_…` dari panel mitra | kunci API akun dari [bangunweb.com/akun/api](https://bangunweb.com/akun/api) |
+| Dipakai di | website pelanggan | server Anda saja, jangan di browser |
+
+## Endpoint
+
+| Metode | Jalur | Isi |
+|---|---|---|
+| GET | `/mitra/store` | alamat, status, layanan yang dijual, saldo |
+| GET | `/mitra/summary?days=30` | pesanan, omzet, untung per hari dan per jenis |
+| GET | `/mitra/orders?status=paid&page=1` | pesanan pelanggan |
+| GET | `/mitra/customers?segment=low_balance` | pelanggan dan saldonya |
+| GET, PATCH | `/mitra/customers/{id}` | detail; `{"active": false}` menonaktifkan |
+| GET | `/mitra/balance` | saldo untung, mutasi, penarikan |
+| GET, PATCH | `/mitra/pricing` | persen untung per layanan dan pemakaian AI |
+
+```bash
+curl -s "https://bangunweb.com/api/v1/mitra/summary?days=7" -H "Authorization: Bearer $BANGUNWEB_API_KEY"
+
+# untung VPS jadi 15%, yang lain tetap
+curl -s -X PATCH https://bangunweb.com/api/v1/mitra/pricing -H "Authorization: Bearer $BANGUNWEB_API_KEY" \
+  -H "Content-Type: application/json" -d '{"services":[{"type":"vps","markup_percent":15}]}'
+```
+
+Saat membuat kunci, pilih izin `mitra:read` untuk laporan saja, tambah `mitra:manage` bila perlu mengubah harga atau pelanggan.
+Penarikan saldo sengaja hanya bisa di panel. Referensi lengkap: [bangunweb.com/api/reseller](https://bangunweb.com/api/reseller#mitra).
+
+## MCP: tanya toko Anda lewat AI
+
+Server MCP yang sama dipakai Claude, Cursor, VS Code, Codex, dan Gemini CLI. Alat untuk pemilik toko diawali `mitra_`.
+
+```bash
+claude mcp add --transport http bangunweb https://bangunweb.com/api/mcp \
+  --header "Authorization: Bearer $BANGUNWEB_API_KEY"
+```
+
+Lalu tanyakan dengan bahasa biasa:
+
+```text
+Berapa omzet dan untung toko saya 7 hari terakhir, per jenis produk?
+Siapa pelanggan yang saldonya hampir habis?
+Tampilkan pesanan yang belum dibayar hari ini.
+```
+
+Perintah siap pakai `store-report` membuat laporan lengkap. Alat yang mengubah harga atau pelanggan ditandai supaya asisten meminta
+persetujuan Anda dulu.
+
+---
+
 <!-- https://bangunweb.github.io/mitra-kit/profesional/api-referensi -->
 # Referensi API
 
@@ -688,6 +935,8 @@ Alamat dasar: `https://<host-toko>/toko/v1` (host toko = `https://<domain>` atau
 | GET | `/store` | pk/sk | info toko |
 | GET | `/packages` | pk/sk | paket + nominal bebas |
 | GET | `/models` | pk/sk | model + harga (teks per 1 jt token; musik, suara, video per satuan) |
+| GET | `/services` | pk/sk | layanan + harga (VPS, domain, hosting, GPU, Studio) |
+| GET | `/services/domains?q=` | pk/sk | cek nama domain |
 | POST | `/coupons/check` | pk/sk (+ct) | cek kupon |
 | POST | `/auth/register` · `/auth/login` | pk/sk | daftar · masuk → sesi |
 | GET | `/auth/google` | — | mulai OAuth (PKCE S256) |
@@ -698,7 +947,9 @@ Alamat dasar: `https://<host-toko>/toko/v1` (host toko = `https://<domain>` atau
 | GET/PATCH | `/me` | pk + ct | profil (hanya `name`) |
 | GET | `/me/usage` | pk + ct | pemakaian |
 | GET/POST | `/me/keys` · DELETE `/me/keys/{id}` | pk + ct | kunci API |
-| GET/POST | `/me/orders` · GET/DELETE `/me/orders/{id}` | pk + ct | pesanan QRIS |
+| GET/POST | `/me/orders` · GET/DELETE `/me/orders/{id}` | pk + ct | pesanan QRIS (saldo dan layanan) |
+| GET | `/me/services` · `/me/services/{type}/{id}` | pk + ct | layanan milik pelanggan |
+| POST | `/me/services/{type}/{id}/actions` · `/me/services/link` | pk + ct | daya VPS, atur sandi · tautan portal |
 | GET | `/qris/{id}.png?exp&sig` | — | gambar QR bertanda tangan |
 
 Semua galat: `{ "error": { "code", "message", "fields?" } }`. Lihat [Kode galat](./galat).
@@ -796,6 +1047,9 @@ yang tidak dikenal seperti `internal`.
 | `origin_required` | 403 | Endpoint ini butuh header `Origin` (pk dari server) | Pakai `sk_` di server |
 | `secret_key_in_browser` | 403 | `sk_` dipakai dari browser | Buat kunci rahasia baru, pindahkan ke server |
 | `google_unavailable` | 400 | Masuk Google tidak aktif di toko | Sembunyikan tombol (`features.google_login`) |
+| `service_not_sold` | 403 | Layanan tidak dijual toko ini | Sembunyikan produknya (`services.catalog().types`) |
+| `order_rejected` | 422 | Pesanan layanan ditolak (stok habis, nama sudah dipakai, batas GPU) | Tampilkan pesan |
+| `service_unavailable` | 503 | Layanan sedang sibuk (cek domain, daya VPS) | Coba lagi sebentar |
 | `payment_unavailable` | 503 | Gerbang pembayaran gangguan | Coba lagi nanti |
 | `internal` | 500 | Gangguan server | Coba lagi; sertakan `requestId` saat lapor |
 
@@ -923,10 +1177,10 @@ otomatis); starter Next tetap tampilan lama sampai berkas `src/app` + `src/tema`
 
 ```bash
 # Next.js
-npx degit Bangunweb/toko-next#v1.2.0 /tmp/toko-baru
+npx degit Bangunweb/toko-next#v1.3.0 /tmp/toko-baru
 rm -rf src/inti && cp -r /tmp/toko-baru/src/inti src/inti
-npm install @bangunweb/toko@1.2.0
-echo 1.2.0 > .mitra-kit-version
+npm install @bangunweb/toko@1.3.0
+echo 1.3.0 > .mitra-kit-version
 ```
 
 Untuk HTML ganti folder `inti/` dengan cara yang sama.

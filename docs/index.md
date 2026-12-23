@@ -27,6 +27,14 @@ features:
     details: "@bangunweb/toko tanpa dependensi: data toko, daftar/masuk, Google, QRIS, kunci API, chat AI streaming, webhook bertanda tangan."
     link: /profesional/sdk
     linkText: Baca SDK
+  - title: Jual VPS, domain, hosting, GPU, Studio
+    details: Bukan cuma saldo AI. Pelanggan memilih, membayar QRIS, dan mengelola layanannya di website Anda. Untung per produk Anda yang atur.
+    link: /profesional/layanan
+    linkText: Cara kerjanya
+  - title: Bahasa apa pun
+    details: Storefront API berupa JSON biasa. Contoh siap salin untuk cURL, PHP, dan Python, plus openapi.yaml untuk Postman.
+    link: /profesional/tanpa-sdk
+    linkText: Tanpa SDK
   - title: Ramah agen AI
     details: AGENTS.md, llms.txt, openapi.yaml, dan mode contoh membuat Claude Code, Cursor, atau Lovable bisa mengubah tampilan tanpa merusak logika.
     link: /pemula/pakai-ai
@@ -44,7 +52,7 @@ features:
 | Cocok untuk | Vercel, Netlify, VPS, pengembang | cPanel, Netlify Drop, GitHub Pages, Cloudflare Pages, pemula |
 | Build | `npm run build` | tidak perlu |
 | Kunci toko | variabel `NEXT_PUBLIC_TOKO_*` | satu berkas `config.js` |
-| Halaman | beranda, harga, model AI, masuk/daftar (termasuk Google), lupa & atur sandi, verifikasi email, dasbor, isi saldo, tagihan QRIS, riwayat, kunci API, pemakaian, chat AI, akun | sama |
+| Halaman | beranda, harga, model AI, layanan, masuk/daftar (termasuk Google), lupa & atur sandi, verifikasi email, dasbor, isi saldo, tagihan QRIS, riwayat, layanan saya, kunci API, pemakaian, chat AI, akun | sama |
 | SEO | data toko dirender di server | dirender di browser |
 
 <div class="berdampingan">

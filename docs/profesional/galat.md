@@ -27,6 +27,9 @@ yang tidak dikenal seperti `internal`.
 | `origin_required` | 403 | Endpoint ini butuh header `Origin` (pk dari server) | Pakai `sk_` di server |
 | `secret_key_in_browser` | 403 | `sk_` dipakai dari browser | Buat kunci rahasia baru, pindahkan ke server |
 | `google_unavailable` | 400 | Masuk Google tidak aktif di toko | Sembunyikan tombol (`features.google_login`) |
+| `service_not_sold` | 403 | Layanan tidak dijual toko ini | Sembunyikan produknya (`services.catalog().types`) |
+| `order_rejected` | 422 | Pesanan layanan ditolak (stok habis, nama sudah dipakai, batas GPU) | Tampilkan pesan |
+| `service_unavailable` | 503 | Layanan sedang sibuk (cek domain, daya VPS) | Coba lagi sebentar |
 | `payment_unavailable` | 503 | Gerbang pembayaran gangguan | Coba lagi nanti |
 | `internal` | 500 | Gangguan server | Coba lagi; sertakan `requestId` saat lapor |
 

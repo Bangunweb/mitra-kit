@@ -88,10 +88,24 @@ const o = await toko.orders.create({ package: 'hemat-50', coupon: 'HEMAT10' });
 o.payment.qris_png_url;  // <img src> bertanda tangan
 const akhir = await toko.orders.waitForPayment(o.id, { onUpdate, signal, timeoutMs });
 await toko.orders.cancel(o.id);
-const { orders, hasMore } = await toko.orders.list({ limit: 20, before: lastId });
+const { orders, hasMore } = await toko.orders.list({ limit: 20, before: lastId });   // type: 'all' = termasuk layanan
 ```
 
 Lihat [Pembayaran QRIS](./pembayaran-qris).
+
+## `toko.services` — VPS, domain, hosting, GPU, Studio
+
+```ts
+await toko.services.catalog({ type: 'vps' });               // harga; tanpa type = semua yang dijual
+await toko.services.searchDomains('tokoanda');              // { name, results }
+await toko.services.list({ type: 'vps' });                  // milik pelanggan
+await toko.services.get('vps', id);                         // + renewal_options
+await toko.services.action('vps', id, 'reboot');            // yang ada di service.actions
+await toko.services.portalLink({ type: 'studio' });         // tautan masuk sekali pakai (60 detik)
+await toko.orders.create({ type: 'vps', plan, period });    // pesan; service_id = perpanjang
+```
+
+Penjelasan lengkap: [Jual layanan](./layanan).
 
 ## `toko.ai`
 

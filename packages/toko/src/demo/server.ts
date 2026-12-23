@@ -3,7 +3,17 @@
  * seluruhnya di browser (memori + localStorage `bwtoko-demo:*`). Tidak ada request jaringan sungguhan.
  * Bentuk jawaban diuji terhadap `openapi.yaml` (test/kontrak.test.ts).
  */
-import type { ApiKey, Balance, Customer, Order, SessionResponse, Usage } from '../types';
+import type {
+  ApiKey,
+  Balance,
+  Customer,
+  Order,
+  OrderableService,
+  Service,
+  ServicePrice,
+  SessionResponse,
+  Usage,
+} from '../types';
 import { acak, rupiah } from '../util';
 import {
   biaya,
@@ -19,6 +29,7 @@ import {
   demoModels,
   demoPackages,
   demoQrGambar,
+  demoServices,
   demoStore,
   TOKEN_PER_RUPIAH,
 } from './data';
@@ -81,6 +92,8 @@ interface PesananD {
   created: number;
   paid: number | null;
   idem: string | null;
+  /** Pesanan layanan (bukan saldo). */
+  svc?: { title: string; item: Service; baru: boolean };
 }
 interface PakaiD {
   uid: number;
@@ -95,6 +108,7 @@ interface StateD {
   keys: KunciD[];
   orders: PesananD[];
   usage: PakaiD[];
+  svc?: (Service & { uid: number })[];
 }
 
 /** Penyimpanan sinkron untuk state contoh. */
@@ -215,10 +229,19 @@ export function buatBackendContoh(simpan: SimpanSinkron | null): BackendContoh {
     const pending = o.status === 'pending';
     return {
       id: o.id,
+      type: o.svc?.item.type ?? 'ai_tokens',
+      title: o.svc?.title ?? null,
+      service: o.svc
+        ? {
+            type: o.svc.item.type,
+            action: o.svc.baru ? 'new' : 'renew',
+            id: o.svc.baru && !o.paid ? null : o.svc.item.id,
+          }
+        : null,
       status: o.status,
       package: o.pkg,
       tokens: o.tokens,
-      display_value: rupiah(o.value),
+      display_value: o.svc ? null : rupiah(o.value),
       price: o.price,
       fee: o.fee,
       total: o.price + o.fee,
@@ -254,7 +277,11 @@ export function buatBackendContoh(simpan: SimpanSinkron | null): BackendContoh {
         const u = s.users.find((x) => x.id === o.uid);
         if (u) {
           u.tokens += o.tokens;
-          u.purchased = true;
+          if (!o.svc) u.purchased = true;
+        }
+        if (o.svc) {
+          s.svc = (s.svc ?? []).filter((x) => x.id !== o.svc?.item.id);
+          s.svc.push({ ...o.svc.item, uid: o.uid });
         }
         ubah = true;
       }
@@ -334,6 +361,127 @@ export function buatBackendContoh(simpan: SimpanSinkron | null): BackendContoh {
     return { p, valid: true, pesan: null, price };
   };
 
+  // ---------- layanan ----------
+  const layananSaya = (s: StateD, u: PenggunaD, id: string | number): Service & { uid: number } => {
+    const x = (s.svc ?? []).find((v) => v.id === Number(id) && v.uid === u.id);
+    if (!x) throw new GalatD(404, 'not_found', 'Layanan tidak ditemukan.');
+    return x;
+  };
+  const tanpaUid = ({ uid: _u, ...x }: Service & { uid: number }): Service => x;
+
+  const pilihanPanjang = (x: Service) => {
+    const c = demoServices;
+    const isi = ({ price, fee, total }: ServicePrice) => ({ price, fee, total });
+    if (x.type === 'vps') {
+      const p = c.vps?.locations.flatMap((l) => l.plans).find((v) => v.plan === x.vps?.plan);
+      return Object.entries(p?.prices ?? {}).map(([period, h]) => ({ period, months: h.months, ...isi(h) }));
+    }
+    if (x.type === 'hosting') {
+      const p = c.hosting?.plans.find((v) => v.plan === x.hosting?.plan);
+      return Object.values(p?.prices ?? {}).map((h) => ({ months: h.months, ...isi(h) }));
+    }
+    if (x.type === 'gpu') {
+      const g = c.gpu?.cards.find((v) => v.name === x.name);
+      return Object.entries(g?.prices ?? {}).map(([j, h]) => ({ hours: Number(j), ...isi(h) }));
+    }
+    const t = c.domain?.tlds.find((v) => x.name.endsWith(`.${v.tld}`));
+    return t?.renew ? [{ years: 1, ...isi(t.renew) }] : [];
+  };
+
+  /** Pesanan layanan contoh: harga dari katalog contoh, layanan aktif begitu lunas. */
+  const pesanLayanan = (s: StateD, u: PenggunaD, type: OrderableService, b: Record<string, unknown>) => {
+    const str = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
+    const lama = b.service_id ? layananSaya(s, u, b.service_id as number) : null;
+    const c = demoServices;
+    let harga: ServicePrice | undefined | null;
+    let title = '';
+    let name = str(b.name);
+    let hari = 365;
+    let rinci: Partial<Service> = {};
+    if (type === 'vps') {
+      const plan = lama?.vps?.plan ?? str(b.plan);
+      const l = c.vps?.locations.find((x) => x.plans.some((p) => p.plan === plan));
+      const p = l?.plans.find((x) => x.plan === plan);
+      harga = p?.prices[str(b.period) || 'monthly'];
+      hari = (harga?.months ?? 1) * 30;
+      name ||= 'server-contoh';
+      title = `VPS ${l?.name} ${p?.cpu} vCPU / ${p?.ram}`;
+      rinci = {
+        actions: ['stop', 'reboot', 'set_password'],
+        vps: {
+          ip: '203.0.113.10',
+          location: l?.id,
+          location_name: l?.name,
+          os: 'Ubuntu 24.04',
+          plan,
+          cpu: p?.cpu,
+          ram: p?.ram,
+          disk_gb: p?.disk_gb,
+          username: 'ubuntu',
+          password_set: false,
+        },
+      };
+    } else if (type === 'hosting') {
+      const p = c.hosting?.plans.find((x) => x.plan === (lama?.hosting?.plan ?? str(b.plan)));
+      harga = p?.prices[String(b.months ?? 1)];
+      hari = (harga?.months ?? 1) * 30;
+      if (!lama) cekIsian({ name: /^[a-z0-9-]{3,40}$/.test(name) ? null : 'Nama 3-40 huruf kecil atau angka.' });
+      title = p?.name ?? '';
+      rinci = {
+        hosting: {
+          host: `${name}.contoh.invalid`,
+          url: `https://${name}.contoh.invalid`,
+          plan: p?.plan,
+          disk_gb: p?.disk_gb,
+        },
+      };
+    } else if (type === 'domain') {
+      name = lama?.name ?? str(b.domain).toLowerCase();
+      const t = c.domain?.tlds.find(
+        (x) => name.endsWith(`.${x.tld}`) && !name.slice(0, -x.tld.length - 1).includes('.'),
+      );
+      if (!lama) {
+        const r = (b.registrant ?? {}) as Record<string, string>;
+        const wajib = ['first_name', 'last_name', 'email', 'phone', 'address', 'city', 'state', 'postal_code'];
+        cekIsian(Object.fromEntries(wajib.map((k) => [`registrant.${k}`, r[k]?.trim() ? null : 'Wajib diisi.'])));
+      }
+      harga = lama ? t?.renew : t?.register;
+      title = `Domain ${name}`;
+      rinci = { domain: { domain: name, registered_at: iso(Date.now()) } };
+    } else {
+      const g = c.gpu?.cards.find((x) => x.gpu === str(b.gpu) || x.name === lama?.name);
+      harga = g?.prices[String(b.hours)];
+      hari = Number(b.hours) / 24;
+      name = g?.name ?? '';
+      title = `Sewa GPU ${name} ${b.hours} jam`;
+      rinci = {
+        gpu: {
+          vram_gb: g?.vram_gb,
+          count: 1,
+          template: str(b.template) || 'kosong',
+          hours: Number(b.hours),
+          started_at: iso(Date.now()),
+          access: { host: '203.0.113.20', port: 2222, username: 'root', password: 'contoh', web_url: null },
+        },
+      };
+    }
+    if (!harga) throw new GalatD(422, 'order_rejected', 'Pilihan ini tidak tersedia.');
+    const item: Service = {
+      type,
+      id: lama?.id ?? idBaru(s),
+      name: lama?.name ?? name,
+      status: 'active',
+      state: 'active',
+      renewable: true,
+      actions: [],
+      created_at: iso(Date.now()),
+      ...rinci,
+      ...(lama ? tanpaUid(lama) : {}),
+      expires_at: iso((lama?.expires_at ? Date.parse(lama.expires_at) : Date.now()) + hari * 86_400_000),
+    };
+    return { harga, svc: { title: lama ? `Perpanjang ${title}` : title, item, baru: !lama } };
+  };
+
   // ---------- rute ----------
   async function tangani(
     method: string,
@@ -358,6 +506,36 @@ export function buatBackendContoh(simpan: SimpanSinkron | null): BackendContoh {
         const kind = q.get('kind');
         return json(200, { models: kind ? demoModels.filter((x) => x.kind === kind) : demoModels });
       }
+      case 'GET /services': {
+        const type = q.get('type') as keyof typeof demoServices | null;
+        if (!type) return json(200, demoServices);
+        const { currency, payment_fee_percent, types, portal_url } = demoServices;
+        return json(200, { currency, payment_fee_percent, types, portal_url, [type]: demoServices[type] });
+      }
+      case 'GET /services/domains': {
+        const [nama = '', ...akhir] = str(q.get('q')).toLowerCase().split('.');
+        cekIsian({ q: nama.replace(/[^a-z0-9-]/g, '').length < 3 ? 'Isi nama domain minimal 3 huruf.' : null });
+        const results = (demoServices.domain?.tlds ?? [])
+          .map((x) => ({
+            domain: `${nama}.${x.tld}`,
+            tld: x.tld,
+            available: nama !== 'google',
+            register: x.register,
+            renew: x.renew,
+          }))
+          .sort((a) => (a.tld === akhir.join('.') ? -1 : 0));
+        return json(200, { name: nama, results });
+      }
+      case 'GET /me/services': {
+        const u = wajibMasuk(s, h);
+        const type = q.get('type');
+        return json(200, {
+          services: (s.svc ?? []).filter((x) => x.uid === u.id && (!type || x.type === type)).map(tanpaUid),
+        });
+      }
+      case 'POST /me/services/link':
+        wajibMasuk(s, h);
+        throw new GalatD(403, 'service_not_sold', 'Portal tidak tersedia di mode contoh.');
       case 'POST /coupons/check': {
         const code = str(b.code);
         const pkg = str(b.package);
@@ -559,7 +737,12 @@ export function buatBackendContoh(simpan: SimpanSinkron | null): BackendContoh {
         const u = wajibMasuk(s, h);
         const limit = Math.min(100, Math.max(1, Number(q.get('limit')) || 20));
         const before = Number(q.get('before')) || Number.POSITIVE_INFINITY;
-        const semua = s.orders.filter((o) => o.uid === u.id && o.id < before).sort((a, c) => c.id - a.id);
+        const type = q.get('type') ?? 'ai_tokens';
+        const semua = s.orders
+          .filter(
+            (o) => o.uid === u.id && o.id < before && (type === 'all' || type === (o.svc?.item.type ?? 'ai_tokens')),
+          )
+          .sort((a, c) => c.id - a.id);
         return json(200, { orders: semua.slice(0, limit).map(bentukPesanan), has_more: semua.length > limit });
       }
       case 'POST /me/orders': {
@@ -574,7 +757,25 @@ export function buatBackendContoh(simpan: SimpanSinkron | null): BackendContoh {
         const amount = b.amount === undefined || b.amount === null ? null : Number(b.amount);
         const kupon = str(b.coupon) || null;
         let o: PesananD;
-        if (pkg) {
+        const jenis = str(b.type);
+        if (jenis && jenis !== 'ai_tokens') {
+          const { harga, svc } = pesanLayanan(s, u, jenis as OrderableService, b);
+          o = {
+            id: idBaru(s),
+            uid: u.id,
+            pkg: null,
+            tokens: 0,
+            value: 0,
+            price: harga.price,
+            fee: harga.fee,
+            coupon: null,
+            status: 'pending',
+            created: Date.now(),
+            paid: null,
+            idem,
+            svc,
+          };
+        } else if (pkg) {
           const k = hitungKupon(kupon ?? undefined, pkg);
           if (!k.p)
             throw new GalatD(422, 'invalid_request', 'Paket tidak ditemukan.', { package: 'Paket tidak ditemukan.' });
@@ -648,6 +849,23 @@ export function buatBackendContoh(simpan: SimpanSinkron | null): BackendContoh {
       o.status = 'cancelled';
       tulis(s);
       return json(204, null);
+    }
+    m = /^(GET|POST) \/me\/services\/(\w+)\/(\d+)(\/actions)?$/.exec(rute);
+    if (m) {
+      const x = layananSaya(s, wajibMasuk(s, h), m[3] ?? 0);
+      if (m[1] === 'GET' && !m[4]) return json(200, { ...tanpaUid(x), renewal_options: pilihanPanjang(x) });
+      const a = str(b.action);
+      if (!x.actions.includes(a as never))
+        throw new GalatD(409, 'conflict', 'Tindakan ini tidak bisa dilakukan sekarang.');
+      if (a === 'set_password') {
+        cekIsian({ password: str(b.password).length < 10 ? 'Sandi minimal 10 karakter.' : null });
+        if (x.vps) x.vps.password_set = true;
+      } else {
+        x.status = x.state = a === 'stop' ? 'stopped' : 'active';
+        x.actions = a === 'stop' ? ['start', 'set_password'] : ['stop', 'reboot', 'set_password'];
+      }
+      tulis(s);
+      return json(200, tanpaUid(x));
     }
     m = /^DELETE \/me\/keys\/(\d+)$/.exec(rute);
     if (m) {

@@ -23,6 +23,8 @@ export interface Permintaan {
   token?: string;
   header?: Record<string, string>;
   signal?: AbortSignal;
+  /** Batas waktu khusus permintaan ini (ms). */
+  timeoutMs?: number;
 }
 
 export interface Jawaban<T> {
@@ -154,9 +156,9 @@ const tunggu = (ms: number, signal?: AbortSignal) =>
  */
 export async function panggil<T>(ctx: KonteksHttp, p: Permintaan): Promise<Jawaban<T>> {
   const ulang = p.method === 'GET' ? Math.max(0, ctx.retries ?? 1) : 0;
-  if (ulang === 0) return panggilSekali<T>(ctx, p, ctx.timeoutMs);
+  if (ulang === 0) return panggilSekali<T>(ctx, p, p.timeoutMs ?? ctx.timeoutMs);
   const mulai = Date.now();
-  const anggaran = ctx.timeoutMs;
+  const anggaran = p.timeoutMs ?? ctx.timeoutMs;
   for (let ke = 0; ; ke++) {
     const sisa = anggaran > 0 ? anggaran - (Date.now() - mulai) : 0;
     const batas = anggaran <= 0 ? 0 : ke < ulang ? Math.min(Math.ceil(anggaran * PORSI_PERTAMA), sisa) : sisa;

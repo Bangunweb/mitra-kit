@@ -14,6 +14,8 @@ Alamat dasar: `https://<host-toko>/toko/v1` (host toko = `https://<domain>` atau
 | GET | `/store` | pk/sk | info toko |
 | GET | `/packages` | pk/sk | paket + nominal bebas |
 | GET | `/models` | pk/sk | model + harga (teks per 1 jt token; musik, suara, video per satuan) |
+| GET | `/services` | pk/sk | layanan + harga (VPS, domain, hosting, GPU, Studio) |
+| GET | `/services/domains?q=` | pk/sk | cek nama domain |
 | POST | `/coupons/check` | pk/sk (+ct) | cek kupon |
 | POST | `/auth/register` · `/auth/login` | pk/sk | daftar · masuk → sesi |
 | GET | `/auth/google` | — | mulai OAuth (PKCE S256) |
@@ -24,7 +26,9 @@ Alamat dasar: `https://<host-toko>/toko/v1` (host toko = `https://<domain>` atau
 | GET/PATCH | `/me` | pk + ct | profil (hanya `name`) |
 | GET | `/me/usage` | pk + ct | pemakaian |
 | GET/POST | `/me/keys` · DELETE `/me/keys/{id}` | pk + ct | kunci API |
-| GET/POST | `/me/orders` · GET/DELETE `/me/orders/{id}` | pk + ct | pesanan QRIS |
+| GET/POST | `/me/orders` · GET/DELETE `/me/orders/{id}` | pk + ct | pesanan QRIS (saldo dan layanan) |
+| GET | `/me/services` · `/me/services/{type}/{id}` | pk + ct | layanan milik pelanggan |
+| POST | `/me/services/{type}/{id}/actions` · `/me/services/link` | pk + ct | daya VPS, atur sandi · tautan portal |
 | GET | `/qris/{id}.png?exp&sig` | — | gambar QR bertanda tangan |
 
 Semua galat: `{ "error": { "code", "message", "fields?" } }`. Lihat [Kode galat](./galat).

@@ -9,9 +9,10 @@ Server Anda dikabari saat ada kejadian di toko. Atur di panel: **Saluran → Web
 
 | `type` | Kapan |
 |---|---|
-| `order.paid` | Pesanan lunas, saldo sudah masuk |
+| `order.paid` | Pesanan lunas (saldo atau layanan; bedakan dengan `data.order.type`) |
 | `order.expired` | Tagihan kedaluwarsa tanpa dibayar |
 | `order.cancelled` | Tagihan dibatalkan pelanggan |
+| `service.active` | Layanan baru (VPS, domain, hosting, GPU) siap dipakai; `data.service` = keadaan layanannya |
 | `customer.created` | Pelanggan baru (website sendiri, tema bawaan, Google, atau bot) |
 | `balance.low` | Saldo < 10% dari paket terakhir (maks sekali per 24 jam per pelanggan) |
 | `webhook.test` | Tombol **Kirim uji** di panel |

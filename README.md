@@ -68,8 +68,8 @@ mendesain dan untuk agen AI.
 
 ## Halaman di kedua template
 
-Beranda · Harga (kupon, nominal bebas) · Model AI · Masuk (email + Google) · Daftar (undangan `?ref=`, sumber `?dari=`) ·
-Lupa & atur sandi · Verifikasi email · **Dasbor**: ringkasan saldo, isi saldo, tagihan QRIS langsung, riwayat, kunci API,
+Beranda · Harga (kupon, nominal bebas) · Model AI · **Layanan (VPS, domain, hosting, GPU, AI Studio)** · Masuk (email + Google) · Daftar (undangan `?ref=`, sumber `?dari=`) ·
+Lupa & atur sandi · Verifikasi email · **Dasbor**: ringkasan saldo, isi saldo, tagihan QRIS langsung, riwayat, layanan saya, kunci API,
 pemakaian, Chat AI streaming, akun. Responsif HP ke desktop, mode gelap mengikuti sistem, tanpa nama platform di
 halaman pelanggan (white-label).
 
@@ -83,6 +83,18 @@ halaman pelanggan (white-label).
 <td><img src="docs/public/gambar/nyata-harga-pc.png" alt="Halaman harga"></td>
 </tr>
 </table>
+
+## Jual lebih dari saldo AI
+
+```ts
+const { vps } = await toko.services.catalog();                                   // harga toko Anda, sudah termasuk untung
+await toko.orders.create({ type: 'vps', plan: vps.locations[0].plans[0].plan });  // tagihan QRIS
+await toko.services.list();                                                      // status, IP, masa aktif
+```
+
+VPS, domain, hosting, GPU, dan AI Studio memakai alur bayar yang sama. [Panduan layanan](https://bangunweb.github.io/mitra-kit/profesional/layanan) ·
+Bukan JavaScript? [cURL, PHP, Python](https://bangunweb.github.io/mitra-kit/profesional/tanpa-sdk) ·
+Laporan penjualan lewat [API & MCP pemilik toko](https://bangunweb.github.io/mitra-kit/profesional/api-pemilik-toko)
 
 ## Keamanan singkat
 

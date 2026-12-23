@@ -1,4 +1,4 @@
-import type { Model, Package, Store } from '../types';
+import type { Model, Package, ServiceCatalog, ServicePrice, Store } from '../types';
 import { rupiah } from '../util';
 
 /** Alamat palsu mode contoh (`.invalid` tidak pernah bisa di-resolve, jadi tak ada request keluar). */
@@ -31,7 +31,7 @@ export const demoStore: Store = {
     telegram_url: null,
     telegram_bot: null,
   },
-  features: { google_login: true, custom_amount: true, coupons: true, referral: true },
+  features: { google_login: true, custom_amount: true, coupons: true, referral: true, service_orders: true },
   balance_unit: 'rupiah',
   payment_fee_percent: DEMO_BIAYA_PERSEN,
 };
@@ -64,6 +64,92 @@ export const demoPackages: Package[] = [
   paket('pro-100', 'Paket Pro', 100_000, 15, null),
   paket('bisnis-250', 'Paket Bisnis', 250_000, 20, 'Paling hemat'),
 ];
+
+const hg = (price: number, x: Partial<ServicePrice> = {}): ServicePrice => ({
+  price,
+  fee: biaya(price),
+  total: price + biaya(price),
+  ...x,
+});
+const vps = (plan: string, cpu: number, gb: number, disk_gb: number, b: number, popular = false) => ({
+  plan,
+  cpu,
+  ram: `${gb} GB`,
+  disk_gb,
+  traffic: '1 TB',
+  popular,
+  available: true,
+  prices: Object.fromEntries(
+    (
+      [
+        ['monthly', 1, 1],
+        ['quarterly', 3, 2.9],
+        ['yearly', 12, 11],
+      ] as const
+    ).map(([p, months, x]) => [p, hg(Math.round((b * x) / 1000) * 1000, { months, available: true })]),
+  ),
+});
+const hosting = (plan: string, name: string, description: string, disk_gb: number, b: number, features: string[]) => ({
+  plan,
+  name,
+  description,
+  disk_gb,
+  features,
+  prices: Object.fromEntries([1, 3, 6, 12].map((n) => [n, hg(b * n, { months: n })])),
+});
+const tld = (t: string, a: number, b: number) => ({ tld: t, register: hg(a), renew: hg(b), popular: true });
+
+/** Katalog layanan contoh. */
+export const demoServices: ServiceCatalog = {
+  currency: 'IDR',
+  payment_fee_percent: DEMO_BIAYA_PERSEN,
+  types: ['vps', 'domain', 'hosting', 'gpu', 'studio'],
+  portal_url: null,
+  vps: {
+    locations: [
+      {
+        id: 'ap-jakarta',
+        name: 'Jakarta',
+        plans: [vps('jkt-2-2', 2, 2, 40, 95_000), vps('jkt-2-4', 2, 4, 60, 165_000, true)],
+      },
+      { id: 'ap-singapore', name: 'Singapura', plans: [vps('sgp-2-4', 2, 4, 60, 175_000)] },
+    ],
+  },
+  domain: {
+    max_years: 5,
+    tlds: [tld('com', 185_000, 260_000), tld('id', 250_000, 250_000), tld('my.id', 15_000, 32_000)],
+  },
+  hosting: {
+    plans: [
+      hosting('web', 'Hosting Web', 'Website statis dan PHP', 2, 11_000, ['SSL gratis', 'Database MySQL']),
+      hosting('pro', 'Hosting Pro', 'Website dan aplikasi Node.js', 5, 29_000, ['Semua fitur Web', 'Aplikasi Node.js']),
+    ],
+  },
+  gpu: {
+    max_hours: 720,
+    cards: [
+      {
+        gpu: 'rtx-4090',
+        name: 'RTX 4090',
+        vram_gb: 24,
+        count: 1,
+        popular: true,
+        prices: { 1: hg(10_000), 4: hg(31_000), 24: hg(170_000) },
+      },
+    ],
+    templates: [
+      { template: 'kosong', name: 'Server kosong', description: 'SSH root', min_vram_gb: 0 },
+      { template: 'gambar', name: 'Gambar AI', description: 'ComfyUI', min_vram_gb: 12 },
+    ],
+  },
+  studio: {
+    billing: 'balance',
+    tools: [
+      { tool: 'gambar', name: 'Gambar AI', description: 'Foto produk dan poster', from_price: 150 },
+      { tool: 'suara', name: 'Suara AI', description: 'Narasi dan sulih suara', from_price: 650 },
+    ],
+  },
+};
 
 export const demoCustomAmount = { min: 5_000, max: 5_000_000, step: 1_000 };
 
