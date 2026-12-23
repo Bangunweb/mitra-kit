@@ -83,6 +83,7 @@ Situs.halaman('dasbor-chat', async (ctx, isi) => {
   const form = h('form', { class: 'chat-kirim' }, masukan, tombolKirim);
 
   let henti = null;
+  let dihapus = false; // percakapan dihapus selagi jawaban mengalir: jangan disimpan lagi
   let apiKey = null;
 
   function gelembung(m) {
@@ -151,6 +152,7 @@ Situs.halaman('dasbor-chat', async (ctx, isi) => {
   });
 
   tombolHapus.addEventListener('click', () => {
+    dihapus = true;
     if (henti) henti.abort();
     log = [];
     simpan();
@@ -174,6 +176,7 @@ Situs.halaman('dasbor-chat', async (ctx, isi) => {
     logEl.scrollTop = logEl.scrollHeight;
 
     henti = new AbortController();
+    dihapus = false;
     aturKirim(true);
     let jawab = '';
     const kirimSekali = async () => {
@@ -222,6 +225,7 @@ Situs.halaman('dasbor-chat', async (ctx, isi) => {
       }
     } finally {
       henti = null;
+      if (dihapus) log = [];
       aturKirim(false);
       simpan();
       md.classList.remove('kursor');

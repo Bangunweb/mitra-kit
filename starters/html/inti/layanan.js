@@ -60,8 +60,10 @@
       daftar.findIndex((x) => x.awal),
     );
     let pilih = daftar[awal];
-    // Satu kunci per dialog: klik dobel atau ulang sesudah jaringan putus tidak membuat tagihan ganda.
-    let kunci = `ly_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 12)}`;
+    // Satu kunci per isi pesanan: klik dobel, jaringan putus, atau server sibuk tidak membuat tagihan ganda;
+    // pilihan yang berubah memakai kunci baru supaya tidak dijawab tagihan lama.
+    const kunciBaru = () => `ly_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 12)}`;
+    let kunci = { isi: '', id: '' };
     const pesan = Komponen.kotakPesan();
     const rincian = h('div', { class: 'rincian' });
     const baris = (a, b, kuat) =>
@@ -87,12 +89,16 @@
             pesan.tampil();
             const pulih = Situs.sibuk(tombol);
             try {
-              const o = await ctx.toko.orders.create({ ...opsi.ambil(), ...pilih.kirim, idempotencyKey: kunci });
+              const pesanan = { ...opsi.ambil(), ...pilih.kirim };
+              const isi = JSON.stringify(pesanan);
+              if (kunci.isi !== isi) kunci = { isi, id: kunciBaru() };
+              const o = await ctx.toko.orders.create({ ...pesanan, idempotencyKey: kunci.id });
               location.assign(Situs.tautan(`dasbor/tagihan/?id=${o.id}`));
             } catch (err) {
               pulih();
-              // Server sudah menjawab: percobaan berikutnya memakai isian baru, jadi kunci baru.
-              if (err?.status) kunci = `${kunci.slice(0, 40)}_${Math.random().toString(36).slice(2, 8)}`;
+              // Ditolak pasti (4xx) → kunci baru. 408/409/429/5xx = belum tentu gagal → kunci tetap.
+              const s = err?.status || 0;
+              if (s >= 400 && s < 500 && ![408, 409, 429].includes(s)) kunci = { isi: '', id: '' };
               if (err?.code === 'email_unverified') {
                 location.assign(Situs.tautan(`verifikasi/?ke=${encodeURIComponent(Situs.jalurSekarang())}`));
                 return;

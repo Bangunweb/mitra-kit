@@ -621,6 +621,23 @@ export interface webhooks {
         patch?: never;
         trace?: never;
     };
+    "service.active": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Layanan baru (VPS, domain, hosting, GPU) siap dipakai */
+        post: operations["webhookServiceActive"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "order.expired": {
         parameters: {
             query?: never;
@@ -769,7 +786,7 @@ export interface components {
              */
             services_url?: string | null;
             /** @description layanan yang dinyalakan mitra di panel */
-            services?: ("vps" | "domain" | "hosting" | "studio")[];
+            services?: ("vps" | "domain" | "hosting" | "gpu" | "studio")[];
             /**
              * @description satuan saldo yang dipilih mitra untuk ditampilkan
              * @enum {string}
@@ -2504,6 +2521,28 @@ export interface operations {
         };
     };
     webhookOrderPaid: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["WebhookEvent"];
+            };
+        };
+        responses: {
+            /** @description Diterima */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    webhookServiceActive: {
         parameters: {
             query?: never;
             header?: never;

@@ -643,7 +643,11 @@ app.listen(8787);
 
 ```php [PHP]
 <?php
-$rahasia = getenv('WEBHOOK_SECRET'); // whsec_…
+$rahasia = getenv('WEBHOOK_SECRET') ?: ''; // whsec_…
+if ($rahasia === '') { // tanpa rahasia, siapa pun bisa memalsukan tanda tangan
+    http_response_code(500);
+    exit('WEBHOOK_SECRET belum diatur');
+}
 $mentah = file_get_contents('php://input');
 $header = $_SERVER['HTTP_BW_SIGNATURE'] ?? '';
 
@@ -806,6 +810,15 @@ curl -s $API/me/orders -H "X-Toko-Key: $KEY" -H "Authorization: Bearer $CT" -H "
 
 ```php
 <?php
+session_start();
+
+/** IP pengunjung. Di belakang Cloudflare, REMOTE_ADDR adalah IP Cloudflare: pakai CF-Connecting-IP. */
+function ipPengunjung(): string
+{
+    // Hapus bagian CF bila website Anda TIDAK di belakang Cloudflare (header itu bisa dipalsukan).
+    return $_SERVER['HTTP_CF_CONNECTING_IP'] ?? $_SERVER['REMOTE_ADDR'];
+}
+
 function toko(string $cara, string $jalur, ?array $isi = null, ?string $token = null, array $tambah = []): array
 {
     $ch = curl_init(getenv('TOKO_API') . $jalur);
@@ -815,22 +828,29 @@ function toko(string $cara, string $jalur, ?array $isi = null, ?string $token = 
         CURLOPT_TIMEOUT => 45,
         CURLOPT_HTTPHEADER => array_merge([
             'X-Toko-Key: ' . getenv('TOKO_SECRET_KEY'),
-            'X-Client-IP: ' . $_SERVER['REMOTE_ADDR'],
+            'X-Client-IP: ' . ipPengunjung(),
+            'X-Client-User-Agent: ' . substr($_SERVER['HTTP_USER_AGENT'] ?? '', 0, 300),   // untuk tautan portal layanan
             'Content-Type: application/json',
         ], $token ? ['Authorization: Bearer ' . $token] : [], $tambah),
     ] + ($isi === null ? [] : [CURLOPT_POSTFIELDS => json_encode($isi)]));
-    $j = json_decode((string) curl_exec($ch), true) ?? [];
-    if (curl_getinfo($ch, CURLINFO_HTTP_CODE) >= 400 || !$j && $cara === 'GET') {
+    $isiJawaban = curl_exec($ch);                      // false = jaringan putus / waktu habis
+    $kode = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    $j = json_decode((string) $isiJawaban, true) ?? [];
+    if ($isiJawaban === false || $kode < 200 || $kode >= 300) {
         throw new RuntimeException($j['error']['message'] ?? 'Toko tidak bisa dihubungi.');   // aman ditampilkan
     }
     return $j;
 }
 
 $sesi = toko('POST', '/auth/login', ['email' => $_POST['email'], 'password' => $_POST['password']]);
+session_regenerate_id(true);
 $_SESSION['ct'] = $sesi['access_token'];           // berlaku 60 menit; perbarui lewat /auth/refresh
 $_SESSION['rt'] = $sesi['refresh_token'];
 
-$o = toko('POST', '/me/orders', ['package' => 'hemat'], $_SESSION['ct'], ['Idempotency-Key: ' . bin2hex(random_bytes(16))]);
+// Satu kunci per pesanan. Simpan sampai berhasil: bila jaringan putus, kirim ulang dengan kunci yang SAMA supaya tidak ada tagihan ganda.
+$_SESSION['kunci_pesan'] ??= bin2hex(random_bytes(16));
+$o = toko('POST', '/me/orders', ['package' => 'hemat'], $_SESSION['ct'], ['Idempotency-Key: ' . $_SESSION['kunci_pesan']]);
+unset($_SESSION['kunci_pesan']);
 echo '<img src="' . htmlspecialchars($o['payment']['qris_png_url'] ?? '') . '" width="280" alt="QRIS">';
 ```
 
@@ -855,6 +875,7 @@ print(order["total"], order["payment"]["qris_png_url"])
 - **Status bayar:** panggil `GET /me/orders/{id}` paling sering tiap 5 detik, atau pakai [webhook](./webhook) `order.paid`.
 - **Token pelanggan** habis tiap 60 menit. `POST /auth/refresh` mengembalikan pasangan baru; refresh token lama langsung tidak berlaku,
   jadi simpan keduanya sekaligus.
+- **Idempotency-Key** terikat isi pesanan: kunci sama + isi sama = pesanan yang sama; isi berbeda ditolak `422`; masih diproses = `409`, ulangi sebentar lagi.
 - **Harga** selalu dari API. Jangan menghitung atau mengirim harga sendiri.
 - **Postman / Insomnia:** impor [`openapi.yaml`](https://bangunweb.github.io/mitra-kit/openapi.yaml), semua endpoint langsung terisi.
 - `sk_live_…` yang terkirim dari browser ditolak (`secret_key_in_browser`). Buat kunci baru di panel bila sempat bocor.

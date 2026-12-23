@@ -3,10 +3,14 @@ Situs.halaman('verifikasi', async (ctx, isi) => {
   const { h, t, tautan, ganti } = Situs;
   const { toko, param } = ctx;
   const kodeUrl = (param.get('code') || '').replace(/\D/g, '').slice(0, 6);
+  // Tujuan sesudah terverifikasi (?ke=, mis. paket yang dipilih sebelum mendaftar).
+  const tujuan = Situs.jalurAman(param.get('ke'), 'dasbor/');
 
   if (!toko.auth.isLoggedIn()) {
-    const ke = `verifikasi/${kodeUrl ? `?code=${kodeUrl}` : ''}`;
-    location.replace(tautan(`masuk/?ke=${encodeURIComponent(ke)}`));
+    const q = new URLSearchParams();
+    if (kodeUrl) q.set('code', kodeUrl);
+    if (tujuan !== 'dasbor/') q.set('ke', tujuan);
+    location.replace(tautan(`masuk/?ke=${encodeURIComponent(`verifikasi/${q.size ? `?${q}` : ''}`)}`));
     return;
   }
   const pelanggan = toko.auth.session()?.customer;
@@ -26,7 +30,7 @@ Situs.halaman('verifikasi', async (ctx, isi) => {
           'a',
           {
             class: 'tombol tombol-utama tombol-besar tombol-penuh',
-            href: tautan('dasbor/'),
+            href: tautan(tujuan),
             style: { marginTop: '20px' },
           },
           t('nav.dasbor'),
@@ -88,7 +92,7 @@ Situs.halaman('verifikasi', async (ctx, isi) => {
       jeda(60);
     } catch (err) {
       if (err.code === 'already_verified') {
-        location.replace(tautan('dasbor/'));
+        location.replace(tautan(tujuan));
         return;
       }
       pesan.tampil('galat', Galat.pesan(err));
@@ -115,12 +119,12 @@ Situs.halaman('verifikasi', async (ctx, isi) => {
         try {
           await toko.auth.verifyEmail(kode.input.value);
           Situs.toast(t('verifikasi.berhasil'));
-          location.replace(tautan('dasbor/'));
+          location.replace(tautan(tujuan));
         } catch (err) {
           pulih();
           mengirim = false;
           if (err.code === 'already_verified') {
-            location.replace(tautan('dasbor/'));
+            location.replace(tautan(tujuan));
             return;
           }
           const galatKode = Galat.perIsian(err).code;

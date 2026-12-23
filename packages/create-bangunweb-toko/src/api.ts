@@ -164,7 +164,7 @@ export class MitraKitApi {
           jeda += 2000;
           continue;
         }
-        if (e.jaringan && ++gagalBeruntun < 5) continue;
+        if ((e.jaringan || (e.status ?? 0) >= 500) && ++gagalBeruntun < 5) continue;
         throw e;
       }
     }

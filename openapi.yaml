@@ -898,6 +898,16 @@ webhooks:
             schema: { $ref: '#/components/schemas/WebhookEvent' }
       responses:
         '200': { description: Diterima }
+  service.active:
+    post:
+      operationId: webhookServiceActive
+      summary: Layanan baru (VPS, domain, hosting, GPU) siap dipakai
+      requestBody:
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/WebhookEvent' }
+      responses:
+        '200': { description: Diterima }
   order.expired:
     post:
       operationId: webhookOrderExpired
@@ -1049,7 +1059,7 @@ components:
         services_url: { type: [string, 'null'], format: uri, description: 'halaman Layanan toko (VPS, domain, hosting, AI Studio) di alamat toko; null bila tidak dijual' }
         services:
           type: array
-          items: { type: string, enum: [vps, domain, hosting, studio] }
+          items: { type: string, enum: [vps, domain, hosting, gpu, studio] }
           description: layanan yang dinyalakan mitra di panel
         balance_unit:
           type: string

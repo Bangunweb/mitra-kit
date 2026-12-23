@@ -50,6 +50,11 @@ Situs.halaman('dasbor-tagihan', async (ctx, isi) => {
     clearInterval(pewaktu);
   });
 
+  // Tombol Kembali di HP memulihkan halaman beku (pemantauan sudah berhenti): muat ulang.
+  window.addEventListener('pageshow', (e) => {
+    if (e.persisted) location.reload();
+  });
+
   let pesanan;
   try {
     pesanan = await toko.orders.get(id);
@@ -255,12 +260,12 @@ Situs.halaman('dasbor-tagihan', async (ctx, isi) => {
     // Hitung mundur sampai kedaluwarsa.
     const akhir = o.expires_at ? new Date(o.expires_at).getTime() : 0;
     const qrAkhir = p.qris_expires_at ? new Date(p.qris_expires_at).getTime() : 0;
-    let segarkanQr = false;
+    let cobaLagi = qrAkhir + 2000;
     const detak = () => {
       if (akhir) sisa.textContent = Format.hitungMundur(akhir - Date.now());
-      // QR diperbarui server sesudah qris_expires_at: ambil ulang pesanan sekali.
-      if (qrAkhir && !segarkanQr && Date.now() > qrAkhir + 2000 && Date.now() < akhir) {
-        segarkanQr = true;
+      // QR diperbarui server sesudah qris_expires_at. Gagal atau belum berganti (jam perangkat lebih cepat): ulangi tiap 10 detik.
+      if (qrAkhir && Date.now() > cobaLagi && Date.now() < akhir) {
+        cobaLagi = Date.now() + 10_000;
         toko.orders
           .get(o.id)
           .then((baru) => {
@@ -293,6 +298,7 @@ Situs.halaman('dasbor-tagihan', async (ctx, isi) => {
   tampilMenunggu(pesanan);
   try {
     const r = await Bayar.pantau(toko, pesanan, { signal: henti.signal });
+    if (r.pesanan.status === 'paid') ctx.segarkanSaldo?.();
     hasil(r.pesanan, r.pelanggan);
   } catch (e) {
     if (e?.name === 'AbortError' || henti.signal.aborted) return;

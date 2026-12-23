@@ -288,6 +288,7 @@ describe('MitraKitApi.tungguPersetujuan', () => {
       if (n === 1) return new Response('{"message":"Too Many Attempts."}', { status: 429 });
       if (n === 2) throw new TypeError('putus');
       if (n === 3) return new Response('{"status":"pending"}', { status: 200 });
+      if (n === 4) return new Response('Bad Gateway', { status: 502 });
       return new Response('{"status":"ok","access_token":"tk"}', { status: 200 });
     }) as typeof fetch;
     const api = new MitraKitApi('https://x.test/api/mitra-kit/v1', f);
@@ -295,7 +296,7 @@ describe('MitraKitApi.tungguPersetujuan', () => {
       jeda.push(ms);
     });
     expect(r.token).toBe('tk');
-    expect(jeda).toEqual([3000, 5000, 5000, 5000]);
+    expect(jeda).toEqual([3000, 5000, 5000, 5000, 5000]);
   });
 
   it('kedaluwarsa (410) dan batas waktu lokal', async () => {

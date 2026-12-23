@@ -80,6 +80,17 @@ describe('waitForPayment', () => {
     expect(updates).toEqual(['pending', 'pending', 'paid']);
   });
 
+  it('4xx tanpa badan JSON (mis. 404 HTML) mengakhiri pemantauan', async () => {
+    const { srv, toko } = siapkan();
+    let n = 0;
+    srv.on('GET', '/me/orders/5', () => {
+      n++;
+      return { status: 404, raw: '<html>tidak ada</html>' };
+    });
+    await expect(toko.orders.waitForPayment(5, { intervalMs: 1_000 })).rejects.toMatchObject({ status: 404 });
+    expect(n).toBe(1);
+  });
+
   it('gangguan sementara tidak menghentikan pemantauan; Retry-After dipatuhi', async () => {
     vi.useFakeTimers();
     const { srv, toko } = siapkan();

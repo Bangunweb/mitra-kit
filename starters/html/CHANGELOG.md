@@ -1,5 +1,11 @@
 # toko-html
 
+## 1.3.1
+
+### Patch Changes
+
+- Perbaikan: kunci pesanan tidak menggandakan tagihan, pilihan tamu bertahan sampai selesai mendaftar, QR kedaluwarsa diambil ulang, alamat API tanpa https:// diterima, `waitForPayment` berhenti pada 4xx.
+
 ## 1.3.0
 
 ### Minor Changes

@@ -239,7 +239,10 @@ describe('opsi & kunci', () => {
     expect(normalizeApiUrl('https://a.b/v1')).toBe('https://a.b');
     expect(normalizeApiUrl(' https://a.b/V1/ ')).toBe('https://a.b');
     expect(normalizeApiUrl('https://a.b/tokov1')).toBe('https://a.b/tokov1');
-    expect(() => normalizeApiUrl('a.b')).toThrow(TokoError);
+    expect(normalizeApiUrl('namatoko.bangunweb.com')).toBe('https://namatoko.bangunweb.com');
+    expect(normalizeApiUrl('namatoko.bangunweb.com/toko/v1')).toBe('https://namatoko.bangunweb.com');
+    expect(() => normalizeApiUrl('namatoko')).toThrow(TokoError);
+    expect(() => normalizeApiUrl('javascript:alert(1)')).toThrow(TokoError);
     expect(() => normalizeApiUrl('ftp://a.b')).toThrow(TokoError);
   });
 

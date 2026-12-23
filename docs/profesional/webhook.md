@@ -86,7 +86,11 @@ app.listen(8787);
 
 ```php [PHP]
 <?php
-$rahasia = getenv('WEBHOOK_SECRET'); // whsec_…
+$rahasia = getenv('WEBHOOK_SECRET') ?: ''; // whsec_…
+if ($rahasia === '') { // tanpa rahasia, siapa pun bisa memalsukan tanda tangan
+    http_response_code(500);
+    exit('WEBHOOK_SECRET belum diatur');
+}
 $mentah = file_get_contents('php://input');
 $header = $_SERVER['HTTP_BW_SIGNATURE'] ?? '';
 

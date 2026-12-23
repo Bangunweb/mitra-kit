@@ -103,3 +103,73 @@ test('domain, hosting, dan GPU: isian salah terlihat, lalu tagihan dibuat', asyn
   await tanpaOverflow(page);
   expect(galat).toEqual([]);
 });
+
+test('tamu yang harus mendaftar dulu tetap kembali ke pilihannya', async ({ page }) => {
+  const galat = await siapkan(page);
+  await page.goto('layanan/');
+  await page.locator('.layanan-pilih button', { hasText: '3 bulan' }).click();
+  await page.locator('[data-paket="jkt-2-4"] button').click();
+  await expect(page).toHaveURL(/masuk/);
+  await page.locator('.auth-kaki a').click();
+  await expect(page).toHaveURL(/daftar/);
+  await page.getByLabel('Nama').fill('Pelanggan Baru');
+  await page.getByLabel('Email').fill('baru@contoh.test');
+  await page.getByLabel('Sandi', { exact: true }).fill('sandi-uji-123');
+  await page.getByLabel('Ulangi sandi').fill('sandi-uji-123');
+  await page.getByLabel(/Saya setuju/).check();
+  await page.getByRole('button', { name: 'Buat akun' }).click();
+  await expect(page).toHaveURL(/verifikasi/);
+  await page.getByLabel('Kode verifikasi').fill('123456');
+  await expect(form(page).locator('h2')).toContainText('Jakarta 2 vCPU / 4 GB');
+  await expect(form(page).locator('.filter button[aria-pressed=true]')).toHaveText('3 bulan');
+  expect(galat).toEqual([]);
+});
+
+test('?ke= di daftar dan verifikasi tidak bisa membuka situs lain', async ({ page }) => {
+  await siapkan(page);
+  await page.goto('daftar/?ke=https%3A%2F%2Fjahat.test%2F');
+  await expect(page.locator('.auth-kaki a')).toHaveAttribute('href', /\/masuk\/?$/);
+  await page.goto('daftar/?ke=%2F%2Fjahat.test');
+  await expect(page.locator('.auth-kaki a')).toHaveAttribute('href', /\/masuk\/?$/);
+});
+
+test('kunci pesanan: tetap saat belum pasti gagal, baru saat ditolak atau pilihan berubah', async ({ page }, info) => {
+  test.skip(info.project.metadata.starter !== 'html', 'memakai fungsi global starter HTML');
+  await siapkan(page);
+  await page.goto('layanan/');
+  await expect(page.locator('[data-uji=panel-layanan] table').first()).toBeVisible();
+  await page.evaluate(() => {
+    window.kunciUji = [];
+    const status = [undefined, 409, 503, 422, 503, 503];
+    const harga = { price: 1000, fee: 10, total: 1010 };
+    const create = async (i) => {
+      window.kunciUji.push(i.idempotencyKey);
+      throw Object.assign(new Error('x'), { code: 'internal', status: status[window.kunciUji.length - 1] });
+    };
+    Layanan.dialogPesan(
+      { toko: { orders: { create } } },
+      {
+        judul: 'Uji',
+        ambil: () => ({ type: 'vps', plan: 'a' }),
+        pilihan: [
+          { label: '1 bulan', harga, kirim: { period: 'monthly' } },
+          { label: '1 tahun', harga, kirim: { period: 'yearly' } },
+        ],
+      },
+    );
+  });
+  const kirim = async (n) => {
+    await form(page).locator('button[type=submit]').click();
+    await expect.poll(() => page.evaluate(() => window.kunciUji.length)).toBe(n);
+    await expect(form(page).locator('button[type=submit]')).toBeEnabled();
+  };
+  for (let n = 1; n <= 5; n++) await kirim(n);
+  await form(page).locator('.filter button', { hasText: '1 tahun' }).click();
+  await kirim(6);
+  const k = await page.evaluate(() => window.kunciUji);
+  expect(k[1]).toBe(k[0]); // jaringan putus
+  expect(k[2]).toBe(k[0]); // 409 sedang diproses
+  expect(k[3]).toBe(k[0]); // 503
+  expect(k[4]).not.toBe(k[0]); // sesudah 422
+  expect(k[5]).not.toBe(k[4]); // pilihan berubah
+});

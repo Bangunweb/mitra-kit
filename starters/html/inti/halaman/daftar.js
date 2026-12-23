@@ -3,8 +3,12 @@ Situs.halaman('daftar', async (ctx, isi) => {
   const { h, t, tautan, ganti } = Situs;
   const { toko, store, param } = ctx;
 
+  // ?ke= dari halaman Masuk (mis. paket yang sudah dipilih) diteruskan sampai verifikasi selesai.
+  const ke = Situs.jalurAman(param.get('ke'), '');
+  const bawa = ke ? `?ke=${encodeURIComponent(ke)}` : '';
+
   if (toko.auth.isLoggedIn()) {
-    location.replace(tautan('dasbor/'));
+    location.replace(tautan(ke || 'dasbor/'));
     return;
   }
 
@@ -99,7 +103,7 @@ Situs.halaman('daftar', async (ctx, isi) => {
           }
           sessionStorage.removeItem('toko-ref');
           sessionStorage.removeItem('toko-dari');
-          location.replace(tautan('verifikasi/'));
+          location.replace(tautan(`verifikasi/${bawa}`));
         } catch (err) {
           pulih();
           if (!Komponen.galatIsian(err, { name: nama, email, password: sandi }))
@@ -153,7 +157,7 @@ Situs.halaman('daftar', async (ctx, isi) => {
               const pulih = Situs.sibuk(e.currentTarget);
               try {
                 await toko.auth.loginWithGoogle({
-                  returnTo: tautan('masuk/?ke=dasbor%2F'),
+                  returnTo: tautan(`masuk/?ke=${encodeURIComponent(ke || 'dasbor/')}`),
                   // Dipakai hanya bila Google membuat akun baru (undangan/kampanye tetap tercatat).
                   referral: ref || undefined,
                   source: dari || undefined,
@@ -181,7 +185,7 @@ Situs.halaman('daftar', async (ctx, isi) => {
         'p',
         { class: 'auth-kaki' },
         `${t('daftar.sudah_punya')} `,
-        h('a', { href: tautan('masuk/') }, t('daftar.masuk')),
+        h('a', { href: tautan(`masuk/${bawa}`) }, t('daftar.masuk')),
       ),
     ),
   );

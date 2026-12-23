@@ -16,6 +16,9 @@ Situs.halaman('dasbor-layanan', async (ctx, isi) => {
   ganti(isi, judul(), Situs.memuat(4));
   let pewaktu = null;
   window.addEventListener('pagehide', () => clearTimeout(pewaktu));
+  window.addEventListener('pageshow', (e) => {
+    if (e.persisted) location.reload();
+  });
 
   async function perpanjang(s, tombol) {
     const pulih = Situs.sibuk(tombol);

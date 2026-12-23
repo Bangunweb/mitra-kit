@@ -3,6 +3,22 @@
 Semua paket (`@bangunweb/toko`, `create-bangunweb-toko`, `toko-next`, `toko-html`) memakai satu nomor versi.
 Rincian per paket ada di `CHANGELOG.md` masing-masing (dibuat changesets).
 
+## 1.3.1 — perbaikan
+
+- **Tidak ada tagihan ganda**: kunci pesanan dipertahankan saat server sibuk atau jaringan putus, dan diganti bila pilihan berubah.
+- **Pilihan tamu tidak hilang** saat harus mendaftar dulu: sesudah verifikasi (atau lewat Google) kembali ke paket yang dipilih.
+- **QR kedaluwarsa** diambil ulang sampai berganti; tombol Kembali di HP tidak lagi menampilkan tagihan beku.
+- Chat yang dihapus saat jawaban masih mengalir tidak muncul lagi. Templat GPU selalu cocok dengan kartu yang dipilih.
+- Alamat API tanpa `https://` diterima; isian yang salah tidak lagi menggagalkan build Next.js (alasannya ada di log deploy).
+- **SDK**: `waitForPayment` berhenti pada jawaban 4xx apa pun. **CLI**: gangguan server sesaat tidak membatalkan login.
+- **Keamanan contoh webhook PHP**: `WEBHOOK_SECRET` yang belum diatur kini ditolak. Bila Anda menyalin contoh lama, tambahkan pemeriksaan itu.
+
+Cara memperbarui dari v1.3.0:
+
+- **HTML**: ganti folder `inti/`.
+- **Next.js**: gabungkan PR pembaruan, lalu salin dari template: `src/app/layout.tsx`, `robots.ts`, `sitemap.ts`, `src/tema/DialogLayanan.tsx`,
+  `src/tema/halaman/Daftar.tsx`, `Verifikasi.tsx`, `Layanan.tsx`, `dasbor/Chat.tsx`, `dasbor/Tagihan.tsx`.
+
 ## 1.3.0 — jual layanan di website sendiri
 
 - **Halaman Layanan** (VPS, domain, hosting, GPU, AI Studio) dan **Dasbor → Layanan saya** di kedua template. Pelanggan memilih, membayar

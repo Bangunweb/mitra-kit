@@ -176,6 +176,8 @@ export function normalkanApiUrl(apiUrl: string): string {
   let u = apiUrl.trim().replace(/\/+$/, '');
   u = u.replace(/\/toko\/v1$/i, '').replace(/\/+$/, '');
   u = u.replace(/\/v1$/i, '').replace(/\/+$/, '');
+  // 'namatoko.bangunweb.com' tanpa skema → https (salah isi paling sering).
+  if (/^[a-z0-9-]+(\.[a-z0-9-]+)+(\/|$)/i.test(u)) u = `https://${u}`;
   let url: URL;
   try {
     url = new URL(u);
@@ -564,8 +566,10 @@ export function createToko(options: TokoOptions = {}): Toko {
         } catch (e) {
           // Gangguan sementara tidak menghentikan pemantauan; galat lain (404, 401 sesudah refresh) dilempar.
           if (!isTokoError(e)) throw e;
+          const tetap = e.status >= 400 && e.status < 500 && e.status !== 408 && e.status !== 429;
           const sementara =
-            ['network_error', 'timeout', 'rate_limited', 'internal'].includes(String(e.code)) || e.status >= 500;
+            !tetap &&
+            (['network_error', 'timeout', 'rate_limited', 'internal'].includes(String(e.code)) || e.status >= 500);
           if (!sementara) throw e;
           if (e.retryAfter) tunggu = Math.max(tunggu, e.retryAfter * 1000);
         }

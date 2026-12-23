@@ -57,6 +57,7 @@ Nilai `NEXT_PUBLIC_*` ditanam saat build, jadi wajib deploy ulang. Cara mengenal
 
 | Yang terlihat di website | Artinya |
 |---|---|
+| "Alamat API (apiUrl) tidak valid" di log deploy, isi toko kosong | Alamat API salah ketik. Contoh yang benar: `https://namatoko.bangunweb.com` |
 | Pita "Mode contoh: data bukan sungguhan" | Dua isian kosong atau belum ter-deploy ulang |
 | "Kunci toko tidak valid" | Kunci salah salin, atau alamat API bukan milik toko pemilik kunci |
 | "Website ini belum tersambung ke toko" / "Toko sedang disiapkan" | Isian **sudah benar**, alamat website belum didaftarkan di panel |
