@@ -98,7 +98,7 @@ jobs:
           cat "$RUNNER_TEMP/uji.txt"
           grep "^UJI " "$RUNNER_TEMP/uji.txt" | cut -c5- | node -e '
             const u = JSON.parse(require("fs").readFileSync(0, "utf8"));
-            for (const [n, ok] of Object.entries({ kripto: u.kripto, simpan: u.simpan, halaman: /Toko Contoh/.test(u.teks), jembatan: u.aplikasi?.jenis === "desktop", galat: !u.galat }))
+            for (const [n, ok] of Object.entries({ kripto: u.kripto, simpan: u.simpan, halaman: /Toko Contoh/.test(u.teks), jembatan: u.aplikasi?.jenis === "desktop", galat: !u.galat, google: /Kode masuk tidak berlaku/.test(u.teks) && /ke=dasbor/.test(u.alamat) }))
               if (!ok) { console.error("GAGAL:", n); process.exitCode = 1; }
           '
       - name: Pemasang

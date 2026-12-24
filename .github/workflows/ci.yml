@@ -145,7 +145,7 @@ jobs:
       - name: Pasang Chromium
         run: pnpm --filter mitra-kit-e2e exec playwright install --with-deps chromium
       - name: Jalankan E2E (HTML + Next, HP 390 & PC 1440)
-        run: pnpm --filter mitra-kit-e2e exec playwright test tests/contoh.spec.mjs
+        run: pnpm --filter mitra-kit-e2e exec playwright test tests/contoh.spec.mjs tests/hadiah.spec.mjs
       - name: Simpan laporan
         if: failure()
         uses: actions/upload-artifact@v4

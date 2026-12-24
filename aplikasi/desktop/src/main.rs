@@ -155,6 +155,13 @@ fn boleh(app: &AppHandle, u: &Url, situs: Option<&Url>, nama: &str) -> bool {
 }
 
 fn buka_luar(app: &AppHandle, u: &Url) {
+    // Uji: berperan sebagai browser yang selesai masuk Google.
+    #[cfg(feature = "uji")]
+    if let Some((_, balik)) = u.query_pairs().find(|(k, _)| k == "return_to") {
+        let alamat = format!("{balik}?code=KODEUJI&state=S");
+        std::thread::spawn(move || println!("LOOPBACK {:?}", ureq::get(&alamat).call().map(|r| r.status())));
+        return;
+    }
     if matches!(u.scheme(), "https" | "http" | "mailto" | "tel" | "tg") {
         let _ = app.opener().open_url(u.as_str(), None::<&str>);
     }
@@ -298,10 +305,14 @@ fn lebih_baru(a: &str, b: &str) -> bool {
 #[cfg(feature = "uji")]
 fn uji(w: WebviewWindow) {
     std::thread::spawn(move || {
-        std::thread::sleep(Duration::from_secs(12));
+        std::thread::sleep(Duration::from_secs(8));
+        let _ = w.eval(
+            "location.href='https://toko.invalid/toko/v1/auth/google?state=S&return_to='+encodeURIComponent(location.origin+'/masuk/?ke=dasbor%2F')",
+        );
+        std::thread::sleep(Duration::from_secs(8));
         let _ = w.eval(
             "location.href='https://uji.invalid/?d='+encodeURIComponent(JSON.stringify({asal:location.origin,aman:isSecureContext,\
-             kripto:!!(crypto&&crypto.subtle),aplikasi:window.TOKO_APLIKASI||null,judul:document.title,teks:document.body.innerText.slice(0,160),\
+             kripto:!!(crypto&&crypto.subtle),aplikasi:window.TOKO_APLIKASI||null,judul:document.title,teks:document.body.innerText.slice(0,600),alamat:location.href,\
              galat:!!document.querySelector('.banner-galat'),simpan:(()=>{try{localStorage.setItem('u','1');return true}catch{return false}})()}))",
         );
     });
