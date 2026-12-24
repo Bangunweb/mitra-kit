@@ -31,7 +31,7 @@ Tiap harga berbentuk `{ price, fee, total }`: harga toko, biaya QRIS, dan yang d
 | `hosting` | `plan` | `months`: 1, 3, 6, 12 |
 | `domain` | nama lengkap di `domain` | `years` |
 | `gpu` | `gpu` + `count` | `hours`: kunci di `prices` |
-| `studio` | tidak dipesan | dipotong dari saldo; buka lewat `portalLink` |
+| `studio` | tidak dipesan | dipotong dari saldo; buka lewat `portalLink` atau [API Studio](./studio) |
 
 ## Memesan
 

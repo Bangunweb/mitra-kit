@@ -3,6 +3,15 @@
 Semua paket (`@bangunweb/toko`, `create-bangunweb-toko`, `toko-next`, `toko-html`) memakai satu nomor versi.
 Rincian per paket ada di `CHANGELOG.md` masing-masing (dibuat changesets).
 
+## 1.4.0 — AI Studio lewat API
+
+- **Storefront API 1.3** (hanya tambahan): `/me/studio/*`. Perkiraan biaya, buat video, pantau status, unduh, revisi, versi, naskah, dan
+  tautan bagikan, langsung dari website atau aplikasi Anda. Harga dan alamat video memakai toko Anda.
+- **SDK**: `toko.request(method, '/me/…', { body, idempotencyKey })` untuk endpoint yang belum punya metode sendiri.
+- **Dokumentasi baru**: [AI Studio lewat API](https://bangunweb.github.io/mitra-kit/profesional/studio) berisi daftar endpoint dan contoh.
+
+Template tidak berubah; memperbarui hanya perlu bila Anda ingin memakai `toko.request()`.
+
 ## 1.3.1 — perbaikan
 
 - **Tidak ada tagihan ganda**: kunci pesanan dipertahankan saat server sibuk atau jaringan putus, dan diganti bila pilihan berubah.

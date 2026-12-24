@@ -55,10 +55,13 @@ function fetchDiperiksa() {
 beforeEach(() => vi.spyOn(console, 'info').mockImplementation(() => {}));
 
 describe('kontrak openapi.yaml', () => {
-  it('openapi.yaml versi 1.2.0 dan memuat semua endpoint Storefront', () => {
-    expect(spec.info.version).toBe('1.2.0');
+  it('openapi.yaml versi 1.3.0 dan memuat semua endpoint Storefront', () => {
+    expect(spec.info.version).toBe('1.3.0');
     expect(Object.keys(spec.paths)).toEqual(
       expect.arrayContaining([
+        '/me/studio/estimate',
+        '/me/studio/videos',
+        '/me/studio/videos/{id}',
         '/services',
         '/me/services',
         '/store',

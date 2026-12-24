@@ -1,5 +1,11 @@
 # @bangunweb/toko
 
+## 1.4.0
+
+### Minor Changes
+
+- AI Studio lewat API: `/me/studio/*` di kontrak dan `toko.request()` untuk endpoint `/me/*` yang belum punya metode sendiri.
+
 ## 1.3.1
 
 ### Patch Changes

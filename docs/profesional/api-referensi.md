@@ -29,6 +29,12 @@ Alamat dasar: `https://<host-toko>/toko/v1` (host toko = `https://<domain>` atau
 | GET/POST | `/me/orders` · GET/DELETE `/me/orders/{id}` | pk + ct | pesanan QRIS (saldo dan layanan) |
 | GET | `/me/services` · `/me/services/{type}/{id}` | pk + ct | layanan milik pelanggan |
 | POST | `/me/services/{type}/{id}/actions` · `/me/services/link` | pk + ct | daya VPS, atur sandi · tautan portal |
+| GET | `/me/studio/options` · `/styles` · `/voices` | pk + ct | pilihan [AI Studio](./studio) |
+| POST | `/me/studio/estimate` | pk + ct | perkiraan biaya video |
+| GET/POST | `/me/studio/videos` · GET `/me/studio/videos/{id}` | pk + ct | daftar, buat, status video |
+| POST | `/me/studio/videos/{id}/revise` · `/cancel` · `/retry` · `/restore` · `/share` | pk + ct | ubah, hentikan, ulang, versi lama, bagikan |
+| GET | `/me/studio/videos/{id}/versions` | pk + ct | riwayat versi |
+| GET/PATCH | `/me/studio/videos/{id}/script` · POST `…/script/rewrite` · `…/approve` | pk + ct | naskah sebelum render |
 | GET | `/qris/{id}.png?exp&sig` | — | gambar QR bertanda tangan |
 
 Semua galat: `{ "error": { "code", "message", "fields?" } }`. Lihat [Kode galat](./galat).

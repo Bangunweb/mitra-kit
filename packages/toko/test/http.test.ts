@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { createToko, normalizeApiUrl, TokoError, VERSION } from '../src/index';
-import { API, PK, serverTiruan } from './bantu';
+import { API, PK, serverTiruan, sesiContoh } from './bantu';
 
 const storeContoh = {
   name: 'Uji',
@@ -281,5 +281,22 @@ describe('opsi & kunci', () => {
     const toko = createToko({ apiUrl: API, publishableKey: PK, fetch: srv.fetch, storage: 'memory' });
     await expect(toko.me.get()).rejects.toMatchObject({ code: 'unauthorized', status: 401 });
     expect(srv.calls.length).toBe(0);
+  });
+
+  it('request(): token pelanggan, body, dan Idempotency-Key terkirim; tanpa sesi ditolak', async () => {
+    const srv = serverTiruan()
+      .on('POST', '/auth/login', () => ({ body: sesiContoh() }))
+      .on('POST', '/me/studio/videos', () => ({ status: 202, body: { id: '202612240000-abcdef', status: 'queued' } }));
+    const toko = createToko({ apiUrl: API, publishableKey: PK, fetch: srv.fetch, storage: 'memory' });
+    await expect(toko.request('GET', '/me/studio/videos')).rejects.toMatchObject({ code: 'unauthorized' });
+    await toko.auth.login({ email: 'a@b.co', password: 'rahasia123' });
+    const v = await toko.request('POST', '/me/studio/videos', {
+      body: { prompt: 'kopi' },
+      idempotencyKey: 'video-0001',
+    });
+    expect(v.id).toBe('202612240000-abcdef');
+    const c = srv.calls.at(-1)!;
+    expect(c.headers.get('Authorization')).toMatch(/^Bearer ct_/);
+    expect(c.headers.get('Idempotency-Key')).toBe('video-0001');
   });
 });

@@ -452,6 +452,263 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/studio/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Semua pilihan dan nilai bawaan Studio */
+        get: operations["studioOptions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/studio/styles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Gaya visual */
+        get: operations["studioStyles"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/studio/voices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Suara narator */
+        get: operations["studioVoices"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/studio/estimate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Perkiraan biaya dan waktu (tidak membuat apa pun) */
+        post: operations["studioEstimate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/studio/videos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Daftar video pelanggan */
+        get: operations["studioVideos"];
+        put?: never;
+        /** Buat video */
+        post: operations["studioCreateVideo"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/studio/videos/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Status, biaya, dan tautan unduh */
+        get: operations["studioVideo"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/studio/videos/{id}/revise": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ubah video jadi (satu perubahan per panggilan) */
+        post: operations["studioReviseVideo"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/studio/videos/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Hentikan yang sedang diproses */
+        post: operations["studioCancelVideo"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/studio/videos/{id}/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Lanjutkan video yang gagal */
+        post: operations["studioRetryVideo"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/studio/videos/{id}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Kembali ke versi lama */
+        post: operations["studioRestoreVideo"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/studio/videos/{id}/share": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Tautan bagikan publik */
+        post: operations["studioShareVideo"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/studio/videos/{id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Setujui naskah dan mulai render */
+        post: operations["studioApproveScript"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/studio/videos/{id}/script/rewrite": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Tulis ulang naskah dengan satu perintah */
+        post: operations["studioRewriteScript"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/studio/videos/{id}/versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Riwayat versi */
+        get: operations["studioVersions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/studio/videos/{id}/script": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Baca naskah */
+        get: operations["studioScript"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Ubah naskah (status script_ready) */
+        patch: operations["studioUpdateScript"];
+        trace?: never;
+    };
     "/me/services/{type}/{id}": {
         parameters: {
             query?: never;
@@ -1188,6 +1445,176 @@ export interface components {
                 [key: string]: components["schemas"]["ServicePrice"];
             };
         };
+        StudioVideoInput: {
+            prompt: string;
+            /**
+             * @default motion_2d
+             * @enum {string}
+             */
+            type: "story" | "explainer" | "ad" | "motion_2d" | "animation_3d" | "illustration";
+            /** @default 30 */
+            duration: number | "auto";
+            /**
+             * @default 9:16
+             * @enum {string}
+             */
+            aspect_ratio: "9:16" | "1:1" | "16:9";
+            /**
+             * @default id
+             * @enum {string}
+             */
+            language: "id" | "en";
+            /**
+             * @default standard
+             * @enum {string}
+             */
+            quality: "economy" | "standard" | "max";
+            /** @description batas biaya (story, explainer, ad); mengalahkan quality */
+            budget_idr?: number;
+            budget_tokens?: number;
+            /**
+             * @description auto, random, atau id dari /me/studio/styles
+             * @default auto
+             */
+            style: string;
+            style_text?: string;
+            style_image?: string;
+            /**
+             * @description male, female, none, atau id dari /me/studio/voices
+             * @default male
+             */
+            voice: string;
+            /** @enum {string} */
+            voice_style?: "calm" | "energetic" | "storytelling";
+            /**
+             * @default bank
+             * @enum {string}
+             */
+            music: "bank" | "none" | "generate" | "upload";
+            music_prompt?: string;
+            /** Format: uri */
+            music_url?: string;
+            /** @default true */
+            sound_effects: boolean;
+            /** @default true */
+            live_clips: boolean;
+            subtitles?: components["schemas"]["StudioSubtitles"];
+            /** @description URL https atau data URI, 8 MB per gambar */
+            images?: string[];
+            clips?: string[];
+            brand?: {
+                name?: string;
+                colors?: string[];
+                font?: string;
+                logo?: string;
+            };
+            /** @description id video story sebelumnya */
+            continue_from?: string;
+            /** @default false */
+            review_script: boolean;
+            /** @description maksimal 1 KB */
+            metadata?: {
+                [key: string]: unknown;
+            };
+        };
+        StudioSubtitles: {
+            enabled?: boolean;
+            /** @enum {string} */
+            style?: "auto" | "clean" | "box" | "pill" | "ribbon" | "sticker";
+            /** @enum {string} */
+            position?: "bottom" | "middle" | "top";
+        };
+        /** @description kirim satu jenis perubahan */
+        StudioRevision: {
+            instruction?: string;
+            /** @description bersama instruction */
+            scene?: number;
+            /** @enum {string} */
+            aspect_ratio?: "9:16" | "1:1" | "16:9";
+            subtitles?: components["schemas"]["StudioSubtitles"];
+            duration?: number;
+            voice?: string;
+            /** @enum {string} */
+            voice_style?: "calm" | "energetic" | "storytelling";
+        };
+        StudioEstimate: {
+            object?: string;
+            /** @description perkiraan yang dipotong dari saldo */
+            tokens: number;
+            /** @description perkiraan Rupiah (harga toko) */
+            idr: number;
+            /** @description perkiraan lama pembuatan */
+            seconds: number;
+            balance_tokens?: number;
+            purchase_required?: boolean;
+            package?: {
+                [key: string]: unknown;
+            } | null;
+            budget_levels?: {
+                [key: string]: unknown;
+            }[];
+            config?: {
+                [key: string]: unknown;
+            };
+        };
+        StudioScript: {
+            object?: string;
+            status: string;
+            scenes: {
+                narration?: string;
+                visual?: string;
+            }[];
+        };
+        StudioVideo: {
+            id: string;
+            /** @constant */
+            object?: "video";
+            /** @enum {string} */
+            status: "queued" | "processing" | "script_ready" | "revising" | "completed" | "failed" | "cancelled";
+            stage?: string | null;
+            progress: number;
+            waiting?: {
+                [key: string]: unknown;
+            } | null;
+            eta_seconds?: number | null;
+            title?: string | null;
+            prompt?: string | null;
+            type?: string;
+            quality?: string;
+            aspect_ratio?: string;
+            created_at?: string | null;
+            video?: {
+                /**
+                 * Format: uri
+                 * @description MP4, berlaku 24 jam
+                 */
+                url?: string;
+                expires_at?: string;
+                duration?: number | null;
+                resolution?: string | null;
+                size_mb?: number | null;
+            } | null;
+            episode?: number | null;
+            error?: {
+                code?: string;
+                message?: string;
+            } | null;
+            metadata?: {
+                [key: string]: unknown;
+            } | null;
+            config?: {
+                [key: string]: unknown;
+            } | null;
+            last_revision?: {
+                [key: string]: unknown;
+            } | null;
+            cost?: {
+                tokens?: number;
+                idr?: number;
+                final?: boolean;
+            };
+            estimate?: components["schemas"]["StudioEstimate"];
+        };
         RenewalOption: {
             /** @enum {string} */
             period?: "monthly" | "quarterly" | "yearly";
@@ -1454,6 +1881,15 @@ export interface components {
         };
         /** @description code = store_closed: toko ditangguhkan / tutup sementara */
         StoreClosed: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": components["schemas"]["Error"];
+            };
+        };
+        /** @description insufficient_balance (saldo kurang) atau purchase_required (belum pernah membeli saldo) */
+        StudioPayment: {
             headers: {
                 [name: string]: unknown;
             };
@@ -2222,6 +2658,571 @@ export interface operations {
             404: components["responses"]["NotFound"];
             422: components["responses"]["Invalid"];
             429: components["responses"]["TooMany"];
+        };
+    };
+    studioOptions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        object?: string;
+                        defaults: {
+                            [key: string]: unknown;
+                        };
+                        values: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            429: components["responses"]["TooMany"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    studioStyles: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        object: "list";
+                        data: {
+                            id: string;
+                            name: string;
+                            group?: string | null;
+                            best_for?: string | null;
+                            /** Format: uri */
+                            preview_url?: string | null;
+                        }[];
+                        has_more?: boolean;
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            429: components["responses"]["TooMany"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    studioVoices: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        object: "list";
+                        data: {
+                            id: string;
+                            name: string;
+                            /** @enum {string} */
+                            gender?: "male" | "female";
+                            model?: string;
+                            language?: string | null;
+                            description?: string | null;
+                        }[];
+                        has_more?: boolean;
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            429: components["responses"]["TooMany"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    studioEstimate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StudioVideoInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudioEstimate"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["Invalid"];
+            429: components["responses"]["TooMany"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    studioVideos: {
+        parameters: {
+            query?: {
+                limit?: number;
+                /** @description id video terakhir dari halaman sebelumnya */
+                before?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        object: "list";
+                        data: components["schemas"]["StudioVideo"][];
+                        has_more?: boolean;
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            429: components["responses"]["TooMany"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    studioCreateVideo: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description kunci dan isi sama dalam 24 jam = video yang sama (200) */
+                "Idempotency-Key"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StudioVideoInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudioVideo"];
+                };
+            };
+            /** @description OK */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudioVideo"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            402: components["responses"]["StudioPayment"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Invalid"];
+            429: components["responses"]["TooMany"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    studioVideo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudioVideo"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            429: components["responses"]["TooMany"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    studioReviseVideo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StudioRevision"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudioVideo"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            402: components["responses"]["StudioPayment"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Invalid"];
+            429: components["responses"]["TooMany"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    studioCancelVideo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudioVideo"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Invalid"];
+            429: components["responses"]["TooMany"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    studioRetryVideo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudioVideo"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Invalid"];
+            429: components["responses"]["TooMany"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    studioRestoreVideo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    version: number;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudioVideo"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Invalid"];
+            429: components["responses"]["TooMany"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    studioShareVideo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        object?: string;
+                        /** Format: uri */
+                        url: string;
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Invalid"];
+            429: components["responses"]["TooMany"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    studioApproveScript: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudioScript"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Invalid"];
+            429: components["responses"]["TooMany"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    studioRewriteScript: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    instruction: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudioScript"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Invalid"];
+            429: components["responses"]["TooMany"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    studioVersions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        object: "list";
+                        data: {
+                            version: number;
+                            created_at?: string;
+                            kind?: string;
+                            note?: string;
+                            duration?: number;
+                            /** Format: uri */
+                            url?: string;
+                        }[];
+                        has_more?: boolean;
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            429: components["responses"]["TooMany"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    studioScript: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudioScript"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            429: components["responses"]["TooMany"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    studioUpdateScript: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    scenes: {
+                        narration: string;
+                    }[];
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudioScript"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Invalid"];
+            429: components["responses"]["TooMany"];
+            503: components["responses"]["ServiceUnavailable"];
         };
     };
     getMyService: {

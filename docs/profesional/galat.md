@@ -30,6 +30,9 @@ yang tidak dikenal seperti `internal`.
 | `service_not_sold` | 403 | Layanan tidak dijual toko ini | Sembunyikan produknya (`services.catalog().types`) |
 | `order_rejected` | 422 | Pesanan layanan ditolak (stok habis, nama sudah dipakai, batas GPU) | Tampilkan pesan |
 | `service_unavailable` | 503 | Layanan sedang sibuk (cek domain, daya VPS) | Coba lagi sebentar |
+| `insufficient_balance` | 402 | Saldo kurang untuk video Studio | Arahkan ke isi saldo |
+| `purchase_required` | 402 | Studio butuh pembelian saldo pertama | Arahkan ke isi saldo |
+| `studio_busy` | 429 | Kapasitas Studio toko sedang penuh | Tunggu `retryAfter` detik |
 | `payment_unavailable` | 503 | Gerbang pembayaran gangguan | Coba lagi nanti |
 | `internal` | 500 | Gangguan server | Coba lagi; sertakan `requestId` saat lapor |
 

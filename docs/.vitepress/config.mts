@@ -125,6 +125,7 @@ export default defineConfig({
             { text: 'Masuk dengan Google', link: '/profesional/google-login' },
             { text: 'Pembayaran QRIS', link: '/profesional/pembayaran-qris' },
             { text: 'Layanan: VPS, domain, hosting, GPU', link: '/profesional/layanan' },
+            { text: 'AI Studio lewat API', link: '/profesional/studio' },
             { text: 'Chat AI streaming', link: '/profesional/chat-ai-streaming' },
             { text: 'Webhook', link: '/profesional/webhook' },
             { text: 'Server-side (sk_)', link: '/profesional/server-side' },

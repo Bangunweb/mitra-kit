@@ -107,6 +107,15 @@ await toko.orders.create({ type: 'vps', plan, period });    // pesan; service_id
 
 Penjelasan lengkap: [Jual layanan](./layanan).
 
+## `toko.request` — endpoint `/me/*` lain
+
+```ts
+const v = await toko.request('GET', '/me/studio/videos/202612241549-31189d');
+await toko.request('POST', '/me/studio/videos', { body: { prompt: 'Iklan kopi' }, idempotencyKey: crypto.randomUUID() });
+```
+
+Untuk endpoint yang belum punya metode sendiri, misalnya [AI Studio](./studio). Token pelanggan dan galat ditangani seperti metode lain.
+
 ## `toko.ai`
 
 ```ts

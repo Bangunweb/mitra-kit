@@ -149,6 +149,14 @@ export interface Toko {
     /** Tautan masuk sekali pakai (60 detik) ke portal layanan / Studio toko. */
     portalLink(i: { type: ServiceKind; id?: number }): Promise<string>;
   };
+  /**
+   * Panggil endpoint `/me/*` yang belum punya metode sendiri (mis. AI Studio: `/me/studio/videos`). Token pelanggan diurus SDK.
+   */
+  request<T = any>(
+    method: 'GET' | 'POST' | 'PATCH' | 'DELETE',
+    path: `/me/${string}`,
+    o?: { body?: unknown; idempotencyKey?: string; timeoutMs?: number; signal?: AbortSignal },
+  ): Promise<T>;
   ai: {
     /** Alamat gerbang AI OpenAI-compatible toko (= `store.ai_base_url`). */
     baseUrl(): Promise<string>;
@@ -616,7 +624,15 @@ export function createToko(options: TokoOptions = {}): Toko {
     },
   };
 
-  return { isDemo, apiUrl, store, auth, me, keys, orders, services, ai };
+  const request: Toko['request'] = (method, path, o = {}) =>
+    pelanggan(method, path, {
+      body: o.body,
+      timeoutMs: o.timeoutMs,
+      signal: o.signal,
+      ...(o.idempotencyKey ? { header: { 'Idempotency-Key': o.idempotencyKey } } : {}),
+    });
+
+  return { isDemo, apiUrl, store, auth, me, keys, orders, services, request, ai };
 }
 
 /** Tunggu sampai tab terlihat lagi (polling dihentikan saat tab tersembunyi). */

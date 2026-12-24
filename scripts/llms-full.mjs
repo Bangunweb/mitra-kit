@@ -9,6 +9,7 @@ const URUTAN = [
   'google-login',
   'pembayaran-qris',
   'layanan',
+  'studio',
   'chat-ai-streaming',
   'webhook',
   'server-side',
