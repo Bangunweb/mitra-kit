@@ -22,6 +22,8 @@ Authorization: Bearer ct_…   (token pelanggan dari /auth/login)
 | GET | `/me/studio/voices` | suara narator |
 | POST | `/me/studio/estimate` | perkiraan biaya dan waktu; isi sama dengan membuat video, tidak ada yang dibuat |
 | POST | `/me/studio/videos` | buat video |
+| POST | `/me/studio/video-ai/enhance` | rancang Video AI dulu: adegan, dialog, teks |
+| GET | `/me/studio/video-ai/enhance/{id}` | hasil rancangan |
 | GET | `/me/studio/videos?limit=20&before=<id>` | daftar video pelanggan |
 | GET | `/me/studio/videos/{id}` | status, biaya, dan tautan unduh |
 | POST | `/me/studio/videos/{id}/revise` | ubah video jadi, satu perubahan per panggilan |
@@ -74,7 +76,7 @@ Hanya `prompt` yang wajib. Berlaku untuk `/estimate` dan `/videos`.
 | Isian | Nilai | Bawaan |
 |---|---|---|
 | `prompt` | 3 sampai 5000 karakter; tulis harga, nomor telepon, dan nama tokoh di sini | wajib |
-| `type` | `story`, `explainer`, `ad`, `motion_2d`, `animation_3d`, `illustration` | `motion_2d` |
+| `type` | `story`, `explainer`, `ad`, `motion_2d`, `animation_3d`, `illustration`, [`video_ai`](#video-ai) | `motion_2d` |
 | `duration` | 10 sampai 90 detik, atau `"auto"` | `30` |
 | `aspect_ratio` | `9:16`, `1:1`, `16:9` | `9:16` |
 | `language` | `id`, `en` | `id` |
@@ -93,6 +95,31 @@ Hanya `prompt` yang wajib. Berlaku untuk `/estimate` dan `/videos`.
 | `metadata` | objek bebas maksimal 1 KB, dikembalikan apa adanya | |
 
 `revise` menerima salah satu dari `instruction` (+`scene`), `aspect_ratio`, `subtitles`, `duration`, atau `voice`.
+
+## Video AI
+
+`type: "video_ai"` membuat video nyata bersuara dari satu ide. Isiannya berbeda dari jenis lain:
+
+| Isian | Nilai |
+|---|---|
+| `prompt` | ide, 3 sampai 5000 karakter |
+| `duration` | 10, 20, 30, 40, 50, atau 60 detik (bawaan 10) |
+| `aspect_ratio` · `language` | `9:16`, `16:9`, `1:1`, `4:5` · `id`, `en` |
+| `images` · `images_role` | maksimal 6 foto · `reference` atau `logo` per foto |
+| `images_consent` | wajib `true` bila ada `images`: pelanggan menyatakan punya izin memakai fotonya. Tampilkan sebagai kotak centang |
+| `subtitles` | `true` / `false` |
+| `raw_prompt` | `true` = prompt dipakai apa adanya, tanpa perancang AI |
+| `enhance_id` · `design` | pakai rancangan dari `/video-ai/enhance` · rancangan yang sudah diubah |
+
+```bash
+curl -s "${H[@]}" $API/me/studio/videos -d '{"type":"video_ai","prompt":"Kopi panas di dekat jendela saat hujan","duration":10}'
+```
+
+Harga per durasi ada di `video_ai.prices` pada `GET /me/studio/options`. Bila `video_ai` tidak ada di `values.type`, jenis ini sedang ditutup.
+Video AI bisa dihentikan hanya sebelum dirender, dan tidak punya `revise`, `retry`, `versions`, atau naskah.
+
+**Lihat rancangan dulu:** `POST /me/studio/video-ai/enhance` (isi sama, boleh `reference_url` TikTok, YouTube, Instagram, atau Facebook sebagai
+contoh gaya) → `GET …/enhance/{id}` sampai `completed` → `POST /me/studio/videos` dengan `enhance_id`.
 
 ## Jawaban
 
@@ -113,5 +140,6 @@ Hanya `prompt` yang wajib. Berlaku untuk `/estimate` dan `/videos`.
 - `Idempotency-Key` berlaku 24 jam. Kunci dan isi sama = video yang sama; isi berbeda = `422`.
 - `402 insufficient_balance`: saldo kurang dari perkiraan. Arahkan ke halaman isi saldo.
 - Nilai yang salah: `422` dengan kode `invalid_<isian>`; rinciannya di `fields`.
-- Webhook Studio dan jenis Video AI (`video_ai`) belum tersedia di API ini.
+- Tidak ingin memantau terus? Aktifkan [webhook](./webhook) `studio.video.completed` dan `studio.video.failed` di panel. `webhook_url` per video
+  ditolak.
 - Mau tanpa membangun UI? [`portalLink({ type: 'studio' })`](./layanan) tetap membuka Studio berlogo toko Anda.

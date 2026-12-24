@@ -13,6 +13,8 @@ Server Anda dikabari saat ada kejadian di toko. Atur di panel: **Saluran → Web
 | `order.expired` | Tagihan kedaluwarsa tanpa dibayar |
 | `order.cancelled` | Tagihan dibatalkan pelanggan |
 | `service.active` | Layanan baru (VPS, domain, hosting, GPU) siap dipakai; `data.service` = keadaan layanannya |
+| `studio.video.completed` | Video Studio jadi; `data.video` sama dengan `GET /me/studio/videos/{id}`. Terkirim lagi sesudah revisi selesai |
+| `studio.video.failed` | Video Studio gagal dibuat |
 | `customer.created` | Pelanggan baru (website sendiri, tema bawaan, Google, atau bot) |
 | `balance.low` | Saldo < 10% dari paket terakhir (maks sekali per 24 jam per pelanggan) |
 | `webhook.test` | Tombol **Kirim uji** di panel |
@@ -144,5 +146,8 @@ def webhook():
 ```
 
 :::
+
+Kejadian Studio mencakup semua video pelanggan toko, termasuk yang dibuat di portal Studio. Dikirim sekitar 1 menit sesudah video selesai;
+`data.video.video.url` berlaku 24 jam. Webhook yang sudah aktif perlu **dicentang ulang** di panel untuk menerima kejadian baru ini.
 
 Uji dari panel dengan **Kirim uji** (`webhook.test`). URL tujuan harus `https://` publik (alamat internal/IP privat ditolak).

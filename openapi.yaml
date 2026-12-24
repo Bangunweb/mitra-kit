@@ -746,6 +746,60 @@ paths:
         '429': { $ref: '#/components/responses/TooMany' }
         '503': { $ref: '#/components/responses/ServiceUnavailable' }
 
+  /me/studio/video-ai/enhance:
+    post:
+      tags: [Studio]
+      operationId: studioDesignVideoAi
+      security: [{ tokoKey: [], customerToken: [] }]
+      summary: Rancang Video AI dulu (async)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              description: isi prompt atau reference_url
+              properties:
+                prompt: { type: string, minLength: 3, maxLength: 5000 }
+                reference_url: { type: string, format: uri, description: 'video contoh TikTok, YouTube, Instagram, Facebook' }
+                duration: { type: integer, enum: [10, 20, 30, 40, 50, 60], default: 10 }
+                aspect_ratio: { type: string, enum: ['9:16', '16:9', '1:1', '4:5'], default: '9:16' }
+                language: { type: string, enum: [id, en], default: id }
+                images: { type: array, maxItems: 6, items: { type: string } }
+                images_consent: { type: boolean, description: wajib true bila ada images }
+      responses:
+        '202':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StudioDesign' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '402': { $ref: '#/components/responses/StudioPayment' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/Invalid' }
+        '429': { $ref: '#/components/responses/TooMany' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+
+  /me/studio/video-ai/enhance/{id}:
+    get:
+      tags: [Studio]
+      operationId: studioVideoAiDesign
+      security: [{ tokoKey: [], customerToken: [] }]
+      summary: Hasil rancangan Video AI
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string, pattern: '^[a-f0-9]{16}$' } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StudioDesign' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/TooMany' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+
   /me/studio/videos:
     get:
       tags: [Studio]
@@ -1265,6 +1319,26 @@ paths:
         '404': { $ref: '#/components/responses/NotFound' }
 
 webhooks:
+  studio.video.completed:
+    post:
+      operationId: webhookStudioVideoCompleted
+      summary: Video Studio jadi (terkirim lagi sesudah revisi)
+      requestBody:
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/WebhookEvent' }
+      responses:
+        '200': { description: Diterima }
+  studio.video.failed:
+    post:
+      operationId: webhookStudioVideoFailed
+      summary: Video Studio gagal dibuat
+      requestBody:
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/WebhookEvent' }
+      responses:
+        '200': { description: Diterima }
   order.paid:
     post:
       operationId: webhookOrderPaid
@@ -1780,14 +1854,25 @@ components:
           description: 'kunci = period: monthly, quarterly, yearly'
           additionalProperties: { $ref: '#/components/schemas/ServicePrice' }
 
+    StudioDesign:
+      type: object
+      required: [id, status]
+      properties:
+        id: { type: string }
+        object: { type: string }
+        status: { type: string, enum: [processing, completed, failed] }
+        design: { type: [object, 'null'], additionalProperties: true }
+        error: { type: [object, 'null'], additionalProperties: true }
+        cost: { type: object, properties: { tokens: { type: integer }, idr: { type: integer } } }
+
     StudioVideoInput:
       type: object
       required: [prompt]
       properties:
         prompt: { type: string, minLength: 3, maxLength: 5000 }
-        type: { type: string, enum: [story, explainer, ad, motion_2d, animation_3d, illustration], default: motion_2d }
-        duration: { oneOf: [{ type: integer, minimum: 10, maximum: 90 }, { type: string, const: auto }], default: 30 }
-        aspect_ratio: { type: string, enum: ['9:16', '1:1', '16:9'], default: '9:16' }
+        type: { type: string, enum: [story, explainer, ad, motion_2d, animation_3d, illustration, video_ai], default: motion_2d }
+        duration: { description: 'video_ai: 10, 20, 30, 40, 50, 60', oneOf: [{ type: integer, minimum: 10, maximum: 90 }, { type: string, const: auto }], default: 30 }
+        aspect_ratio: { type: string, enum: ['9:16', '1:1', '16:9', '4:5'], default: '9:16', description: '4:5 hanya video_ai' }
         language: { type: string, enum: [id, en], default: id }
         quality: { type: string, enum: [economy, standard, max], default: standard }
         budget_idr: { type: integer, description: 'batas biaya (story, explainer, ad); mengalahkan quality' }
@@ -1802,7 +1887,12 @@ components:
         music_url: { type: string, format: uri }
         sound_effects: { type: boolean, default: true }
         live_clips: { type: boolean, default: true }
-        subtitles: { $ref: '#/components/schemas/StudioSubtitles' }
+        subtitles: { description: 'video_ai: boolean', oneOf: [{ $ref: '#/components/schemas/StudioSubtitles' }, { type: boolean }] }
+        images_role: { type: array, items: { type: string, enum: [reference, logo] }, description: 'video_ai, urut images' }
+        images_consent: { type: boolean, description: 'video_ai: wajib true bila ada images' }
+        raw_prompt: { type: boolean, description: video_ai }
+        enhance_id: { type: string, description: 'video_ai: id dari /me/studio/video-ai/enhance' }
+        design: { type: object, additionalProperties: true, description: 'video_ai: rancangan yang sudah diubah' }
         images: { type: array, maxItems: 6, items: { type: string }, description: 'URL https atau data URI, 8 MB per gambar' }
         clips: { type: array, maxItems: 4, items: { type: string, format: uri } }
         brand:
@@ -2065,7 +2155,7 @@ components:
       required: [id, type, created_at, data]
       properties:
         id: { type: string, example: evt_9f2c1a7b3d4e5f60718293a4 }
-        type: { type: string, enum: [order.paid, order.expired, order.cancelled, service.active, customer.created, balance.low, webhook.test] }
+        type: { type: string, enum: [order.paid, order.expired, order.cancelled, service.active, studio.video.completed, studio.video.failed, customer.created, balance.low, webhook.test] }
         created_at: { type: string, format: date-time }
         store: { type: object, properties: { id: { type: integer }, name: { type: string } } }
         data:
@@ -2073,6 +2163,7 @@ components:
           properties:
             order: { $ref: '#/components/schemas/Order' }
             service: { $ref: '#/components/schemas/Service', description: 'hanya pada service.active' }
+            video: { $ref: '#/components/schemas/StudioVideo', description: 'hanya pada studio.video.*' }
             customer:
               type: object
               properties:

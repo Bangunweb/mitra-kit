@@ -3,6 +3,11 @@
 Semua paket (`@bangunweb/toko`, `create-bangunweb-toko`, `toko-next`, `toko-html`) memakai satu nomor versi.
 Rincian per paket ada di `CHANGELOG.md` masing-masing (dibuat changesets).
 
+## API server, 24 Des 2026 (tanpa versi paket baru)
+
+- **Video AI** lewat API: `type: "video_ai"` di `/me/studio/videos` dan `/me/studio/video-ai/enhance` untuk melihat rancangan dulu.
+- **Webhook** `studio.video.completed` dan `studio.video.failed`. Centang di panel → Saluran → Website sendiri → Webhook.
+
 ## 1.4.0 — AI Studio lewat API
 
 - **Storefront API 1.3** (hanya tambahan): `/me/studio/*`. Perkiraan biaya, buat video, pantau status, unduh, revisi, versi, naskah, dan

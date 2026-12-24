@@ -520,6 +520,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/studio/video-ai/enhance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Rancang Video AI dulu (async) */
+        post: operations["studioDesignVideoAi"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/studio/video-ai/enhance/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Hasil rancangan Video AI */
+        get: operations["studioVideoAiDesign"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me/studio/videos": {
         parameters: {
             query?: never;
@@ -854,6 +888,40 @@ export interface paths {
     };
 }
 export interface webhooks {
+    "studio.video.completed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Video Studio jadi (terkirim lagi sesudah revisi) */
+        post: operations["webhookStudioVideoCompleted"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "studio.video.failed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Video Studio gagal dibuat */
+        post: operations["webhookStudioVideoFailed"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "order.paid": {
         parameters: {
             query?: never;
@@ -1445,20 +1513,40 @@ export interface components {
                 [key: string]: components["schemas"]["ServicePrice"];
             };
         };
+        StudioDesign: {
+            id: string;
+            object?: string;
+            /** @enum {string} */
+            status: "processing" | "completed" | "failed";
+            design?: {
+                [key: string]: unknown;
+            } | null;
+            error?: {
+                [key: string]: unknown;
+            } | null;
+            cost?: {
+                tokens?: number;
+                idr?: number;
+            };
+        };
         StudioVideoInput: {
             prompt: string;
             /**
              * @default motion_2d
              * @enum {string}
              */
-            type: "story" | "explainer" | "ad" | "motion_2d" | "animation_3d" | "illustration";
-            /** @default 30 */
+            type: "story" | "explainer" | "ad" | "motion_2d" | "animation_3d" | "illustration" | "video_ai";
+            /**
+             * @description video_ai: 10, 20, 30, 40, 50, 60
+             * @default 30
+             */
             duration: number | "auto";
             /**
+             * @description 4:5 hanya video_ai
              * @default 9:16
              * @enum {string}
              */
-            aspect_ratio: "9:16" | "1:1" | "16:9";
+            aspect_ratio: "9:16" | "1:1" | "16:9" | "4:5";
             /**
              * @default id
              * @enum {string}
@@ -1498,7 +1586,20 @@ export interface components {
             sound_effects: boolean;
             /** @default true */
             live_clips: boolean;
-            subtitles?: components["schemas"]["StudioSubtitles"];
+            /** @description video_ai: boolean */
+            subtitles?: components["schemas"]["StudioSubtitles"] | boolean;
+            /** @description video_ai, urut images */
+            images_role?: ("reference" | "logo")[];
+            /** @description video_ai: wajib true bila ada images */
+            images_consent?: boolean;
+            /** @description video_ai */
+            raw_prompt?: boolean;
+            /** @description video_ai: id dari /me/studio/video-ai/enhance */
+            enhance_id?: string;
+            /** @description video_ai: rancangan yang sudah diubah */
+            design?: {
+                [key: string]: unknown;
+            };
             /** @description URL https atau data URI, 8 MB per gambar */
             images?: string[];
             clips?: string[];
@@ -1794,7 +1895,7 @@ export interface components {
             /** @example evt_9f2c1a7b3d4e5f60718293a4 */
             id: string;
             /** @enum {string} */
-            type: "order.paid" | "order.expired" | "order.cancelled" | "service.active" | "customer.created" | "balance.low" | "webhook.test";
+            type: "order.paid" | "order.expired" | "order.cancelled" | "service.active" | "studio.video.completed" | "studio.video.failed" | "customer.created" | "balance.low" | "webhook.test";
             /** Format: date-time */
             created_at: string;
             store?: {
@@ -1805,6 +1906,8 @@ export interface components {
                 order?: components["schemas"]["Order"];
                 /** @description hanya pada service.active */
                 service?: components["schemas"]["Service"];
+                /** @description hanya pada studio.video.* */
+                video?: components["schemas"]["StudioVideo"];
                 customer?: {
                     id?: number;
                     name?: string;
@@ -2794,6 +2897,88 @@ export interface operations {
             503: components["responses"]["ServiceUnavailable"];
         };
     };
+    studioDesignVideoAi: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    prompt?: string;
+                    /**
+                     * Format: uri
+                     * @description video contoh TikTok, YouTube, Instagram, Facebook
+                     */
+                    reference_url?: string;
+                    /**
+                     * @default 10
+                     * @enum {integer}
+                     */
+                    duration?: 10 | 20 | 30 | 40 | 50 | 60;
+                    /**
+                     * @default 9:16
+                     * @enum {string}
+                     */
+                    aspect_ratio?: "9:16" | "16:9" | "1:1" | "4:5";
+                    /**
+                     * @default id
+                     * @enum {string}
+                     */
+                    language?: "id" | "en";
+                    images?: string[];
+                    /** @description wajib true bila ada images */
+                    images_consent?: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudioDesign"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            402: components["responses"]["StudioPayment"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["Invalid"];
+            429: components["responses"]["TooMany"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    studioVideoAiDesign: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudioDesign"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            429: components["responses"]["TooMany"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
     studioVideos: {
         parameters: {
             query?: {
@@ -3519,6 +3704,50 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+        };
+    };
+    webhookStudioVideoCompleted: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["WebhookEvent"];
+            };
+        };
+        responses: {
+            /** @description Diterima */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    webhookStudioVideoFailed: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["WebhookEvent"];
+            };
+        };
+        responses: {
+            /** @description Diterima */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
         };
     };
     webhookOrderPaid: {

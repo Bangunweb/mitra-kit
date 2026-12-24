@@ -31,6 +31,7 @@ Alamat dasar: `https://<host-toko>/toko/v1` (host toko = `https://<domain>` atau
 | POST | `/me/services/{type}/{id}/actions` · `/me/services/link` | pk + ct | daya VPS, atur sandi · tautan portal |
 | GET | `/me/studio/options` · `/styles` · `/voices` | pk + ct | pilihan [AI Studio](./studio) |
 | POST | `/me/studio/estimate` | pk + ct | perkiraan biaya video |
+| POST | `/me/studio/video-ai/enhance` · GET `…/enhance/{id}` | pk + ct | rancangan Video AI |
 | GET/POST | `/me/studio/videos` · GET `/me/studio/videos/{id}` | pk + ct | daftar, buat, status video |
 | POST | `/me/studio/videos/{id}/revise` · `/cancel` · `/retry` · `/restore` · `/share` | pk + ct | ubah, hentikan, ulang, versi lama, bagikan |
 | GET | `/me/studio/videos/{id}/versions` | pk + ct | riwayat versi |
