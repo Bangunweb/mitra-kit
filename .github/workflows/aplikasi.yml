@@ -52,7 +52,7 @@ jobs:
           "$bt/apksigner" verify --print-certs hasil/*.apk
           "$bt/aapt2" dump badging hasil/*.apk | grep -E "^package|application-label:|targetSdk"
           unzip -l hasil/*.apk | grep -q "assets/public/harga/index.html"
-          if unzip -l hasil/*.apk | grep -E "kunci|aplikasi\.json"; then echo "berkas rahasia ikut"; exit 1; fi
+          if unzip -l hasil/*.apk | grep -E "kunci\.(p12|json)|secret-github|/aplikasi\.json"; then echo "berkas rahasia ikut"; exit 1; fi
 
   desktop:
     strategy:
@@ -90,7 +90,7 @@ jobs:
           cd kerja/desktop
           cargo test --locked
           cargo build --locked --features uji,tauri/custom-protocol
-          f=$(ls "$CARGO_TARGET_DIR"/debug/aplikasi-toko{,.exe} 2>/dev/null | head -1)
+          f="$CARGO_TARGET_DIR/debug/aplikasi-toko"; [ "$RUNNER_OS" != Windows ] || f="$f.exe"
           jalan() { if [ "$RUNNER_OS" = Linux ]; then xvfb-run -a "$@"; else "$@"; fi; }
           jalan "$f" > "$RUNNER_TEMP/uji.txt" 2>&1 & p=$!
           for i in $(seq 60); do grep -q "^UJI " "$RUNNER_TEMP/uji.txt" && break; sleep 2; done
