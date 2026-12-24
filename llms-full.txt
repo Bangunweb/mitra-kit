@@ -187,6 +187,16 @@ const { orders, hasMore } = await toko.orders.list({ limit: 20, before: lastId }
 
 Lihat [Pembayaran QRIS](./pembayaran-qris).
 
+## `toko.events` — hadiah token
+
+```ts
+const { events, history } = await toko.events.list();       // hadiah & check-in harian yang bisa diambil
+await toko.events.claim(events[0].id);                      // { title, tokens, display_value, balance }
+await toko.events.redeem('NATAL2026');                      // tukar kode
+```
+
+Banner, popup, dan bonus yang sedang tayang ada di `store.promotions`. Lihat [Hadiah token & promosi](./hadiah).
+
 ## `toko.services` — VPS, domain, hosting, GPU, Studio
 
 ```ts
@@ -325,7 +335,7 @@ bukan per /64, supaya VPS tetangga di blok IPv6 yang sama tidak ikut menghabiska
 - Jangan menaruh `sk_live_…` di kode browser atau variabel `NEXT_PUBLIC_*`.
 - Jangan menulis token ke URL, log, atau analitik.
 - Tampilkan HTML dari jawaban AI hanya lewat renderer yang meng-escape (template memakai `inti/markdown`).
-- Content-Security-Policy: template Next.js memasang CSP dasar di `next.config.mjs`
+- Content-Security-Policy: template Next.js memasang CSP dasar di `next.config.ts`
   (`connect-src` hanya alamat API toko, `frame-ancestors 'none'`). Perketat bila Anda tidak memakai gaya/skrip inline.
 - `localStorage` menyimpan sesi (default). Bila website Anda memuat skrip pihak ketiga yang tidak tepercaya, pertimbangkan
   `storage: 'session'` atau adapter sendiri.
@@ -375,6 +385,10 @@ Alur:
 Galat dikembalikan sebagai `?error=` dan dilempar sebagai `TokoError` berpesan Indonesia:
 `access_denied` → "Masuk Google dibatalkan.", `google_unavailable` → "Masuk dengan Google belum tersedia di toko ini.",
 state tidak cocok → `invalid_code`.
+
+**Aplikasi Android/desktop**: Google menolak login di dalam WebView. Folder `aplikasi/` membuka halamannya di browser dan kembali lewat
+`com.namatoko.aplikasi://masuk` (Android, izinkan di panel) atau `http://127.0.0.1:<port>/masuk` (desktop, selalu boleh); kode di
+website tidak berubah. Aplikasi buatan sendiri bisa memakai kedua bentuk `return_to` itu.
 
 `returnTo` harus berada di origin yang terdaftar. Di mode contoh, Google langsung masuk sebagai "Pengguna Contoh".
 

@@ -268,6 +268,19 @@
   }
 
   /** Bingkai halaman masuk/daftar/dll. */
+  /** Bonus akun baru dari panel mitra (halaman Daftar & Masuk); null bila tidak ada / kuota habis. */
+  function kotakBonus(store) {
+    const b = Konfigurasi.bonusDaftar(store);
+    return b
+      ? h(
+          'div',
+          { class: 'pesan pesan-info', style: { marginBottom: '16px' } },
+          ikon('hadiah', 'ikon-kecil'),
+          h('span', null, h('strong', null, b.title), h('br'), [b.text, b.quota_text].filter(Boolean).join('. ')),
+        )
+      : null;
+  }
+
   function kartuAuth(judul, sub, ...isi) {
     return h(
       'div',
@@ -935,6 +948,7 @@
     isian,
     kotakPesan,
     kartuAuth,
+    kotakBonus,
     galatIsian,
     grafikBatang,
     barisPesanan,

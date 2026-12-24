@@ -55,8 +55,8 @@ function fetchDiperiksa() {
 beforeEach(() => vi.spyOn(console, 'info').mockImplementation(() => {}));
 
 describe('kontrak openapi.yaml', () => {
-  it('openapi.yaml versi 1.3.0 dan memuat semua endpoint Storefront', () => {
-    expect(spec.info.version).toBe('1.3.0');
+  it('openapi.yaml versi 1.4.0 dan memuat semua endpoint Storefront', () => {
+    expect(spec.info.version).toBe('1.4.0');
     expect(Object.keys(spec.paths)).toEqual(
       expect.arrayContaining([
         '/me/studio/estimate',
@@ -118,6 +118,15 @@ describe('kontrak openapi.yaml', () => {
     vi.advanceTimersByTime(16_000);
     await toko.orders.get(o1.id); // paid
     await toko.orders.list({ limit: 1 });
+    // hadiah
+    const ev = await toko.events.list();
+    await toko.events.claim(ev.events[0]!.id);
+    await toko.events.claim(ev.events[0]!.id).catch((e) => expect(e.code).toBe('event_unavailable'));
+    await toko.events.claim(ev.events[1]!.id);
+    await toko.events.redeem('SALAH').catch((e) => expect(e.code).toBe('not_found'));
+    const r = await toko.events.redeem(' hadiah10 ');
+    expect((await toko.me.get()).balance.tokens).toBe(r.balance.tokens);
+    expect((await toko.events.list()).history).toHaveLength(3);
     // layanan
     const kat = await toko.services.catalog();
     await toko.services.catalog({ type: 'vps' });

@@ -5,7 +5,16 @@ import { API_BAWAAN, GalatCli, type KunciPublik, MitraKitApi, type TokoCli } fro
 import { BANTUAN, GalatArgumen, type Template, uraiArgumen } from './args';
 import { nodeCukup, pesanNodeLama } from './node';
 import { deteksiPm, type PengelolaPaket, perintahJalan } from './pm';
-import { folderBolehDipakai, namaPaket, salinTemplate, sesuaikanPackageJson, tulisKonfigurasi } from './proyek';
+import {
+  alamatTokoProyek,
+  bisaDitanam,
+  folderBolehDipakai,
+  namaPaket,
+  pasangAplikasi,
+  salinTemplate,
+  sesuaikanPackageJson,
+  tulisKonfigurasi,
+} from './proyek';
 import { VERSI } from './versi';
 
 export const DOKUMENTASI = 'https://bangunweb.github.io/mitra-kit/';
@@ -156,7 +165,7 @@ async function sambungkan(
     return null;
   }
   try {
-    return await api.kunciPublik(token, toko.id);
+    return { ...(await api.kunciPublik(token, toko.id)), name: toko.name };
   } catch (e) {
     if (e instanceof GalatCli && e.status === 403) {
       l.ui.warn(e.kode === 'api_disabled' ? belumDibuka : `${e.message}\nProyek dibuat dalam mode contoh.`);
@@ -164,6 +173,49 @@ async function sambungkan(
     }
     throw e;
   }
+}
+
+/** Alamat website yang dimuat aplikasi (Next.js dan website lain). Kosong = diisi nanti di aplikasi.json. */
+async function alamatWebsite(l: Lingkungan, tanya: boolean): Promise<string> {
+  const CONTOH = 'https://alamat-website-anda.com';
+  if (!tanya) return CONTOH;
+  const v = wajib(
+    await l.ui.text({
+      message: 'Alamat website Anda yang sudah online (kosongkan bila belum ada)',
+      placeholder: 'https://tokosaya.com',
+      validate: (x) =>
+        !x.trim() || /^https:\/\/[^\s/]+\.[^\s]+$/.test(x.trim()) ? undefined : 'Harus diawali https://',
+    }),
+  );
+  return v.trim() || CONTOH;
+}
+
+const LANGKAH_APLIKASI = [
+  'Folder aplikasi/ siap. Isi aplikasi/aplikasi.json (nama, ID, versi, ikon), lalu pilih:',
+  '  - tanpa memasang apa pun: unggah proyek ke GitHub, buka Actions > Aplikasi > Run workflow',
+  '  - di komputer ini: cd aplikasi, npm ci, npm run cek, npm run android / npm run desktop',
+  `Panduan: ${DOKUMENTASI}pemula/aplikasi`,
+].join('\n');
+
+/** `tambah-aplikasi [folder]`: pasang folder aplikasi/ ke website yang sudah ada. */
+async function tambahAplikasi(l: Lingkungan, folder: string, tanya: boolean): Promise<number> {
+  const dir = resolve(l.cwd, folder);
+  if (!existsSync(dir)) {
+    l.ui.error(`Folder "${folder}" tidak ada.`);
+    return 1;
+  }
+  if (existsSync(join(dir, 'aplikasi'))) {
+    l.ui.error('Folder "aplikasi" sudah ada di proyek ini. Hapus atau ganti namanya dulu bila ingin memasang ulang.');
+    return 1;
+  }
+  const isi = bisaDitanam(dir) ? 'bawaan' : await alamatWebsite(l, tanya);
+  const nama = tanya
+    ? wajib(await l.ui.text({ message: 'Nama aplikasi', placeholder: 'Toko Saya', defaultValue: 'Toko Saya' }))
+    : null;
+  pasangAplikasi(join(l.folderTemplate, 'aplikasi'), dir, { nama, alamatToko: alamatTokoProyek(dir), isi });
+  l.ui.catatan(LANGKAH_APLIKASI, 'Aplikasi Android & desktop');
+  l.ui.outro('Selesai.');
+  return 0;
 }
 
 /** Jalankan CLI; hasil = kode keluar. */
@@ -198,6 +250,8 @@ export async function jalankan(l: Lingkungan): Promise<number> {
   const tanya = ui.interaktif && !a.yes;
 
   try {
+    if (a.tambahAplikasi) return await tambahAplikasi(l, a.folder ?? '.', tanya);
+
     // 1. Folder
     let folder = a.folder;
     if (folder === undefined) {
@@ -288,6 +342,25 @@ export async function jalankan(l: Lingkungan): Promise<number> {
         : `${relative(dir, berkasKonfig)} dikosongkan: website berjalan dalam mode contoh.`,
     );
 
+    // Aplikasi Android + desktop (opsional)
+    const denganAplikasi =
+      a.aplikasi ||
+      (tanya &&
+        wajib(
+          await ui.confirm({
+            message: 'Siapkan juga aplikasi Android & desktop?',
+            active: 'Ya',
+            inactive: 'Nanti',
+            initialValue: false,
+          }),
+        ));
+    if (denganAplikasi)
+      pasangAplikasi(join(l.folderTemplate, 'aplikasi'), dir, {
+        nama: kunci?.name,
+        alamatToko: kunci?.api_url,
+        isi: template === 'html' ? 'bawaan' : 'https://alamat-website-anda.com',
+      });
+
     // 5. Pasang dependensi (Next)
     const pm = deteksiPm(l.env.npm_config_user_agent);
     let terpasang = template === 'html';
@@ -329,6 +402,7 @@ export async function jalankan(l: Lingkungan): Promise<number> {
       );
     }
     ui.catatan(baris.join('\n'), 'Langkah berikut');
+    if (denganAplikasi) ui.catatan(LANGKAH_APLIKASI, 'Aplikasi Android & desktop');
     ui.outro(`Dokumentasi: ${DOKUMENTASI}`);
     return 0;
   } catch (e) {

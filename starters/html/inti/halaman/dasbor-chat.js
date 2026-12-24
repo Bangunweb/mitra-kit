@@ -3,6 +3,11 @@ Situs.halaman('dasbor-chat', async (ctx, isi) => {
   const { h, t, ikon, tautan, ganti } = Situs;
   const { toko } = ctx;
   const BATAS_RIWAYAT = 20; // pesan terakhir yang dikirim ke model
+  const atur = Konfigurasi.chat(); // tema/tema.js → chat
+  if (!Konfigurasi.fitur('chat')) {
+    location.replace(tautan('dasbor/'));
+    return;
+  }
 
   ganti(isi, Komponen.judulDasbor(t('chat.judul'), t('chat.sub')), Situs.memuat(6));
 
@@ -59,6 +64,7 @@ Situs.halaman('dasbor-chat', async (ctx, isi) => {
   );
   const modelTersimpan = localStorage.getItem(simpanModel);
   if (modelTersimpan && bisa.some((m) => m.id === modelTersimpan)) pilihModel.value = modelTersimpan;
+  else if (atur.model && bisa.some((m) => m.id === atur.model)) pilihModel.value = atur.model;
   pilihModel.addEventListener('change', () => localStorage.setItem(simpanModel, pilihModel.value));
 
   const tombolHapus = h(
@@ -185,7 +191,7 @@ Situs.halaman('dasbor-chat', async (ctx, isi) => {
       jawab = await Chat.kirim(toko, {
         apiKey,
         model: pilihModel.value,
-        messages: log.slice(-BATAS_RIWAYAT),
+        messages: [...(atur.arahan ? [{ role: 'system', content: atur.arahan }] : []), ...log.slice(-BATAS_RIWAYAT)],
         signal: henti.signal,
         onPotongan: (sejauh) => {
           jawab = sejauh;

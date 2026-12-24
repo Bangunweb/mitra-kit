@@ -5,6 +5,7 @@ import { GalatArgumen, uraiArgumen } from '../src/args';
 import { deteksiPm, perintahJalan } from '../src/pm';
 import {
   folderBolehDipakai,
+  idAplikasi,
   namaPaket,
   salinTemplate,
   sesuaikanPackageJson,
@@ -15,7 +16,17 @@ import { templateTiruan, tmp } from './bantu';
 
 describe('argumen', () => {
   it('bawaan', () => {
-    expect(uraiArgumen([])).toEqual({ login: true, yes: false, help: false, version: false, open: true });
+    expect(uraiArgumen([])).toEqual({
+      login: true,
+      yes: false,
+      help: false,
+      version: false,
+      open: true,
+      aplikasi: false,
+      tambahAplikasi: false,
+    });
+    expect(uraiArgumen(['tambah-aplikasi', 'web'])).toMatchObject({ tambahAplikasi: true, folder: 'web' });
+    expect(uraiArgumen(['x', '--aplikasi'])).toMatchObject({ aplikasi: true, tambahAplikasi: false });
   });
   it('lengkap, termasuk bentuk --opsi=nilai', () => {
     expect(uraiArgumen(['toko-ku', '--template', 'html', '--store=6', '--no-login', '-y', '--no-open'])).toMatchObject({
@@ -65,6 +76,14 @@ describe('proyek', () => {
     writeFileSync(join(d, 'isi', 'a.txt'), 'x');
     expect(folderBolehDipakai(join(d, 'isi'))).toBe(false);
     expect(folderBolehDipakai(join(d, 'isi', 'a.txt'))).toBe(false);
+  });
+
+  it('idAplikasi: sah untuk Android dan desktop', () => {
+    expect(idAplikasi('https://sumberai.web.id')).toBe('id.web.sumberai');
+    expect(idAplikasi('https://www.k40-service.com/')).toBe('com.k40service');
+    expect(idAplikasi('https://9router.my.id')).toBe('id.my.t9router');
+    expect(idAplikasi('https://app.toko.id')).toBe('id.toko.app.toko');
+    expect(idAplikasi('bukan alamat')).toBeNull();
   });
 
   it('namaPaket', () => {

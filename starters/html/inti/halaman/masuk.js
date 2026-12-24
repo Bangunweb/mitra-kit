@@ -101,6 +101,7 @@ Situs.halaman('masuk', async (ctx, isi) => {
     Komponen.kartuAuth(
       t('masuk.judul'),
       t('masuk.sub', { toko: store.name }),
+      Komponen.kotakBonus(store),
       form,
       google,
       h(

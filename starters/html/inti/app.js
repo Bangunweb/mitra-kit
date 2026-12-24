@@ -19,6 +19,10 @@
   const IKON_BAWAAN = window.TOKO_IKON_BAWAAN || {};
   const TEMA = window.TOKO_TEMA || {};
   const SVG = 'http://www.w3.org/2000/svg';
+  // Pengaturan mitra di tema/tema.js (merek, menu, fitur, kontak, pengumuman, analitik, tautan aplikasi).
+  const Atur = window.Konfigurasi;
+  Atur.pasangTampilan();
+  Atur.pasangAnalitik();
 
   /* ---------- teks ---------- */
 
@@ -296,10 +300,19 @@
 
   /** Menu publik + "Layanan" (alamat toko) bila mitra menjualnya. Alamat hanya https dari server toko. */
   function navPublik(store) {
-    if (layananDiSini(store))
-      return [...NAV_PUBLIK.slice(0, 2), ['layanan/', 'nav.layanan', 'lapis'], ...NAV_PUBLIK.slice(2)];
     const url = urlLayanan(store);
-    return url ? [...NAV_PUBLIK, [url, 'nav.layanan', 'lapis']] : NAV_PUBLIK;
+    const semua = layananDiSini(store)
+      ? [...NAV_PUBLIK.slice(0, 2), ['layanan/', 'nav.layanan', 'lapis'], ...NAV_PUBLIK.slice(2)]
+      : url
+        ? [...NAV_PUBLIK, [url, 'nav.layanan', 'lapis']]
+        : NAV_PUBLIK;
+    const { bawaan, tambah } = Atur.menu(semua);
+    // Bagian beranda yang disembunyikan tidak perlu ada di menu.
+    const bagian = Atur.bagianBeranda();
+    return [
+      ...bawaan.filter(([j]) => !j.startsWith('#') || bagian.includes(j.slice(1))).map(([j, k, i]) => [j, t(k), i]),
+      ...tambah.map((x) => [x.alamat, x.teks, x.alamat.startsWith('https://') ? 'eksternal' : 'kanan']),
+    ];
   }
 
   /**
@@ -315,7 +328,7 @@
     return u?.startsWith('https://') ? u : null;
   }
 
-  const hrefNav = (j) => (j.startsWith('https://') ? j : tautan(j));
+  const hrefNav = (j) => (/^(https|mailto|tg):/.test(j) ? j : tautan(j));
 
   /** Mitra yang sudah memasang tautan Layanan sendiri lewat tema/tema.js: sisakan satu saja per menu. */
   function rapikanLayanan(store) {
@@ -371,7 +384,7 @@
       );
       ganti(
         menuHp,
-        navPublik(ctx.store).map(([j, k, i]) => h('a', { href: hrefNav(j), 'aria-current': aktif(j) }, ikon(i), t(k))),
+        navPublik(ctx.store).map(([j, k, i]) => h('a', { href: hrefNav(j), 'aria-current': aktif(j) }, ikon(i), k)),
         sudah
           ? h('a', { class: 'tombol tombol-utama', href: tautan('dasbor/') }, t('nav.dasbor'))
           : [
@@ -393,7 +406,7 @@
         h(
           'nav',
           { class: 'nav', 'aria-label': 'Utama' },
-          navPublik(ctx.store).map(([j, k]) => h('a', { href: hrefNav(j), 'aria-current': aktif(j) }, t(k))),
+          navPublik(ctx.store).map(([j, k]) => h('a', { href: hrefNav(j), 'aria-current': aktif(j) }, k)),
         ),
         aksi,
       ),
@@ -422,12 +435,88 @@
         ),
       );
     }
+    for (const [nama, url] of Atur.sosmed())
+      o.push(h('li', null, h('a', { href: url, rel: 'noopener', target: '_blank' }, nama)));
     return o;
+  }
+
+  /** Tautan unduh aplikasi (tema/tema.js → aplikasi). */
+  function tautanAplikasi() {
+    return Atur.aplikasi().map(([jenis, url]) =>
+      h('li', null, h('a', { href: url, rel: 'noopener', target: '_blank' }, t(`aplikasi.${jenis}`))),
+    );
+  }
+
+  function barisPengumuman(store) {
+    const p = Atur.pengumuman() || Atur.bannerPanel(store);
+    if (!p) return null;
+    const alamat = p.alamat ? hrefNav(p.alamat) : null;
+    const el = h(
+      'aside',
+      { class: 'banner banner-pengumuman', 'aria-label': t('pengumuman.label') },
+      h(
+        'div',
+        { class: 'wadah' },
+        h('span', null, p.teks, alamat ? [' ', h('a', { href: alamat }, p.tombol || t('pengumuman.lihat'))] : null),
+        p.tutup
+          ? h(
+              'button',
+              {
+                type: 'button',
+                class: 'banner-tutup',
+                'aria-label': t('umum.tutup'),
+                onclick: () => {
+                  p.tutup();
+                  el.remove();
+                },
+              },
+              ikon('tutup', 'ikon-kecil'),
+            )
+          : null,
+      ),
+    );
+    return el;
+  }
+
+  /** Popup dari panel mitra (menu Tampilan): sekali per isi, per perangkat. */
+  function popupPanel(store) {
+    const p = Atur.popupPanel(store);
+    if (!p) return;
+    const alamat = p.alamat ? hrefNav(p.alamat) : null;
+    const gambar = p.gambar ? h('img', { src: p.gambar, alt: p.judul || '', class: 'popup-gambar' }) : null;
+    const dlg = dialog(
+      [
+        gambar && alamat ? h('a', { href: alamat }, gambar) : gambar,
+        p.judul ? h('h2', null, p.judul) : null,
+        p.teks ? h('p', { class: 'redup' }, p.teks) : null,
+        h(
+          'div',
+          { class: 'dialog-aksi' },
+          h('button', { type: 'button', class: 'tombol', onclick: () => dlg.close() }, t('umum.tutup')),
+          alamat ? h('a', { class: 'tombol tombol-utama', href: alamat }, p.tombol) : null,
+        ),
+      ],
+      { label: p.judul || t('pengumuman.label'), saatTutup: p.ingat },
+    );
+  }
+
+  function tombolWa(store) {
+    const w = Atur.tombolWa(store);
+    return w
+      ? h(
+          'a',
+          { class: 'wa-melayang', href: w.alamat, target: '_blank', rel: 'noopener', 'aria-label': t('kaki.whatsapp') },
+          ikon('whatsapp'),
+        )
+      : null;
   }
 
   function kaki(ctx) {
     const s = ctx.store || {};
     const li = (j, k) => h('li', null, h('a', { href: tautan(j) }, t(k)));
+    const ada = (nama) => Atur.menuTampil(nama);
+    const unduh = tautanAplikasi();
+    const catatan = Atur.catatanKaki();
     return h(
       'footer',
       { class: 'kaki' },
@@ -442,12 +531,12 @@
           h(
             'ul',
             null,
-            li('model/', 'nav.model'),
-            li('harga/', 'nav.harga'),
-            li('#kalkulator', 'nav.kalkulator'),
-            layananDiSini(s)
+            ada('model') && li('model/', 'nav.model'),
+            ada('harga') && li('harga/', 'nav.harga'),
+            ada('kalkulator') && Atur.bagianBeranda().includes('kalkulator') && li('#kalkulator', 'nav.kalkulator'),
+            layananDiSini(s) && ada('layanan')
               ? li('layanan/', 'nav.layanan')
-              : urlLayanan(s)
+              : urlLayanan(s) && ada('layanan')
                 ? h('li', null, h('a', { href: urlLayanan(s) }, t('nav.layanan')))
                 : null,
             li('dasbor/', 'nav.dasbor'),
@@ -460,10 +549,11 @@
           h(
             'ul',
             null,
-            li('panduan/', 'kaki.panduan'),
-            li('panduan/#kode', 'kaki.contoh_kode'),
+            ada('panduan') && li('panduan/', 'kaki.panduan'),
+            ada('panduan') && li('panduan/#kode', 'kaki.contoh_kode'),
             li('dasbor/kunci/', 'dasbor.menu.kunci'),
           ),
+          unduh.length ? [h('h3', { class: 'kaki-unduh' }, t('aplikasi.judul')), h('ul', null, unduh)] : null,
         ),
         h(
           'div',
@@ -485,6 +575,7 @@
               ? t('kaki.hak_cipta', { tahun: new Date().getFullYear(), toko: s.name })
               : t('kaki.hak_cipta_tanpa_nama', { tahun: new Date().getFullYear() }),
           ),
+          catatan ? h('span', null, catatan) : null,
           h('span', null, t('kaki.merek_logo')),
         ),
       ),
@@ -521,6 +612,7 @@
       'saldo',
       [
         ['dasbor/isi-saldo/', 'isi_saldo', 'dompet', 'dasbor-isi-saldo'],
+        ['dasbor/hadiah/', 'hadiah', 'hadiah', 'dasbor-hadiah'],
         ['dasbor/riwayat/', 'riwayat', 'riwayat', 'dasbor-riwayat'],
         ['dasbor/tagihan/', 'tagihan', 'struk', 'dasbor-tagihan'],
       ],
@@ -545,8 +637,14 @@
   }
 
   function grupNav(ctx) {
-    return GRUP_DASBOR.filter(([grup]) => grup !== 'layanan' || layananDiSini(ctx.store)).map(([grup, daftar]) =>
-      h(
+    return GRUP_DASBOR.filter(([grup]) => grup !== 'layanan' || layananDiSini(ctx.store)).map(([grup, semua]) => {
+      const daftar = semua.filter(
+        ([j]) =>
+          (j !== 'dasbor/chat/' || Atur.fitur('chat')) &&
+          (j !== 'panduan/' || Atur.menuTampil('panduan')) &&
+          (j !== 'dasbor/hadiah/' || Atur.hadiahDiSini(ctx.store)),
+      );
+      return h(
         'div',
         { class: 'grup-nav' },
         grup ? h('small', null, t(`dasbor.grup.${grup}`)) : null,
@@ -558,8 +656,8 @@
             t(`dasbor.menu.${k}`),
           ),
         ),
-      ),
-    );
+      );
+    });
   }
 
   /** Kerangka dasbor: sidebar bergrup (PC), bilah atas + nav bawah + laci menu (HP). */
@@ -654,7 +752,7 @@
     const navBawah = h(
       'nav',
       { class: 'nav-bawah', 'aria-label': 'Dasbor' },
-      NAV_BAWAH.map(([j, k, i]) =>
+      NAV_BAWAH.filter(([j]) => j !== 'dasbor/chat/' || Atur.fitur('chat')).map(([j, k, i]) =>
         h('a', { href: tautan(j), 'aria-current': ctx.jalurNav === j ? 'page' : null }, ikon(i), t(`dasbor.menu.${k}`)),
       ),
     );
@@ -805,6 +903,7 @@
         ctx.store = { name: '', features: {}, contact: {} };
       }
     }
+    ctx.store = Atur.terapkan(ctx.store);
     terapkanWarna(ctx.store.color);
 
     // Judul tab: "<halaman> · <toko>"
@@ -826,6 +925,8 @@
 
     // Kerangka
     const banner = [];
+    const umum = barisPengumuman(ctx.store);
+    if (umum) banner.push(umum);
     if (toko.isDemo) {
       banner.push(
         h(
@@ -850,6 +951,9 @@
       wadahHalaman = h('main', { id: 'isi', tabindex: '-1' });
       // Tata auth tanpa kaki. Jangan masukkan null ke replaceChildren: DOM mengubahnya jadi teks "null".
       body.replaceChildren(lompat, ...banner, kepala(ctx), wadahHalaman, ...(tata === 'auth' ? [] : [kaki(ctx)]));
+      const wa = tata === 'biasa' ? tombolWa(ctx.store) : null;
+      if (wa) body.append(wa);
+      if (tata === 'biasa') popupPanel(ctx.store);
     }
     body.classList.add(`tata-${tata}`);
 
@@ -866,6 +970,8 @@
 
   /** Petunjuk teknis hanya untuk pengembang: localhost/127.x/[::1]/*.local atau ?debug di alamat. */
   function modePengembang() {
+    // Aplikasi Android/desktop juga beralamat localhost, tetapi penggunanya pelanggan.
+    if (window.TOKO_APLIKASI) return false;
     const host = location.hostname;
     return (
       host === 'localhost' ||

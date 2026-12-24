@@ -532,6 +532,33 @@ Situs.halaman('beranda', async (ctx, isi) => {
   }
 
   /* ---------- FAQ & ajakan ---------- */
+  const ajakan = h(
+    'div',
+    { class: 'ajakan' },
+    h(
+      'div',
+      null,
+      h(
+        'h2',
+        null,
+        Number.isFinite(minimum)
+          ? t('beranda.ajakan_judul_min', { min: Format.rupiah(minimum) })
+          : t('beranda.ajakan_judul'),
+      ),
+      h('p', null, t('beranda.ajakan_sub_v2')),
+    ),
+    h(
+      'div',
+      { class: 'ajakan-aksi' },
+      h(
+        'a',
+        { class: 'tombol tombol-utama', href: tautan(masuk ? 'dasbor/isi-saldo/' : 'daftar/') },
+        masuk ? t('dasbor.isi_saldo') : t('nav.daftar_gratis'),
+        ikon('panah', 'ikon-kecil'),
+      ),
+      h('a', { class: 'tombol', href: tautan('model/') }, t('beranda.lihat_model')),
+    ),
+  );
   const seksiFaq = h(
     'section',
     { class: 'seksi', id: 'faq' },
@@ -555,37 +582,42 @@ Situs.halaman('beranda', async (ctx, isi) => {
           h('details', { open: i === 0 }, h('summary', null, f.t, ikon('tambah')), h('p', null, f.j)),
         ),
       ),
-      h(
-        'div',
-        { class: 'ajakan', style: { marginTop: '64px' } },
-        h(
-          'div',
-          null,
-          h(
-            'h2',
-            null,
-            Number.isFinite(minimum)
-              ? t('beranda.ajakan_judul_min', { min: Format.rupiah(minimum) })
-              : t('beranda.ajakan_judul'),
-          ),
-          h('p', null, t('beranda.ajakan_sub_v2')),
-        ),
-        h(
-          'div',
-          { class: 'ajakan-aksi' },
-          h(
-            'a',
-            { class: 'tombol tombol-utama', href: tautan(masuk ? 'dasbor/isi-saldo/' : 'daftar/') },
-            masuk ? t('dasbor.isi_saldo') : t('nav.daftar_gratis'),
-            ikon('panah', 'ikon-kecil'),
-          ),
-          h('a', { class: 'tombol', href: tautan('model/') }, t('beranda.lihat_model')),
-        ),
-      ),
+      h('div', { style: { marginTop: '64px' } }, ajakan),
     ),
   );
 
-  ganti(isi, hero, seksiPenyedia, seksiEtalase, seksiDev, seksiHarga, seksiKalkulator, seksiFaq);
+  // Susunan dari tema/tema.js → beranda.urutan. Ajakan daftar selalu di akhir walau FAQ disembunyikan.
+  const bagian = {
+    penyedia: seksiPenyedia,
+    etalase: seksiEtalase,
+    developer: seksiDev,
+    paket: seksiHarga,
+    kalkulator: seksiKalkulator,
+    faq: seksiFaq,
+  };
+  const urutan = Konfigurasi.bagianBeranda();
+  const dipakai = urutan.map((x) => bagian[x]).filter(Boolean);
+  if (!urutan.includes('faq')) dipakai.push(h('section', { class: 'seksi' }, h('div', { class: 'wadah' }, ajakan)));
+  // Latar abu berselang-seling mengikuti susunan yang dipakai.
+  for (const [i, el] of dipakai.entries()) el.classList.toggle('seksi-abu', i % 2 === 0);
+  const gambar = Konfigurasi.spanduk();
+  const seksiSpanduk = gambar.length
+    ? h(
+        'section',
+        { class: 'spanduk', 'aria-label': t('pengumuman.label') },
+        h(
+          'div',
+          { class: 'wadah' },
+          gambar.map((x) => {
+            const g = h('img', { src: x.gambar, alt: x.keterangan, loading: 'eager' });
+            return x.alamat
+              ? h('a', { href: /^https:/.test(x.alamat) ? x.alamat : tautan(x.alamat) }, g)
+              : h('div', null, g);
+          }),
+        ),
+      )
+    : null;
+  ganti(isi, seksiSpanduk, hero, dipakai);
 
   // Tautan jangkar dari halaman lain (…/#kalkulator): gulir sesudah isi tergambar.
   if (location.hash) {

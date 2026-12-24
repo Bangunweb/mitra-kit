@@ -34,6 +34,8 @@ import {
   TOKEN_PER_RUPIAH,
 } from './data';
 
+const HADIAH = ['', 'Hadiah selamat datang', 'Check-in harian', 'Kode hadiah'];
+const HADIAH_TOKEN = 1000 * TOKEN_PER_RUPIAH;
 const KUNCI_STATE = 'bwtoko-demo:state';
 const MASA_AKSES_S = 3600;
 const MASA_TAGIHAN_MS = 30 * 60_000;
@@ -109,6 +111,7 @@ interface StateD {
   orders: PesananD[];
   usage: PakaiD[];
   svc?: (Service & { uid: number })[];
+  hadiah?: { uid: number; id: number; t: number }[];
 }
 
 /** Penyimpanan sinkron untuk state contoh. */
@@ -482,6 +485,27 @@ export function buatBackendContoh(simpan: SimpanSinkron | null): BackendContoh {
     return { harga, svc: { title: lama ? `Perpanjang ${title}` : title, item, baru: !lama } };
   };
 
+  const hadiah = (s: StateD, h: Headers, id: number): Response => {
+    const u = wajibMasuk(s, h);
+    s.hadiah ??= [];
+    const n = s.hadiah.filter((x) => x.uid === u.id && x.id === id);
+    if (id === 2 ? n.some((x) => iso(x.t).slice(0, 10) === iso(Date.now()).slice(0, 10)) : n.length)
+      throw new GalatD(
+        422,
+        'event_unavailable',
+        id === 2 ? 'Sudah check-in hari ini. Kembali besok.' : 'Anda sudah mengambil hadiah ini.',
+      );
+    s.hadiah.push({ uid: u.id, id, t: Date.now() });
+    u.tokens += HADIAH_TOKEN;
+    tulis(s);
+    return json(200, {
+      title: HADIAH[id],
+      tokens: HADIAH_TOKEN,
+      display_value: rupiah(HADIAH_TOKEN / TOKEN_PER_RUPIAH),
+      balance: saldo(s, u),
+    });
+  };
+
   // ---------- rute ----------
   async function tangani(
     method: string,
@@ -526,6 +550,39 @@ export function buatBackendContoh(simpan: SimpanSinkron | null): BackendContoh {
           .sort((a) => (a.tld === akhir.join('.') ? -1 : 0));
         return json(200, { name: nama, results });
       }
+      case 'GET /me/events': {
+        const u = wajibMasuk(s, h);
+        const milik = (s.hadiah ?? []).filter((x) => x.uid === u.id);
+        const nilai = { tokens: HADIAH_TOKEN, display_value: rupiah(HADIAH_TOKEN / TOKEN_PER_RUPIAH) };
+        return json(200, {
+          events: [1, 2].map((id) => {
+            const n = milik.filter((x) => x.id === id);
+            const hariIni = n.some((x) => iso(x.t).slice(0, 10) === iso(Date.now()).slice(0, 10));
+            const max = id === 1 ? 1 : 7;
+            return {
+              id,
+              type: id === 1 ? 'gift' : 'daily',
+              title: HADIAH[id],
+              ...nilai,
+              claimable: n.length < max && !hariIni,
+              done: n.length >= max,
+              reason: null,
+              claimed_count: n.length,
+              max_claims: max,
+              claimed_today: id === 2 && hariIni,
+              ends_at: iso(Date.now() + 7 * 86_400_000),
+            };
+          }),
+          history: milik.reverse().map((x) => ({ title: HADIAH[x.id], ...nilai, claimed_at: iso(x.t) })),
+        });
+      }
+      case 'POST /me/events/redeem':
+        cekIsian({ code: str(b.code) ? null : 'Isi kode hadiah.' });
+        if (str(b.code).toUpperCase() !== 'HADIAH10') {
+          wajibMasuk(s, h);
+          throw new GalatD(404, 'not_found', 'Kode tidak ditemukan. Contoh yang berlaku: HADIAH10');
+        }
+        return hadiah(s, h, 3);
       case 'GET /me/services': {
         const u = wajibMasuk(s, h);
         const type = q.get('type');
@@ -850,6 +907,8 @@ export function buatBackendContoh(simpan: SimpanSinkron | null): BackendContoh {
       tulis(s);
       return json(204, null);
     }
+    m = /^POST \/me\/events\/([12])\/claim$/.exec(rute);
+    if (m) return hadiah(s, h, Number(m[1]));
     m = /^(GET|POST) \/me\/services\/(\w+)\/(\d+)(\/actions)?$/.exec(rute);
     if (m) {
       const x = layananSaya(s, wajibMasuk(s, h), m[3] ?? 0);

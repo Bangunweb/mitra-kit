@@ -63,6 +63,10 @@ Situs.halaman('dasbor-isi-saldo', async (ctx, isi) => {
         langkah: Format.rupiah(bebas.step || 1000),
       }),
     });
+    // tema/tema.js → isi_saldo.nominal_cepat; yang di luar batas toko tidak ditampilkan.
+    const cepat = Konfigurasi.nominalCepat().filter(
+      (n) => n >= bebas.min && n <= bebas.max && n % (bebas.step || 1) === 0,
+    );
     Object.assign(inputBebas.input, { min: bebas.min, max: bebas.max, step: bebas.step || 1000 });
     // ?bebas=1&nominal=25000 (dari tabel paket di beranda/harga) → isian langsung terisi.
     const awalNominal = Number(param.get('nominal'));
@@ -86,6 +90,26 @@ Situs.halaman('dasbor-isi-saldo', async (ctx, isi) => {
       'section',
       { class: 'kartu kartu-isi', style: { display: 'grid', gap: '14px' } },
       h('h2', { style: { fontSize: '16px' } }, t('isi_saldo.bebas')),
+      cepat.length
+        ? h(
+            'div',
+            { class: 'chip-baris' },
+            cepat.map((n) =>
+              h(
+                'button',
+                {
+                  type: 'button',
+                  class: 'chip',
+                  onclick: () => {
+                    inputBebas.input.value = String(n);
+                    inputBebas.input.dispatchEvent(new Event('input'));
+                  },
+                },
+                Format.rupiah(n),
+              ),
+            ),
+          )
+        : null,
       inputBebas.el,
     );
   }
@@ -251,6 +275,19 @@ Situs.halaman('dasbor-isi-saldo', async (ctx, isi) => {
     isi,
     Komponen.judulDasbor(t('isi_saldo.judul'), t('isi_saldo.sub')),
     pelanggan && !pelanggan.email_verified ? Komponen.bannerVerifikasi() : null,
+    Konfigurasi.bonusIsi(store).map((b) =>
+      h(
+        'div',
+        { class: 'pesan pesan-info' },
+        ikon('hadiah', 'ikon-kecil'),
+        h(
+          'span',
+          null,
+          h('strong', null, b.title),
+          ` ${t('hadiah.bonus_isi', { min: Format.rupiah(b.min_purchase), nilai: b.display_value })}`,
+        ),
+      ),
+    ),
     h(
       'div',
       { class: 'isi-saldo-tata' },

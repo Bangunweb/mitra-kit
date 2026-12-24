@@ -31,6 +31,10 @@ features:
     details: Bukan cuma saldo AI. Pelanggan memilih, membayar QRIS, dan mengelola layanannya di website Anda. Untung per produk Anda yang atur.
     link: /profesional/layanan
     linkText: Cara kerjanya
+  - title: Aplikasi Android & desktop
+    details: Website yang sama menjadi APK, Windows, macOS, dan Linux dengan nama dan ikon Anda. Bisa dibuat lewat GitHub tanpa memasang apa pun.
+    link: /pemula/aplikasi
+    linkText: Cara membuat
   - title: Bahasa apa pun
     details: Storefront API berupa JSON biasa. Contoh siap salin untuk cURL, PHP, dan Python, plus openapi.yaml untuk Postman.
     link: /profesional/tanpa-sdk

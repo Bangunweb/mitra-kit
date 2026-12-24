@@ -12,13 +12,14 @@ toko AI (`starters/next`, `starters/html`), dokumentasi (`docs`), dan kontrak AP
    PKCE Google, galat, dan mode contoh. Di starter HTML SDK tersedia sebagai global `BangunWebToko`.
 3. **Jangan edit `src/inti/**` (Next) atau `inti/**` (HTML).** Folder itu diganti otomatis oleh PR pembaruan template.
    Ubah tampilan di `src/tema/**` / `tema/**` dan rute tipis di `src/app/**` / `*/index.html`.
+   Merek, menu, susunan beranda, fitur, kontak, pengumuman, dan analitik diatur di `src/tema/tema.ts` / `tema/tema.js` (tanpa mengubah kode).
 4. **Semua teks pelanggan** ada di `src/tema/teks.ts` / `tema/teks.js` (bahasa Indonesia). Tambah kunci baru di sana.
 5. **Kunci rahasia `sk_live_…` tidak boleh di browser** atau di variabel `NEXT_PUBLIC_*`. Browser hanya `pk_live_…`.
 6. **White-label:** halaman untuk pelanggan toko tidak menyebut "BangunWeb". Nama, logo, dan warna diambil dari `store`.
 7. **Tanpa emoji di UI.** Ikon = SVG garis di `tema/ikon`. Hindari gradasi ungu/glow; pakai warna merek solid `--warna-merek`.
 8. **Keamanan tampilan:** jangan memasukkan data server ke `innerHTML`/`dangerouslySetInnerHTML` kecuali lewat
    `inti/markdown` (meng-escape dulu). Tautan luar hanya `http(s)`.
-9. Jangan menambah dependensi runtime ke SDK (`packages/toko`): anggaran IIFE ≤ 18 KB gzip.
+9. Jangan menambah dependensi runtime ke SDK (`packages/toko`): anggaran IIFE ≤ 19 KB gzip.
 10. API `/toko/v1` tidak boleh dipatahkan: hanya tambahan. Klien wajib toleran field/kode galat baru.
 
 ## Uji dengan mode contoh
@@ -50,6 +51,8 @@ geser horizontal dan tanpa galat konsol. Tambahkan changeset (`pnpm changeset`) 
 | Daftar metode SDK | `packages/toko/src/client.ts`, docs `profesional/sdk.md` |
 | Halaman Layanan | docs `profesional/layanan.md`; Next `src/tema/halaman/Layanan.tsx` + `DialogLayanan.tsx`, HTML `inti/layanan.js` + `inti/halaman/layanan.js` |
 | Bentuk data API | `openapi.yaml` (`components.schemas`) |
+| Pengaturan mitra | docs `profesional/pengaturan.md`; logika `inti/konfigurasi.js` (Next dibangkitkan `scripts/sinkron-konfigurasi.mjs`) |
+| Aplikasi Android/desktop | `aplikasi/` (Capacitor + Tauri), docs `pemula/aplikasi.md` |
 | Kode galat | docs `profesional/galat.md` |
 | Halaman Next | `starters/next/src/tema/halaman/**` |
 | Halaman HTML | `starters/html/inti/halaman/*.js` (logika+markup), gaya `starters/html/tema/gaya.css` |

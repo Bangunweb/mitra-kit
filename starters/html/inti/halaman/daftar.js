@@ -101,6 +101,7 @@ Situs.halaman('daftar', async (ctx, isi) => {
             if (!err || (err.code !== 'timeout' && err.code !== 'network_error')) throw err;
             await toko.auth.register(isian);
           }
+          Konfigurasi.lacak('daftar');
           sessionStorage.removeItem('toko-ref');
           sessionStorage.removeItem('toko-dari');
           location.replace(tautan(`verifikasi/${bawa}`));
@@ -179,6 +180,7 @@ Situs.halaman('daftar', async (ctx, isi) => {
     Komponen.kartuAuth(
       t('daftar.judul'),
       t('daftar.sub'),
+      Komponen.kotakBonus(store),
       form,
       google,
       h(

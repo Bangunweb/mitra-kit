@@ -27,8 +27,13 @@ berkas ini hanya berisi **token** yang menimpa gaya dasar (gaya lengkap ada di `
 }
 ```
 
-Aturan CSS Anda sendiri ditulis di bawah blok itu. Mode gelap mengikuti pengaturan HP/komputer pengunjung; paksa selalu
-terang dengan `<html data-tema="terang">`.
+Aturan CSS Anda sendiri ditulis di bawah blok itu. Mode gelap mengikuti pengaturan HP/komputer pengunjung; paksa
+terang atau gelap lewat `tampilan.mode` di berkas pengaturan.
+
+## Menu, beranda, kontak, pengumuman, analitik
+
+Semua diatur di satu berkas: `tema/tema.js` (HTML) atau `src/tema/tema.ts` (Next.js). Lihat
+**[Semua pengaturan](/profesional/pengaturan)**.
 
 ## Teks
 

@@ -1,0 +1,116 @@
+# Uji pembuatan aplikasi (folder aplikasi/) di tiga sistem dari starter HTML, dengan isi bawaan mode contoh:
+# APK dibuat dan diperiksa, aplikasi desktop dibuat lalu DIBUKA dan melaporkan isi halamannya.
+name: Aplikasi
+
+on:
+  push:
+    branches: [main, aplikasi]
+    paths: [aplikasi/**, .github/workflows/aplikasi.yml]
+  pull_request:
+    paths: [aplikasi/**, .github/workflows/aplikasi.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aplikasi-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Susun proyek mitra
+        run: node scripts/siapkan-template.mjs html "$RUNNER_TEMP/toko" --sdk-lokal && node scripts/aplikasi-uji.mjs "$RUNNER_TEMP/toko"
+      - name: Isian salah ditolak, kunci dibuat, APK + AAB jadi
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/toko/aplikasi"
+          npm ci
+          cp aplikasi.json asli.json
+          sed 's/com\.uji/com.new/' asli.json > aplikasi.json
+          if node skrip/cek.mjs; then echo "id terlarang lolos"; exit 1; fi
+          mv asli.json aplikasi.json
+          npm run kunci
+          npm run android
+          ls -la hasil
+          bt=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$bt/apksigner" verify --print-certs hasil/*.apk
+          "$bt/aapt2" dump badging hasil/*.apk | grep -E "^package|application-label:|targetSdk"
+          unzip -l hasil/*.apk | grep -q "assets/public/harga/index.html"
+          if unzip -l hasil/*.apk | grep -E "kunci|aplikasi\.json"; then echo "berkas rahasia ikut"; exit 1; fi
+
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        sistem: [windows-latest, macos-latest, ubuntu-22.04]
+    runs-on: ${{ matrix.sistem }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf libfuse2 xvfb
+      - run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          if [ "$RUNNER_OS" = macOS ]; then rustup target add aarch64-apple-darwin x86_64-apple-darwin; fi
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            target-desktop
+          key: uji-desktop-${{ runner.os }}-${{ hashFiles('aplikasi/desktop/Cargo.lock') }}
+      - name: Susun proyek mitra
+        run: node scripts/siapkan-template.mjs html kerja-uji/toko --sdk-lokal && node scripts/aplikasi-uji.mjs kerja-uji/toko
+      - name: Uji asap (aplikasi dibuka, halaman tergambar, login Google bisa dimulai)
+        run: |
+          set -euo pipefail
+          export CARGO_TARGET_DIR="$PWD/target-desktop"
+          cd kerja-uji/toko/aplikasi
+          npm ci
+          node skrip/desktop.mjs --siap
+          cd kerja/desktop
+          cargo test --locked
+          cargo build --locked --features uji,tauri/custom-protocol
+          f=$(ls "$CARGO_TARGET_DIR"/debug/aplikasi-toko{,.exe} 2>/dev/null | head -1)
+          jalan() { if [ "$RUNNER_OS" = Linux ]; then xvfb-run -a "$@"; else "$@"; fi; }
+          jalan "$f" > "$RUNNER_TEMP/uji.txt" 2>&1 & p=$!
+          for i in $(seq 60); do grep -q "^UJI " "$RUNNER_TEMP/uji.txt" && break; sleep 2; done
+          kill $p 2>/dev/null || true
+          cat "$RUNNER_TEMP/uji.txt"
+          grep "^UJI " "$RUNNER_TEMP/uji.txt" | cut -c5- | node -e '
+            const u = JSON.parse(require("fs").readFileSync(0, "utf8"));
+            for (const [n, ok] of Object.entries({ kripto: u.kripto, simpan: u.simpan, halaman: /Toko Contoh/.test(u.teks), jembatan: u.aplikasi?.jenis === "desktop", galat: !u.galat }))
+              if (!ok) { console.error("GAGAL:", n); process.exitCode = 1; }
+          '
+      - name: Pemasang
+        run: |
+          set -euo pipefail
+          export CARGO_TARGET_DIR=
+          unset CARGO_TARGET_DIR
+          cd kerja-uji/toko/aplikasi
+          npm run desktop
+          ls -la hasil
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-${{ runner.os }}
+          path: kerja-uji/toko/aplikasi/hasil/
+          retention-days: 3

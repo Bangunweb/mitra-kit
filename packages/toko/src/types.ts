@@ -66,6 +66,10 @@ export type WebhookEvent = Skema['WebhookEvent'];
 /** Toko di Mitra CLI. */
 export type CliStore = Skema['CliStore'];
 
+export type Promotions = Skema['Promotions'];
+export type EventList = Skema['EventList'];
+export type EventReward = Skema['EventReward'];
+
 /** Pesan chat untuk `ai.chatStream`. */
 export interface ChatMessage {
   role: 'system' | 'user' | 'assistant';

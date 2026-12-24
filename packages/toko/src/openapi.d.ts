@@ -414,6 +414,67 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Hadiah token yang bisa diambil pelanggan + riwayat
+         * @description Event dibuat pemilik toko di panel mitra (menu Event) dan dibiayai Dompet Event. `gift` = sekali ambil, `daily` = check-in
+         *     sekali per hari (WIB). Event berkode tidak pernah muncul di sini; pelanggan menukarnya lewat `POST /me/events/redeem`.
+         */
+        get: operations["listEvents"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/events/{id}/claim": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ambil hadiah atau check-in hari ini
+         * @description Kuota habis, sudah diambil, atau tidak berhak → 422 `event_unavailable` dengan pesan siap tampil. Maks 10 percobaan per menit.
+         */
+        post: operations["claimEvent"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/events/redeem": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Tukar kode hadiah
+         * @description Menerima kode event toko, atau kode bonus akun baru (khusus akun yang masuk dengan Google).
+         */
+        post: operations["redeemCode"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me/services": {
         parameters: {
             query?: never;
@@ -1057,7 +1118,7 @@ export interface components {
                  * @description Klien wajib menerima code baru yang belum dikenal (perlakukan seperti `internal`).
                  * @enum {string}
                  */
-                code: "invalid_request" | "invalid_key" | "unauthorized" | "session_rotated" | "invalid_credentials" | "invalid_code" | "invalid_token" | "email_taken" | "email_unverified" | "already_verified" | "account_disabled" | "registration_closed" | "not_found" | "conflict" | "rate_limited" | "store_closed" | "api_disabled" | "origin_not_allowed" | "origin_required" | "secret_key_in_browser" | "google_unavailable" | "payment_unavailable" | "service_not_sold" | "order_rejected" | "service_unavailable" | "internal" | "expired" | "denied";
+                code: "invalid_request" | "invalid_key" | "unauthorized" | "session_rotated" | "invalid_credentials" | "invalid_code" | "invalid_token" | "email_taken" | "email_unverified" | "already_verified" | "account_disabled" | "registration_closed" | "not_found" | "conflict" | "rate_limited" | "store_closed" | "api_disabled" | "origin_not_allowed" | "origin_required" | "secret_key_in_browser" | "google_unavailable" | "payment_unavailable" | "service_not_sold" | "order_rejected" | "service_unavailable" | "event_unavailable" | "internal" | "expired" | "denied";
                 message: string;
                 /** @description galat per isian */
                 fields?: {
@@ -1122,6 +1183,95 @@ export interface components {
              * @example 0.7
              */
             payment_fee_percent?: number;
+            promotions?: components["schemas"]["Promotions"];
+        };
+        PromotionLink: {
+            /**
+             * @description halaman yang juga ada di website mitra
+             * @example /harga
+             */
+            path?: string | null;
+            /**
+             * Format: uri
+             * @description tautan luar
+             */
+            url?: string | null;
+        };
+        /** @description promosi yang sedang tayang (jadwal dan kuota diatur di panel mitra) */
+        Promotions: {
+            banners: (components["schemas"]["PromotionLink"] & {
+                id: string;
+                text: string;
+                /** @description teks tautan */
+                label?: string;
+                /** @enum {string} */
+                tone?: "brand" | "warning" | "neutral";
+                dismissible?: boolean;
+            })[];
+            popup: null | (components["schemas"]["PromotionLink"] & {
+                id: string;
+                title?: string | null;
+                text?: string | null;
+                /** Format: uri */
+                image_url?: string | null;
+                label?: string;
+            });
+            signup_bonus: null | {
+                /** @enum {string} */
+                type: "instant" | "staged" | "first_purchase" | "code";
+                title: string;
+                text: string;
+                /** @description kuota masih ada dan sedang dibuka */
+                available: boolean;
+                quota_text?: string | null;
+                terms: string[];
+            };
+            topup_bonuses: {
+                title: string;
+                /** @description minimal harga paket (Rupiah) */
+                min_purchase: number;
+                tokens: number;
+                display_value: string;
+                /** Format: date-time */
+                ends_at?: string | null;
+            }[];
+            /** @description toko memakai fitur Event (tampilkan halaman Hadiah) */
+            events: boolean;
+        };
+        EventItem: {
+            id: number;
+            /** @enum {string} */
+            type: "gift" | "daily";
+            title: string;
+            tokens: number;
+            /** @example Rp1.000 */
+            display_value: string;
+            claimable: boolean;
+            /** @description semua jatah pelanggan ini sudah diambil */
+            done: boolean;
+            /** @description alasan belum bisa diambil */
+            reason?: string | null;
+            claimed_count: number;
+            max_claims: number;
+            claimed_today?: boolean;
+            /** Format: date-time */
+            ends_at?: string | null;
+        };
+        EventList: {
+            events: components["schemas"]["EventItem"][];
+            history: {
+                title: string;
+                tokens: number;
+                display_value: string;
+                /** Format: date-time */
+                claimed_at: string | null;
+            }[];
+        };
+        EventReward: {
+            title: string;
+            tokens: number;
+            display_value: string;
+            balance: components["schemas"]["Balance"];
         };
         PackageList: {
             packages: components["schemas"]["Package"][];
@@ -2695,6 +2845,84 @@ export interface operations {
             422: components["responses"]["Invalid"];
             429: components["responses"]["TooMany"];
             503: components["responses"]["PaymentUnavailable"];
+        };
+    };
+    listEvents: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventList"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+        };
+    };
+    claimEvent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Token sudah masuk ke saldo */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventReward"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["Invalid"];
+            429: components["responses"]["TooMany"];
+        };
+    };
+    redeemCode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @example HADIAH10 */
+                    code: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Token sudah masuk ke saldo */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventReward"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["Invalid"];
+            429: components["responses"]["TooMany"];
         };
     };
     listMyServices: {

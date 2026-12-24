@@ -92,6 +92,7 @@ export default defineConfig({
             { text: 'Daftarkan alamat website', link: '/pemula/daftarkan-alamat' },
             { text: 'Aktifkan Website sendiri', link: '/pemula/aktifkan-website-sendiri' },
             { text: 'Toko dengan domain sendiri', link: '/pemula/domain-sendiri' },
+            { text: 'Aplikasi Android & desktop', link: '/pemula/aplikasi' },
           ],
         },
         {
@@ -115,6 +116,7 @@ export default defineConfig({
           items: [
             { text: 'Mulai cepat', link: '/profesional/mulai-cepat' },
             { text: 'SDK @bangunweb/toko', link: '/profesional/sdk' },
+            { text: 'Semua pengaturan', link: '/profesional/pengaturan' },
             { text: 'Mode contoh', link: '/profesional/mode-contoh' },
             { text: 'Sesi & keamanan', link: '/profesional/sesi-dan-keamanan' },
           ],
@@ -126,6 +128,7 @@ export default defineConfig({
             { text: 'Pembayaran QRIS', link: '/profesional/pembayaran-qris' },
             { text: 'Layanan: VPS, domain, hosting, GPU', link: '/profesional/layanan' },
             { text: 'AI Studio lewat API', link: '/profesional/studio' },
+            { text: 'Hadiah token & promosi', link: '/profesional/hadiah' },
             { text: 'Chat AI streaming', link: '/profesional/chat-ai-streaming' },
             { text: 'Webhook', link: '/profesional/webhook' },
             { text: 'Server-side (sk_)', link: '/profesional/server-side' },

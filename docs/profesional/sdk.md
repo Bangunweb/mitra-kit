@@ -93,6 +93,16 @@ const { orders, hasMore } = await toko.orders.list({ limit: 20, before: lastId }
 
 Lihat [Pembayaran QRIS](./pembayaran-qris).
 
+## `toko.events` — hadiah token
+
+```ts
+const { events, history } = await toko.events.list();       // hadiah & check-in harian yang bisa diambil
+await toko.events.claim(events[0].id);                      // { title, tokens, display_value, balance }
+await toko.events.redeem('NATAL2026');                      // tukar kode
+```
+
+Banner, popup, dan bonus yang sedang tayang ada di `store.promotions`. Lihat [Hadiah token & promosi](./hadiah).
+
 ## `toko.services` — VPS, domain, hosting, GPU, Studio
 
 ```ts

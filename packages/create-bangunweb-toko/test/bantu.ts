@@ -33,6 +33,12 @@ export function templateTiruan(): string {
     join(html, 'config.js'),
     "// Isi dari panel mitra.\nwindow.TOKO_CONFIG = {\n  apiUrl: '',\n  publishableKey: '', // pk_live_…\n};\n",
   );
+  const apl = join(d, 'aplikasi');
+  mkdirSync(join(apl, 'github'), { recursive: true });
+  writeFileSync(join(apl, '_gitignore'), 'kunci/\n');
+  writeFileSync(join(apl, '_package-lock.json'), '{}');
+  writeFileSync(join(apl, 'github', 'aplikasi.yml'), 'name: Aplikasi\n');
+  writeFileSync(join(apl, 'aplikasi.json'), '{ "nama": "Toko Saya", "id": "com.tokosaya.aplikasi", "isi": "bawaan" }');
   return d;
 }
 

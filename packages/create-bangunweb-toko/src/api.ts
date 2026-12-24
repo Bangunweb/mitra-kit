@@ -28,6 +28,8 @@ export interface TokoCli {
 }
 
 export interface KunciPublik {
+  /** Nama toko (diisi CLI dari daftar toko). */
+  name?: string;
   api_url: string;
   publishable_key: string;
   panel_url?: string;

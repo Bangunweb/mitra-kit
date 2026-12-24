@@ -34,6 +34,7 @@ export const demoStore: Store = {
   features: { google_login: true, custom_amount: true, coupons: true, referral: true, service_orders: true },
   balance_unit: 'rupiah',
   payment_fee_percent: DEMO_BIAYA_PERSEN,
+  promotions: { banners: [], popup: null, signup_bonus: null, topup_bonuses: [], events: true },
 };
 
 export function biaya(harga: number): number {

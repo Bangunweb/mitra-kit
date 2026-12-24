@@ -54,7 +54,7 @@ bukan per /64, supaya VPS tetangga di blok IPv6 yang sama tidak ikut menghabiska
 - Jangan menaruh `sk_live_…` di kode browser atau variabel `NEXT_PUBLIC_*`.
 - Jangan menulis token ke URL, log, atau analitik.
 - Tampilkan HTML dari jawaban AI hanya lewat renderer yang meng-escape (template memakai `inti/markdown`).
-- Content-Security-Policy: template Next.js memasang CSP dasar di `next.config.mjs`
+- Content-Security-Policy: template Next.js memasang CSP dasar di `next.config.ts`
   (`connect-src` hanya alamat API toko, `frame-ancestors 'none'`). Perketat bila Anda tidak memakai gaya/skrip inline.
 - `localStorage` menyimpan sesi (default). Bila website Anda memuat skrip pihak ketiga yang tidak tepercaya, pertimbangkan
   `storage: 'session'` atau adapter sendiri.

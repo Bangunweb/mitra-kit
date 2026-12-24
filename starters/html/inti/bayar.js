@@ -29,6 +29,7 @@
     });
     let pelanggan = null;
     if (akhir.status === 'paid') {
+      window.Konfigurasi?.lacak('beli', { id: akhir.id, nilai: akhir.total });
       try {
         pelanggan = await toko.me.get(); // saldo terbaru
       } catch {

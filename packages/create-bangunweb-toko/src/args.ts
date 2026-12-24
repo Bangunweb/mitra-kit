@@ -9,13 +9,30 @@ export interface Argumen {
   help: boolean;
   version: boolean;
   open: boolean;
+  /** Pasang folder aplikasi/ (Android + desktop). */
+  aplikasi: boolean;
+  /** `tambah-aplikasi`: hanya pasang folder aplikasi/ ke proyek yang sudah ada. */
+  tambahAplikasi: boolean;
 }
 
 export class GalatArgumen extends Error {}
 
 /** Urai argumen baris perintah (tanpa dependensi). */
 export function uraiArgumen(argv: string[]): Argumen {
-  const a: Argumen = { login: true, yes: false, help: false, version: false, open: true };
+  const a: Argumen = {
+    login: true,
+    yes: false,
+    help: false,
+    version: false,
+    open: true,
+    aplikasi: false,
+    tambahAplikasi: false,
+  };
+  if (argv[0] === 'tambah-aplikasi') {
+    a.tambahAplikasi = true;
+    a.aplikasi = true;
+    argv = argv.slice(1);
+  }
   const nilai = (i: number, nama: string): string => {
     const v = argv[i];
     if (v === undefined || v.startsWith('-')) throw new GalatArgumen(`Opsi ${nama} perlu nilai.`);
@@ -46,6 +63,9 @@ export function uraiArgumen(argv: string[]): Argumen {
       case '--no-login':
         a.login = false;
         break;
+      case '--aplikasi':
+        a.aplikasi = true;
+        break;
       case '--no-open':
         a.open = false;
         break;
@@ -72,12 +92,14 @@ export function uraiArgumen(argv: string[]): Argumen {
 
 export const BANTUAN = `Pemakaian:
   npx create-bangunweb-toko@latest [folder] [opsi]
+  npx create-bangunweb-toko@latest tambah-aplikasi [folder]   Tambah aplikasi Android + desktop ke website yang sudah ada
 
 Opsi:
   -t, --template <next|html>  Next.js (Vercel/Netlify/VPS) atau HTML polos (tanpa build)
   -s, --store <id>            Nomor toko yang disambungkan (lewati pilihan)
       --no-login              Jangan sambungkan sekarang (proyek berjalan dalam mode contoh)
   -y, --yes                   Pakai jawaban bawaan untuk semua pertanyaan
+      --aplikasi              Sekalian siapkan folder aplikasi Android + desktop
       --no-open               Jangan buka browser otomatis saat login
   -h, --help                  Tampilkan bantuan ini
   -v, --version               Tampilkan versi

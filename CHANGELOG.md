@@ -3,6 +3,22 @@
 Semua paket (`@bangunweb/toko`, `create-bangunweb-toko`, `toko-next`, `toko-html`) memakai satu nomor versi.
 Rincian per paket ada di `CHANGELOG.md` masing-masing (dibuat changesets).
 
+## 1.5.0 — aplikasi Android & desktop, semua pengaturan, hadiah
+
+- **Aplikasi sendiri**: folder `aplikasi/` membuat APK + AAB Android dan pemasang Windows, macOS, Linux dengan nama, ikon, dan warna
+  Anda. Di komputer sendiri, atau lewat GitHub Actions tanpa memasang apa pun. Website yang sudah ada:
+  `npx create-bangunweb-toko@latest tambah-aplikasi`. [Panduan](https://bangunweb.github.io/mitra-kit/pemula/aplikasi)
+- **Semua pengaturan di satu berkas** (`tema/tema.js`, `src/tema/tema.ts`): merek, terang/gelap, menu, susunan beranda, spanduk gambar
+  terjadwal, fitur, pengumuman, kontak dan media sosial, tombol WhatsApp, nominal cepat, model dan arahan Chat AI, GA4/GTM/Meta/TikTok.
+  [Daftar lengkap](https://bangunweb.github.io/mitra-kit/profesional/pengaturan)
+- **Hadiah**: halaman Hadiah (event, check-in harian, tukar kode) dan `toko.events`. Banner, popup bergambar, bonus akun baru, dan bonus isi
+  saldo dari panel mitra kini ikut tampil. Tidak mau? `fitur: { promosi_panel: false }`.
+- **Storefront API 1.4** (hanya tambahan): `/me/events`, `store.promotions`, dan masuk Google dari aplikasi.
+- Next.js: `next.config.mjs` menjadi `next.config.ts` (CSP mengikuti analitik yang diisi).
+
+**Memperbarui website lama**: HTML cukup menggabungkan PR pembaruan `inti/`, lalu menambah pengaturan yang diinginkan ke `tema/tema.js`.
+Next.js: tampilan baru ada di `src/tema` dan `src/app`, jadi salin dari template bila ingin memakainya.
+
 ## API server, 24 Des 2026 (tanpa versi paket baru)
 
 - **Video AI** lewat API: `type: "video_ai"` di `/me/studio/videos` dan `/me/studio/video-ai/enhance` untuk melihat rancangan dulu.

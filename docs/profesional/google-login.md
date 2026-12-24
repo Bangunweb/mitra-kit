@@ -32,4 +32,8 @@ Galat dikembalikan sebagai `?error=` dan dilempar sebagai `TokoError` berpesan I
 `access_denied` → "Masuk Google dibatalkan.", `google_unavailable` → "Masuk dengan Google belum tersedia di toko ini.",
 state tidak cocok → `invalid_code`.
 
+**Aplikasi Android/desktop**: Google menolak login di dalam WebView. Folder `aplikasi/` membuka halamannya di browser dan kembali lewat
+`com.namatoko.aplikasi://masuk` (Android, izinkan di panel) atau `http://127.0.0.1:<port>/masuk` (desktop, selalu boleh); kode di
+website tidak berubah. Aplikasi buatan sendiri bisa memakai kedua bentuk `return_to` itu.
+
 `returnTo` harus berada di origin yang terdaftar. Di mode contoh, Google langsung masuk sebagai "Pengguna Contoh".

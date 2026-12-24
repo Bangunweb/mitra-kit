@@ -12,7 +12,7 @@
   // Versi SDK + sidik integritas salinan lokal (inti/vendor/toko.global.js). Diisi otomatis oleh
   // scripts/sinkron-versi.mjs: CDN hanya dipakai bila isinya PERSIS sama dengan salinan lokal.
   const SDK_VERSI = '1.4.0';
-  const SDK_SRI = 'sha384-o8qgID/SLj3u/GALpOPpOUSomS1Ub+VMTXEv60kAwCre2UbFz9e/UWdiaf/shb07';
+  const SDK_SRI = 'sha384-F8Ls7cOh8TEOKqzv4FG0Xn057sKKQmJOfiVkM4yJGdTP9gv+l1XgGZ2IiocRieLm';
   const SDK_CDN = `https://cdn.jsdelivr.net/npm/@bangunweb/toko@${SDK_VERSI}/dist/toko.global.js`;
   const SDK_LOKAL = `${akar}inti/vendor/toko.global.js`;
   // Situs boleh memilih sumber SDK lewat <html data-sdk="lokal"> (mis. tanpa CDN pihak ketiga).
@@ -90,6 +90,7 @@
     'tema/ikon.js',
     'tema/tema.js',
     'inti/versi.js',
+    'inti/konfigurasi.js',
     'inti/format.js',
     'inti/galat.js',
     'inti/markdown.js',

@@ -121,6 +121,7 @@ describe('alur CLI', () => {
         expect(opsi[1]!.hint).toContain('belum dibuka');
         return opsi[0]!.value;
       },
+      false, // aplikasi Android & desktop
     ]);
     const l = lingkungan({ ui, fetch: api.f });
     expect(await jalankan(l)).toBe(0);
@@ -252,6 +253,40 @@ describe('alur CLI', () => {
     expect(ui.log.join('\n')).toContain('tidak interaktif');
   });
 
+  it('--aplikasi: folder aplikasi + workflow terpasang, nama dan ID dari toko', async () => {
+    const l = lingkungan({
+      ui: uiTiruan(),
+      argv: ['web', '-t', 'html', '-s', '6', '-y', '--aplikasi'],
+      fetch: apiNormal().f,
+    });
+    expect(await jalankan(l)).toBe(0);
+    const d = join(l.cwd, 'web');
+    expect(JSON.parse(readFileSync(join(d, 'aplikasi/aplikasi.json'), 'utf8'))).toEqual({
+      nama: 'SumberAI',
+      id: 'id.web.sumberai',
+      isi: 'bawaan',
+    });
+    expect(existsSync(join(d, '.github/workflows/aplikasi.yml'))).toBe(true);
+    expect(existsSync(join(d, 'aplikasi/.gitignore'))).toBe(true);
+    expect(existsSync(join(d, 'aplikasi/package-lock.json'))).toBe(true);
+    expect(existsSync(join(d, 'aplikasi/github'))).toBe(false);
+    // tambah-aplikasi di proyek yang sudah punya foldernya: ditolak, tidak menimpa
+    const dua = lingkungan({ ui: uiTiruan(), argv: ['tambah-aplikasi', d, '-y'] });
+    expect(await jalankan(dua)).toBe(1);
+  });
+
+  it('tambah-aplikasi: proyek Next lama memakai alamat website', async () => {
+    const l = lingkungan({ argv: ['tambah-aplikasi'], ui: uiTiruan(['https://tokosaya.com', 'Toko Keren']) });
+    mkdirSync(l.cwd, { recursive: true });
+    writeFileSync(join(l.cwd, '.env.local'), 'NEXT_PUBLIC_TOKO_API_URL=https://keren.my.id\n');
+    expect(await jalankan(l)).toBe(0);
+    expect(JSON.parse(readFileSync(join(l.cwd, 'aplikasi/aplikasi.json'), 'utf8'))).toEqual({
+      nama: 'Toko Keren',
+      id: 'id.my.keren',
+      isi: 'https://tokosaya.com',
+    });
+  });
+
   it('folder sudah berisi → kode 1', async () => {
     const ui = uiTiruan([]);
     const l = lingkungan({ ui, argv: ['ada', '--no-login', '-y'] });
@@ -269,7 +304,7 @@ describe('alur CLI', () => {
   });
 
   it('pemasangan gagal tidak fatal; langkah menyertakan install', async () => {
-    const ui = uiTiruan(['p', 'next', false, true]);
+    const ui = uiTiruan(['p', 'next', false, false, true]);
     const l = lingkungan({ ui, pasang: async () => false });
     expect(await jalankan(l)).toBe(0);
     const teks = ui.log.join('\n');

@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: BangunWeb Storefront API
-  version: 1.3.0
+  version: 1.4.0
   summary: API toko AI untuk website mitra yang di-hosting sendiri.
   description: |
     API ini dipakai website mitra (Next.js, HTML, aplikasi apa pun) untuk menjalankan toko AI
@@ -65,6 +65,8 @@ tags:
     description: |
       VPS, domain, hosting, GPU, dan AI Studio yang dijual toko (sejak v1.2). Alur: `GET /services` → `POST /me/orders`
       dengan `type` → bayar QRIS → `GET /me/services`. Kelola mendalam (DNS, berkas, konsol) lewat `POST /me/services/link`.
+  - name: Hadiah
+    description: Token gratis dari toko (event, check-in harian, kode), sejak v1.4.
   - name: Studio
     description: |
       Video AI dari website atau aplikasi mitra (sejak v1.3). Alur: `POST /me/studio/estimate` → `POST /me/studio/videos` →
@@ -612,6 +614,64 @@ paths:
         '422': { $ref: '#/components/responses/Invalid' }
         '429': { $ref: '#/components/responses/TooMany' }
         '503': { $ref: '#/components/responses/PaymentUnavailable' }
+
+  /me/events:
+    get:
+      tags: [Hadiah]
+      operationId: listEvents
+      security: [{ tokoKey: [], customerToken: [] }]
+      summary: Hadiah token yang bisa diambil pelanggan + riwayat
+      description: |
+        Event dibuat pemilik toko di panel mitra (menu Event) dan dibiayai Dompet Event. `gift` = sekali ambil, `daily` = check-in
+        sekali per hari (WIB). Event berkode tidak pernah muncul di sini; pelanggan menukarnya lewat `POST /me/events/redeem`.
+      responses:
+        '200':
+          description: OK
+          content: { application/json: { schema: { $ref: '#/components/schemas/EventList' } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /me/events/{id}/claim:
+    post:
+      tags: [Hadiah]
+      operationId: claimEvent
+      security: [{ tokoKey: [], customerToken: [] }]
+      summary: Ambil hadiah atau check-in hari ini
+      description: Kuota habis, sudah diambil, atau tidak berhak → 422 `event_unavailable` dengan pesan siap tampil. Maks 10 percobaan per menit.
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: integer } }
+      responses:
+        '200':
+          description: Token sudah masuk ke saldo
+          content: { application/json: { schema: { $ref: '#/components/schemas/EventReward' } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Invalid' }
+        '429': { $ref: '#/components/responses/TooMany' }
+
+  /me/events/redeem:
+    post:
+      tags: [Hadiah]
+      operationId: redeemCode
+      security: [{ tokoKey: [], customerToken: [] }]
+      summary: Tukar kode hadiah
+      description: Menerima kode event toko, atau kode bonus akun baru (khusus akun yang masuk dengan Google).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [code]
+              properties:
+                code: { type: string, maxLength: 40, example: HADIAH10 }
+      responses:
+        '200':
+          description: Token sudah masuk ke saldo
+          content: { application/json: { schema: { $ref: '#/components/schemas/EventReward' } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Invalid' }
+        '429': { $ref: '#/components/responses/TooMany' }
 
   /me/services:
     get:
@@ -1484,7 +1544,7 @@ components:
                      invalid_token, email_taken, email_unverified, already_verified, account_disabled,
                      registration_closed, not_found, conflict, rate_limited, store_closed, api_disabled,
                      origin_not_allowed, origin_required, secret_key_in_browser, google_unavailable,
-                     payment_unavailable, service_not_sold, order_rejected, service_unavailable, internal, expired, denied]
+                     payment_unavailable, service_not_sold, order_rejected, service_unavailable, event_unavailable, internal, expired, denied]
             message: { type: string }
             fields: { type: object, additionalProperties: { type: string }, description: galat per isian }
 
@@ -1526,6 +1586,111 @@ components:
           enum: [rupiah, token]
           description: satuan saldo yang dipilih mitra untuk ditampilkan
         payment_fee_percent: { type: number, example: 0.7, description: biaya QRIS yang ditanggung pembeli }
+        promotions: { $ref: '#/components/schemas/Promotions' }
+
+    PromotionLink:
+      type: object
+      properties:
+        path: { type: [string, 'null'], example: /harga, description: halaman yang juga ada di website mitra }
+        url: { type: [string, 'null'], format: uri, description: tautan luar }
+
+    Promotions:
+      type: object
+      description: promosi yang sedang tayang (jadwal dan kuota diatur di panel mitra)
+      required: [banners, popup, signup_bonus, topup_bonuses, events]
+      properties:
+        banners:
+          type: array
+          items:
+            allOf:
+              - $ref: '#/components/schemas/PromotionLink'
+              - type: object
+                required: [id, text]
+                properties:
+                  id: { type: string }
+                  text: { type: string }
+                  label: { type: string, description: teks tautan }
+                  tone: { type: string, enum: [brand, warning, neutral] }
+                  dismissible: { type: boolean }
+        popup:
+          anyOf:
+            - type: 'null'
+            - allOf:
+                - $ref: '#/components/schemas/PromotionLink'
+                - type: object
+                  required: [id]
+                  properties:
+                    id: { type: string }
+                    title: { type: [string, 'null'] }
+                    text: { type: [string, 'null'] }
+                    image_url: { type: [string, 'null'], format: uri }
+                    label: { type: string }
+        signup_bonus:
+          anyOf:
+            - type: 'null'
+            - type: object
+              required: [type, title, text, available, terms]
+              properties:
+                type: { type: string, enum: [instant, staged, first_purchase, code] }
+                title: { type: string }
+                text: { type: string }
+                available: { type: boolean, description: kuota masih ada dan sedang dibuka }
+                quota_text: { type: [string, 'null'] }
+                terms: { type: array, items: { type: string } }
+        topup_bonuses:
+          type: array
+          items:
+            type: object
+            required: [title, min_purchase, tokens, display_value]
+            properties:
+              title: { type: string }
+              min_purchase: { type: integer, description: minimal harga paket (Rupiah) }
+              tokens: { type: integer }
+              display_value: { type: string }
+              ends_at: { type: [string, 'null'], format: date-time }
+        events: { type: boolean, description: toko memakai fitur Event (tampilkan halaman Hadiah) }
+
+    EventItem:
+      type: object
+      required: [id, type, title, tokens, display_value, claimable, done, claimed_count, max_claims]
+      properties:
+        id: { type: integer }
+        type: { type: string, enum: [gift, daily] }
+        title: { type: string }
+        tokens: { type: integer }
+        display_value: { type: string, example: Rp1.000 }
+        claimable: { type: boolean }
+        done: { type: boolean, description: semua jatah pelanggan ini sudah diambil }
+        reason: { type: [string, 'null'], description: alasan belum bisa diambil }
+        claimed_count: { type: integer }
+        max_claims: { type: integer }
+        claimed_today: { type: boolean }
+        ends_at: { type: [string, 'null'], format: date-time }
+
+    EventList:
+      type: object
+      required: [events, history]
+      properties:
+        events: { type: array, items: { $ref: '#/components/schemas/EventItem' } }
+        history:
+          type: array
+          items:
+            type: object
+            required: [title, tokens, display_value, claimed_at]
+            properties:
+              title: { type: string }
+              tokens: { type: integer }
+              display_value: { type: string }
+              claimed_at: { type: [string, 'null'], format: date-time }
+
+    EventReward:
+      type: object
+      required: [title, tokens, display_value, balance]
+      properties:
+        title: { type: string }
+        tokens: { type: integer }
+        display_value: { type: string }
+        balance: { $ref: '#/components/schemas/Balance' }
 
     PackageList:
       type: object

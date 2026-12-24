@@ -1,5 +1,15 @@
 /** Menyalin template dan menulis konfigurasi proyek. */
-import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs';
 import { basename, join } from 'node:path';
 import type { Template } from './args';
 
@@ -116,6 +126,66 @@ export function tulisConfigHtml(dir: string, apiUrl: string, kunci: string): str
     );
   }
   return p;
+}
+
+/** 'https://sumberai.web.id' → 'id.web.sumberai' (ID aplikasi Android/desktop yang sah). null = tidak bisa ditebak. */
+export function idAplikasi(alamat: string): string | null {
+  let host: string;
+  try {
+    host = new URL(alamat).hostname;
+  } catch {
+    return null;
+  }
+  const bagian = host
+    .replace(/^www\./, '')
+    .split('.')
+    .reverse()
+    .map((x) => x.toLowerCase().replace(/[^a-z0-9]/g, ''))
+    .filter(Boolean)
+    .map((x) => (/^\d/.test(x) ? `t${x}` : x));
+  if (bagian.length < 2) return null;
+  if (bagian.at(-1) === 'app') bagian.push('toko');
+  return bagian.join('.');
+}
+
+/** Alamat toko dari proyek yang sudah ada (config.js atau .env.local). */
+export function alamatTokoProyek(dir: string): string | null {
+  const baca = (f: string) => (existsSync(join(dir, f)) ? readFileSync(join(dir, f), 'utf8') : '');
+  return (
+    /apiUrl\s*:\s*['"`]([^'"`]+)/.exec(baca('config.js').replace(/\/\*[\s\S]*?\*\//g, ''))?.[1] ??
+    /^NEXT_PUBLIC_TOKO_API_URL=(\S+)/m.exec(baca('.env.local'))?.[1] ??
+    null
+  );
+}
+
+/** Starter HTML bisa ditanam di aplikasi; proyek lain dimuat dari alamat websitenya. */
+export function bisaDitanam(dir: string): boolean {
+  return existsSync(join(dir, 'index.html')) && existsSync(join(dir, 'config.js'));
+}
+
+/** Pasang folder aplikasi/ + workflow GitHub, isi nama, ID, dan sumber isinya. */
+export function pasangAplikasi(
+  sumber: string,
+  dir: string,
+  isian: { nama?: string | null; alamatToko?: string | null; isi: string },
+): void {
+  const tujuan = join(dir, 'aplikasi');
+  salinTemplate(sumber, tujuan);
+  renameSync(join(tujuan, '_package-lock.json'), join(tujuan, 'package-lock.json'));
+  const alur = join(dir, '.github', 'workflows');
+  mkdirSync(alur, { recursive: true });
+  copyFileSync(join(tujuan, 'github', 'aplikasi.yml'), join(alur, 'aplikasi.yml'));
+  rmSync(join(tujuan, 'github'), { recursive: true });
+  const p = join(tujuan, 'aplikasi.json');
+  const k = JSON.parse(readFileSync(p, 'utf8')) as Record<string, unknown>;
+  const nama = isian.nama
+    ?.replace(/[<>:"/\\|?*{}$`]/g, '')
+    .trim()
+    .slice(0, 40);
+  if (nama) k.nama = nama;
+  k.id = (isian.alamatToko && idAplikasi(isian.alamatToko)) || k.id;
+  k.isi = isian.isi;
+  writeFileSync(p, `${JSON.stringify(k, null, 2)}\n`);
 }
 
 /** Tulis konfigurasi sesuai template. */

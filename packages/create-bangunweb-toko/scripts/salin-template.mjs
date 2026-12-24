@@ -56,6 +56,19 @@ for (const t of ['next', 'html']) {
   }
   console.log(`[salin-template] templates/${t} siap.`);
 }
+// Folder aplikasi/ (Android + desktop), dipasang dengan `--aplikasi` atau `tambah-aplikasi`.
+const apl = join(starters, '..', 'aplikasi');
+if (existsSync(apl)) {
+  const dst = join(tujuan, 'aplikasi');
+  cpSync(apl, dst, {
+    recursive: true,
+    filter: (p) => !['node_modules', 'kerja', 'hasil', 'kunci', 'target'].includes(basename(p)),
+  });
+  renameSync(join(dst, '.gitignore'), join(dst, '_gitignore'));
+  // npm tidak pernah memuat package-lock.json di dalam paket: dinamai ulang seperti .gitignore.
+  renameSync(join(dst, 'package-lock.json'), join(dst, '_package-lock.json'));
+  console.log('[salin-template] templates/aplikasi siap.');
+} else kurang++;
 if (kurang && wajib) {
   console.error('[salin-template] Template belum lengkap: paket tidak boleh diterbitkan.');
   process.exit(1);

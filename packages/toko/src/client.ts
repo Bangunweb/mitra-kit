@@ -13,6 +13,8 @@ import type {
   CouponResult,
   Customer,
   DomainSearch,
+  EventList,
+  EventReward,
   Model,
   ModelKind,
   Order,
@@ -134,6 +136,13 @@ export interface Toko {
       id: number,
       o?: { intervalMs?: number; timeoutMs?: number; signal?: AbortSignal; onUpdate?: (o: Order) => void },
     ): Promise<Order>;
+  };
+  /** Hadiah token dari toko: hadiah sekali ambil, check-in harian, dan kode. */
+  events: {
+    list(): Promise<EventList>;
+    claim(id: number): Promise<EventReward>;
+    /** Tukar kode hadiah. Kode salah = `not_found`; kuota habis/sudah diambil = `event_unavailable`. */
+    redeem(code: string): Promise<EventReward>;
   };
   /** Layanan selain saldo: VPS, domain, hosting, GPU, AI Studio. Pesan lewat `orders.create({ type, … })`. */
   services: {
@@ -624,6 +633,12 @@ export function createToko(options: TokoOptions = {}): Toko {
     },
   };
 
+  const events: Toko['events'] = {
+    list: () => pelanggan('GET', '/me/events'),
+    claim: (id) => pelanggan('POST', `/me/events/${encodeURIComponent(String(id))}/claim`),
+    redeem: (code) => pelanggan('POST', '/me/events/redeem', { body: { code: code.trim() } }),
+  };
+
   const request: Toko['request'] = (method, path, o = {}) =>
     pelanggan(method, path, {
       body: o.body,
@@ -632,7 +647,7 @@ export function createToko(options: TokoOptions = {}): Toko {
       ...(o.idempotencyKey ? { header: { 'Idempotency-Key': o.idempotencyKey } } : {}),
     });
 
-  return { isDemo, apiUrl, store, auth, me, keys, orders, services, request, ai };
+  return { isDemo, apiUrl, store, auth, me, keys, orders, events, services, request, ai };
 }
 
 /** Tunggu sampai tab terlihat lagi (polling dihentikan saat tab tersembunyi). */

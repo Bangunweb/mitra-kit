@@ -91,7 +91,7 @@ jobs:
         run: pnpm test
       - name: Build SDK + CLI
         run: pnpm build
-      - name: Anggaran ukuran SDK (IIFE ≤ 14 KB gzip)
+      - name: Anggaran ukuran SDK (IIFE ≤ 19 KB gzip)
         run: pnpm size
       - name: Lint openapi.yaml (redocly)
         run: pnpm lint:openapi
@@ -99,6 +99,8 @@ jobs:
         run: pnpm --filter @bangunweb/toko test:prism
       - name: Gaya HTML dan Next sinkron
         run: node scripts/sinkron-gaya.mjs --cek
+      - name: Logika pengaturan HTML dan Next sinkron
+        run: node scripts/sinkron-konfigurasi.mjs --cek
       - name: llms-full.txt terbaru
         run: node scripts/llms-full.mjs --cek
       - name: Vendor SDK starter HTML sama dengan build

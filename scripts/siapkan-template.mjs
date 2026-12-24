@@ -42,6 +42,19 @@ cpSync(sumber, tujuan, {
   },
 });
 
+// Folder aplikasi/ (Android + desktop) + workflow pembuatnya. Tidak ikut ZIP: ZIP diunggah mentah ke hosting publik.
+cpSync('aplikasi', join(tujuan, 'aplikasi'), {
+  recursive: true,
+  filter: (p) => !['node_modules', 'kerja', 'hasil', 'kunci', 'target', 'github'].includes(basename(p)),
+});
+mkdirSync(join(tujuan, '.github/workflows'), { recursive: true });
+cpSync('aplikasi/github/aplikasi.yml', join(tujuan, '.github/workflows/aplikasi.yml'));
+if (jenis === 'next') {
+  // Next.js butuh server: aplikasi memuat alamat website, bukan menyalin isinya.
+  const p = join(tujuan, 'aplikasi/aplikasi.json');
+  writeFileSync(p, readFileSync(p, 'utf8').replace('"isi": "bawaan"', '"isi": "https://alamat-website-anda.com"'));
+}
+
 // Lisensi MIT monorepo ikut ke repo template (repo template publik wajib berlisensi jelas).
 if (!existsSync(join(tujuan, 'LICENSE')) && existsSync('LICENSE')) cpSync('LICENSE', join(tujuan, 'LICENSE'));
 
@@ -105,7 +118,7 @@ if (iZip > 0) {
   mkdirSync(kerja, { recursive: true });
   cpSync(tujuan, akarZip, {
     recursive: true,
-    filter: (p) => !/(^|\/)(\.github|\.git|package\.json)$/.test(p.slice(tujuan.length)),
+    filter: (p) => !/(^|\/)(\.github|\.git|package\.json|aplikasi)$/.test(p.slice(tujuan.length)),
   });
   rmSync(zip, { force: true });
   execFileSync('zip', ['-qr', zip, 'toko-html'], { cwd: kerja });
