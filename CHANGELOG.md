@@ -3,6 +3,10 @@
 Semua paket (`@bangunweb/toko`, `create-bangunweb-toko`, `toko-next`, `toko-html`) memakai satu nomor versi.
 Rincian per paket ada di `CHANGELOG.md` masing-masing (dibuat changesets).
 
+## 1.5.1 — perbaikan
+
+- `tambah-aplikasi` kini mengisi ID aplikasi otomatis pada website yang berasal dari ZIP panel.
+
 ## 1.5.0 — aplikasi Android & desktop, semua pengaturan, hadiah
 
 - **Aplikasi sendiri**: folder `aplikasi/` membuat APK + AAB Android dan pemasang Windows, macOS, Linux dengan nama, ikon, dan warna

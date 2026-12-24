@@ -1,5 +1,11 @@
 # create-bangunweb-toko
 
+## 1.5.1
+
+### Patch Changes
+
+- `tambah-aplikasi` mengisi ID aplikasi juga pada website dari ZIP panel.
+
 ## 1.5.0
 
 ### Minor Changes

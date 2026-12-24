@@ -10,7 +10,7 @@ Bisa dibuat **gratis lewat GitHub tanpa memasang apa pun**, atau langsung di kom
 | Android 8 ke atas | `.apk` (dibagikan langsung) dan `.aab` (Play Store) | 1–2 MB |
 | Windows 10/11 | `.exe` | 2–4 MB |
 | macOS 11 ke atas | `.dmg` (Apple Silicon dan Intel) | 5–10 MB |
-| Linux | `.deb` dan `.AppImage` | `.deb` 3–5 MB, `.AppImage` ±80 MB |
+| Linux | `.deb` dan `.AppImage` | `.deb` 3–5 MB, `.AppImage` ±16 MB |
 
 ## 1. Siapkan folder `aplikasi`
 

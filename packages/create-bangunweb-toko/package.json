@@ -1,6 +1,6 @@
 {
   "name": "create-bangunweb-toko",
-  "version": "1.5.0",
+  "version": "1.5.1",
   "description": "Buat website toko AI mitra BangunWeb dalam satu perintah: npx create-bangunweb-toko",
   "license": "MIT",
   "author": "BangunWeb",

@@ -152,7 +152,7 @@ export function idAplikasi(alamat: string): string | null {
 export function alamatTokoProyek(dir: string): string | null {
   const baca = (f: string) => (existsSync(join(dir, f)) ? readFileSync(join(dir, f), 'utf8') : '');
   return (
-    /apiUrl\s*:\s*['"`]([^'"`]+)/.exec(baca('config.js').replace(/\/\*[\s\S]*?\*\//g, ''))?.[1] ??
+    /apiUrl["']?\s*:\s*['"`]([^'"`]+)/.exec(baca('config.js').replace(/\/\*[\s\S]*?\*\//g, ''))?.[1] ??
     /^NEXT_PUBLIC_TOKO_API_URL=(\S+)/m.exec(baca('.env.local'))?.[1] ??
     null
   );

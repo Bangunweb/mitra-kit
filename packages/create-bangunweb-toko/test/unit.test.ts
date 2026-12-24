@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { GalatArgumen, uraiArgumen } from '../src/args';
 import { deteksiPm, perintahJalan } from '../src/pm';
 import {
+  alamatTokoProyek,
   folderBolehDipakai,
   idAplikasi,
   namaPaket,
@@ -84,6 +85,17 @@ describe('proyek', () => {
     expect(idAplikasi('https://9router.my.id')).toBe('id.my.t9router');
     expect(idAplikasi('https://app.toko.id')).toBe('id.toko.app.toko');
     expect(idAplikasi('bukan alamat')).toBeNull();
+  });
+
+  it('alamatTokoProyek: config.js bawaan CLI, dari ZIP panel (JSON), dan mode contoh', () => {
+    const d = tmp();
+    const isi = (x: string) => writeFileSync(join(d, 'config.js'), x);
+    isi("/* apiUrl: 'https://komentar.id' */ window.TOKO_CONFIG = { apiUrl: 'https://a.id', publishableKey: '' };");
+    expect(alamatTokoProyek(d)).toBe('https://a.id');
+    isi('window.TOKO_CONFIG = {\n    "apiUrl": "https://b.web.id",\n    "publishableKey": "pk_live_x"\n};');
+    expect(alamatTokoProyek(d)).toBe('https://b.web.id');
+    isi("window.TOKO_CONFIG = { apiUrl: '', publishableKey: '' };");
+    expect(alamatTokoProyek(d)).toBeNull();
   });
 
   it('namaPaket', () => {
