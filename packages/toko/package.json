@@ -1,6 +1,6 @@
 {
   "name": "@bangunweb/toko",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "SDK resmi website toko AI mitra BangunWeb: data toko, login pelanggan, saldo, QRIS, dan chat AI. Tanpa dependensi.",
   "license": "MIT",
   "author": "BangunWeb",

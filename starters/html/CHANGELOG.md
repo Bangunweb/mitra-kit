@@ -1,5 +1,11 @@
 # toko-html
 
+## 1.5.0
+
+### Minor Changes
+
+- 415921c: Aplikasi Android (APK/AAB) dan desktop (Windows, macOS, Linux) dari website toko lewat folder `aplikasi/`, di komputer sendiri atau GitHub Actions; `npx create-bangunweb-toko tambah-aplikasi`. Berkas pengaturan lengkap (`tema/tema.js`, `src/tema/tema.ts`): merek, tampilan, menu, susunan beranda, spanduk, fitur, pengumuman, kontak, tombol WhatsApp, analitik. Halaman Hadiah + `toko.events` (event, check-in harian, tukar kode) dan `store.promotions` (banner, popup, bonus) dari Storefront API 1.4.
+
 ## 1.4.0
 
 No changes in this release.
