@@ -93,6 +93,8 @@ export default defineConfig({
             { text: 'Aktifkan Website sendiri', link: '/pemula/aktifkan-website-sendiri' },
             { text: 'Toko dengan domain sendiri', link: '/pemula/domain-sendiri' },
             { text: 'Aplikasi Android & desktop', link: '/pemula/aplikasi' },
+            { text: 'Aplikasi agen AI sendiri', link: '/pemula/agen' },
+            { text: 'Pembuat kunci Android', link: '/pemula/kunci-android' },
           ],
         },
         {
