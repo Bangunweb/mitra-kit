@@ -131,9 +131,12 @@ Untuk endpoint yang belum punya metode sendiri, misalnya [AI Studio](./studio). 
 ```ts
 const base = await toko.ai.baseUrl(); // = store.ai_base_url (OpenAI-compatible)
 for await (const potongan of toko.ai.chatStream({ apiKey, model, messages, signal })) tulis(potongan);
+// v1.6: musik, suara, video
+const r = await toko.ai.gateway({ apiKey, path: '/audio/speech', body: { model: 'eleven-v4', input: 'Halo' } });
+const audio = await r.blob();
 ```
 
-Lihat [Chat AI streaming](./chat-ai-streaming).
+Lihat [Chat AI streaming](./chat-ai-streaming) dan [Lagu, video & suara](./media).
 
 ## Galat
 

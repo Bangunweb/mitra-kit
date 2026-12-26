@@ -39,11 +39,11 @@ beranda: {
 ## Fitur
 
 ```js
-fitur: { masuk_google: true, chat: true, layanan: true, nominal_bebas: true, undangan: true, promosi_panel: true },
+fitur: { masuk_google: true, chat: true, media: true, layanan: true, nominal_bebas: true, undangan: true, promosi_panel: true },
 hadiah: true,
 ```
 
-`false` menyembunyikan. Fitur yang dimatikan di panel tidak bisa dinyalakan dari sini. `promosi_panel` = banner, popup, dan
+`false` menyembunyikan. `media` = halaman [Lagu, video & suara](./media) (v1.6). Fitur yang dimatikan di panel tidak bisa dinyalakan dari sini. `promosi_panel` = banner, popup, dan
 bonus yang Anda atur di panel mitra. Menyembunyikan di sini hanya mengubah tampilan; untuk benar-benar mematikannya, atur di panel.
 
 ## Pengumuman dan kontak

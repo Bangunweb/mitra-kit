@@ -132,6 +132,7 @@ export default defineConfig({
             { text: 'AI Studio lewat API', link: '/profesional/studio' },
             { text: 'Hadiah token & promosi', link: '/profesional/hadiah' },
             { text: 'Chat AI streaming', link: '/profesional/chat-ai-streaming' },
+            { text: 'Lagu, video & suara', link: '/profesional/media' },
             { text: 'Webhook', link: '/profesional/webhook' },
             { text: 'Server-side (sk_)', link: '/profesional/server-side' },
             { text: 'Tanpa SDK: cURL, PHP, Python', link: '/profesional/tanpa-sdk' },

@@ -17,6 +17,7 @@ browser (origin terdaftar, localhost selalu boleh), `sk_live_` hanya server; tan
 - [Jual layanan](https://bangunweb.github.io/mitra-kit/profesional/layanan): VPS, domain, hosting, GPU, Studio: `services.catalog()`, `orders.create({ type })`, `services.list()`, `portalLink()`
 - [AI Studio lewat API](https://bangunweb.github.io/mitra-kit/profesional/studio): buat video AI dari website/aplikasi: `/me/studio/estimate`, `/me/studio/videos`, `toko.request()`
 - [Chat AI streaming](https://bangunweb.github.io/mitra-kit/profesional/chat-ai-streaming): ai.chatStream
+- [Lagu, video & suara](https://bangunweb.github.io/mitra-kit/profesional/media): ai.gateway (musik, suara, video) + halaman dasbor/media
 - [Webhook](https://bangunweb.github.io/mitra-kit/profesional/webhook): BW-Signature HMAC, contoh Node/PHP/Python
 - [Server-side](https://bangunweb.github.io/mitra-kit/profesional/server-side): sk_live_ + X-Client-IP, SSR
 - [Tanpa SDK](https://bangunweb.github.io/mitra-kit/profesional/tanpa-sdk): cURL, PHP, Python

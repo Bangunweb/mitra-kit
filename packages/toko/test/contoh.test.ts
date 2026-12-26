@@ -111,6 +111,65 @@ describe('mode contoh', () => {
     expect(riwayat.hasMore).toBe(false);
   });
 
+  it('gerbang media (v1.6): musik, suara, video lewat ai.gateway', async () => {
+    vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] });
+    const toko = baru();
+    await toko.auth.register({ name: 'Sari', email: 'media@contoh.id', password: 'rahasia123' });
+    await toko.auth.verifyEmail('123456');
+    const o = await toko.orders.create({ package: 'hemat-50' });
+    const tunggu = toko.orders.waitForPayment(o.id, { intervalMs: 5_000 });
+    await vi.advanceTimersByTimeAsync(15_000);
+    await tunggu;
+    const { secret } = await toko.keys.create({ name: 'Media' });
+    const pilih = async (c: string) => (await toko.store.models()).find((m) => m.category === c)?.id as string;
+
+    const lagu = await (
+      await toko.ai.gateway({
+        apiKey: secret,
+        path: '/music/generations',
+        body: { model: await pilih('music'), prompt: 'pop' },
+      })
+    ).json();
+    expect(lagu.data).toHaveLength(2);
+    expect(atob(lagu.data[0].b64_json).slice(0, 4)).toBe('RIFF');
+    expect(lagu.usage.billed_tokens).toBeGreaterThan(0);
+
+    const suara = await toko.ai.gateway({
+      apiKey: secret,
+      path: '/audio/speech',
+      body: { model: await pilih('speech'), input: 'Halo' },
+    });
+    expect(suara.headers.get('Content-Type')).toBe('audio/wav');
+    expect(suara.headers.get('x-bwr-billed-tokens')).toMatch(/^\d+$/);
+
+    const v = await (
+      await toko.ai.gateway({
+        apiKey: secret,
+        path: '/videos/generations',
+        body: { model: await pilih('video'), prompt: 'senja' },
+      })
+    ).json();
+    expect(v.status).toBe('queued');
+    expect((await (await toko.ai.gateway({ apiKey: secret, path: `/videos/${v.id}` })).json()).status).toBe(
+      'rendering',
+    );
+    await vi.advanceTimersByTimeAsync(7_000);
+    expect((await (await toko.ai.gateway({ apiKey: secret, path: `/videos/${v.id}` })).json()).status).toBe('done');
+    expect((await toko.ai.gateway({ apiKey: secret, path: `/videos/${v.id}/content` })).ok).toBe(true);
+
+    // galat: model jenis lain, kunci salah, video tak dikenal
+    await expect(
+      toko.ai.gateway({ apiKey: secret, path: '/music/generations', body: { model: await pilih('video') } }),
+    ).rejects.toMatchObject({ code: 'model_not_found', status: 404 });
+    await expect(
+      toko.ai.gateway({ apiKey: 'sk-salah', path: '/audio/speech', body: { model: 'x' } }),
+    ).rejects.toMatchObject({ code: 'invalid_key', status: 401 });
+    await expect(toko.ai.gateway({ apiKey: secret, path: '/videos/tidak-ada' })).rejects.toMatchObject({
+      status: 404,
+    });
+    expect((await toko.me.usage({ days: 7 })).requests).toBe(3);
+  });
+
   it('nominal bebas + batal + 409 bila dibatalkan lagi', async () => {
     const toko = baru();
     await toko.auth.login({ email: 'tono@contoh.id', password: '12345678' });

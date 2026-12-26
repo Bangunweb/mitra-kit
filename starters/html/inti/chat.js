@@ -65,14 +65,28 @@
     await Promise.race([kerja(), new Promise((selesai) => setTimeout(selesai, 4000))]);
   }
 
-  /** Hapus kunci, riwayat, dan pilihan model chat semua pelanggan toko ini dari perangkat (saat tidak ada sesi). */
+  /** Hapus kunci, riwayat, pilihan model chat, dan hasil media semua pelanggan toko ini dari perangkat (saat tidak ada sesi). */
   function hapusJejak(toko) {
     try {
-      const awalan = ['toko-chat:', 'toko-chat-log:', 'toko-chat-model:'].map((a) => `${a}${toko.apiUrl}:`);
+      // v1.6: termasuk jejak halaman Lagu, video & suara (pilihan model, antrean video, penanda hasil di IndexedDB).
+      const awalan = [
+        'toko-chat:',
+        'toko-chat-log:',
+        'toko-chat-model:',
+        'toko-media-model:',
+        'toko-media-video:',
+        'toko-media-ada:',
+      ].map((a) => `${a}${toko.apiUrl}:`);
+      let adaMedia = false;
       for (let i = localStorage.length - 1; i >= 0; i--) {
         const k = localStorage.key(i);
-        if (k && awalan.some((a) => k.startsWith(a))) localStorage.removeItem(k);
+        if (k && awalan.some((a) => k.startsWith(a))) {
+          if (k.startsWith('toko-media-ada:')) adaMedia = true;
+          localStorage.removeItem(k);
+        }
       }
+      // Hasil lagu/suara/video tersimpan di IndexedDB "toko-media": hapus juga (komputer bersama).
+      if (adaMedia) indexedDB?.deleteDatabase('toko-media');
     } catch {
       // storage diblokir: tidak ada yang tersimpan
     }

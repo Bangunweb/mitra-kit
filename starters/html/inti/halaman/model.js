@@ -525,6 +525,9 @@ Situs.halaman('model', async (ctx, isi) => {
     if (ctx.store.name) document.title = `${m.name} · ${ctx.store.name}`;
     const masuk = toko.auth.isLoggedIn();
     const ajak = (tujuan) => (masuk ? tautan(tujuan) : tautan(`masuk/?ke=${encodeURIComponent(tujuan)}`));
+    // v1.6: model musik/suara/video bisa langsung dicoba di dasbor/media.
+    const bisaBuat =
+      Katalog.media(m) && ['music', 'speech', 'video'].includes(m.category) && Konfigurasi.fitur('media');
 
     // Spesifikasi
     const spek = [[t('detail.jenis'), t(`model.jenis.${j}`)]];
@@ -710,7 +713,13 @@ Situs.halaman('model', async (ctx, isi) => {
               'div',
               { class: 'kartu detail-harga-hp' },
               h('div', null, rincianHarga[0].cloneNode(true), rincianHarga[1].cloneNode(true)),
-              h('a', { class: 'tombol tombol-utama', href: ajak('dasbor/isi-saldo/') }, t('dasbor.isi_saldo')),
+              bisaBuat
+                ? h(
+                    'a',
+                    { class: 'tombol tombol-utama', href: ajak(`dasbor/media/?model=${encodeURIComponent(m.id)}`) },
+                    t(`detail.buat_media.${m.category}`),
+                  )
+                : h('a', { class: 'tombol tombol-utama', href: ajak('dasbor/isi-saldo/') }, t('dasbor.isi_saldo')),
             ),
             h(
               'div',
@@ -866,11 +875,22 @@ Situs.halaman('model', async (ctx, isi) => {
               h(
                 'div',
                 { class: 'detail-aksi' },
+                bisaBuat
+                  ? h(
+                      'a',
+                      {
+                        class: 'tombol tombol-utama tombol-besar',
+                        href: ajak(`dasbor/media/?model=${encodeURIComponent(m.id)}`),
+                      },
+                      t(`detail.buat_media.${m.category}`),
+                      ikon('panah', 'ikon-kecil'),
+                    )
+                  : null,
                 h(
                   'a',
-                  { class: 'tombol tombol-utama tombol-besar', href: ajak('dasbor/isi-saldo/') },
+                  { class: `tombol ${bisaBuat ? '' : 'tombol-utama '}tombol-besar`, href: ajak('dasbor/isi-saldo/') },
                   t('dasbor.isi_saldo'),
-                  ikon('panah', 'ikon-kecil'),
+                  bisaBuat ? null : ikon('panah', 'ikon-kecil'),
                 ),
                 h(
                   'a',

@@ -591,6 +591,7 @@
       [
         ['dasbor/', 'ringkasan', 'kisi', 'dasbor-ringkasan'],
         ['dasbor/chat/', 'chat', 'chat', 'dasbor-chat'],
+        ['dasbor/media/', 'media', 'musik', 'dasbor-media'],
       ],
     ],
     [
@@ -641,6 +642,7 @@
       const daftar = semua.filter(
         ([j]) =>
           (j !== 'dasbor/chat/' || Atur.fitur('chat')) &&
+          (j !== 'dasbor/media/' || Atur.fitur('media')) &&
           (j !== 'panduan/' || Atur.menuTampil('panduan')) &&
           (j !== 'dasbor/hadiah/' || Atur.hadiahDiSini(ctx.store)),
       );

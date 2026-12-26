@@ -3,6 +3,19 @@
 Semua paket (`@bangunweb/toko`, `create-bangunweb-toko`, `toko-next`, `toko-html`) memakai satu nomor versi.
 Rincian per paket ada di `CHANGELOG.md` masing-masing (dibuat changesets).
 
+## 1.6.0 — Lagu, video & suara
+
+- **Halaman baru Dasbor → Lagu, video & suara** di kedua template: pelanggan membuat lagu, suara (TTS), dan video AI langsung
+  dari website Anda. Model dan harga dari toko Anda, perkiraan biaya tampil sebelum membuat, hasil tersimpan di perangkat
+  dan bisa diunduh, video boleh ditinggal. Detail model musik/suara/video kini punya tombol **Buat … sekarang**.
+  [Panduan](https://bangunweb.github.io/mitra-kit/profesional/media)
+- **SDK**: `toko.ai.gateway({ apiKey, path, body })` untuk `/music/generations`, `/audio/speech`, `/videos/*`. Mode contoh ikut
+  menjawab (nada contoh, video contoh ±6 detik).
+- Tidak mau menampilkannya: `fitur: { media: false }`. Keluar akun juga menghapus hasil media dari perangkat.
+
+**Memperbarui**: HTML cukup menggabungkan PR pembaruan `inti/` lalu menyalin folder `dasbor/media/` dari template (atau unduh
+ZIP baru di panel). Next.js: salin `src/app/dasbor/media`, `src/tema/halaman/dasbor/Media.tsx`, dan menu di `src/tema/KerangkaDasbor.tsx`.
+
 ## 1.5.1 — perbaikan
 
 - `tambah-aplikasi` kini mengisi ID aplikasi otomatis pada website yang berasal dari ZIP panel.

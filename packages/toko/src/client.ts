@@ -1,4 +1,4 @@
-import { chatStream as alirkanChat } from './ai';
+import { chatStream as alirkanChat, type GatewayInput, gateway } from './ai';
 import { DEMO_API_URL } from './demo/data';
 import { type BackendContoh, buatBackendContoh } from './demo/server';
 import { galatBatal, isTokoError, TokoError } from './errors';
@@ -177,6 +177,11 @@ export interface Toko {
       signal?: AbortSignal;
       temperature?: number;
     }): AsyncIterable<string>;
+    /**
+     * (v1.6) Endpoint gerbang AI lain: musik `/music/generations`, suara `/audio/speech`, video `/videos/generations`,
+     * `/videos/{id}`, `/videos/{id}/content`. Jawaban mentah; galat → TokoError.
+     */
+    gateway(i: GatewayInput): Promise<Response>;
   };
 }
 
@@ -616,6 +621,7 @@ export function createToko(options: TokoOptions = {}): Toko {
 
   const ai: Toko['ai'] = {
     baseUrl: async () => (await store.get()).ai_base_url,
+    gateway: async (i) => gateway(f, await ai.baseUrl(), i, ctx.timeoutMs),
     chatStream(i) {
       return {
         [Symbol.asyncIterator]: () => {

@@ -11,6 +11,7 @@ const URUTAN = [
   'layanan',
   'studio',
   'chat-ai-streaming',
+  'media',
   'webhook',
   'server-side',
   'tanpa-sdk',

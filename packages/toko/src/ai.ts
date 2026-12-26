@@ -90,6 +90,39 @@ export class PenguraiSse {
   }
 }
 
+export interface GatewayInput {
+  /** Kunci API pelanggan (dari `keys.create`). */
+  apiKey: string;
+  /** Jalur relatif ke `ai_base_url`, mis. `/music/generations`, `/audio/speech`, `/videos/{id}`. */
+  path: `/${string}`;
+  /** Isi JSON. Ada isi = POST, tanpa isi = GET. */
+  body?: unknown;
+  signal?: AbortSignal;
+  /** Batas waktu menunggu jawaban (bawaan = `timeoutMs` SDK). Musik bisa beberapa menit. */
+  timeoutMs?: number;
+}
+
+/**
+ * Endpoint gerbang AI selain chat (musik, suara, video). Mengembalikan `Response` mentah (JSON atau berkas audio/video).
+ * Status bukan 2xx dilempar sebagai TokoError (status asli di `e.status`).
+ */
+export async function gateway(f: typeof fetch, baseUrl: string, i: GatewayInput, timeoutMs: number): Promise<Response> {
+  if (!i.apiKey) throw new TokoError('invalid_request', 'Kunci API wajib diisi.');
+  const isi = i.body !== undefined;
+  const headers: Record<string, string> = { Authorization: `Bearer ${i.apiKey}` };
+  if (isi) headers['Content-Type'] = 'application/json';
+  const { res, hentikanTimer } = await ambil(
+    f,
+    `${baseUrl.replace(/\/+$/, '')}${i.path}`,
+    { method: isi ? 'POST' : 'GET', headers, body: isi ? JSON.stringify(i.body) : undefined },
+    i.timeoutMs ?? timeoutMs,
+    i.signal,
+  );
+  hentikanTimer();
+  if (!res.ok) throw galatGerbang(res.status, res.headers, await res.text().catch(() => ''));
+  return res;
+}
+
 /**
  * Chat streaming ke gerbang AI OpenAI-compatible (`{base}/chat/completions`, `stream: true`).
  * Menghasilkan potongan teks jawaban. Galat gerbang (JSON di awal atau di tengah stream) dilempar sebagai TokoError.

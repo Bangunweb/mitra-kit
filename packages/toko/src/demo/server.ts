@@ -41,6 +41,35 @@ const MASA_AKSES_S = 3600;
 const MASA_TAGIHAN_MS = 30 * 60_000;
 const GRACE_ROTASI_MS = 30_000;
 const TOKEN_PER_CHAT = 300;
+/** Video contoh selesai sesudah sekian ms. */
+const DEMO_VIDEO_MS = 6_000;
+/** "Video" contoh = gambar SVG kecil (mode contoh tidak membawa berkas MP4). */
+const GAMBAR_VIDEO =
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 90"><rect width="160" height="90" fill="#1f2937"/><path d="m70 30 26 15-26 15Z" fill="#fff"/></svg>';
+
+/** Nada WAV 8 kHz 8-bit (pengganti audio di mode contoh). */
+function nada(detik: number): Uint8Array<ArrayBuffer> {
+  const n = 8000 * detik;
+  const b = new Uint8Array(44 + n);
+  const d = new DataView(b.buffer);
+  const tulisTeks = (o: number, t: string) => {
+    for (let i = 0; i < t.length; i++) b[o + i] = t.charCodeAt(i);
+  };
+  tulisTeks(0, 'RIFF');
+  d.setUint32(4, 36 + n, true);
+  tulisTeks(8, 'WAVEfmt ');
+  d.setUint32(16, 16, true);
+  d.setUint16(20, 1, true);
+  d.setUint16(22, 1, true);
+  d.setUint32(24, 8000, true);
+  d.setUint32(28, 8000, true);
+  d.setUint16(32, 1, true);
+  d.setUint16(34, 8, true);
+  tulisTeks(36, 'data');
+  d.setUint32(40, n, true);
+  for (let i = 0; i < n; i++) b[44 + i] = 128 + Math.round(24 * Math.sin(i / 4) * Math.min(1, (n - i) / 2000));
+  return b;
+}
 /**
  * Perkiraan "cukup untuk N hari" di mode contoh. Chat contoh hanya memakai 300 token, jadi perkiraan murni dari
  * pemakaian akan menghasilkan ribuan hari. Mode contoh menganggap pelanggan menghabiskan saldo yang dibeli dalam
@@ -1008,6 +1037,61 @@ export function buatBackendContoh(simpan: SimpanSinkron | null): BackendContoh {
     return new Response(stream, { status: 200, headers: { 'Content-Type': 'text/event-stream' } });
   }
 
+  /** Video contoh: id → waktu dibuat (memori saja; muat ulang halaman = hilang, seperti antrean yang kedaluwarsa). */
+  const videoContoh = new Map<string, number>();
+
+  /** Gerbang AI contoh untuk musik, suara, dan video (v1.6). null = bukan jalur media. */
+  function mediaContoh(jalur: string, method: string, h: Headers, body: unknown): Response | null {
+    const kat = (
+      { '/music/generations': 'music', '/audio/speech': 'speech', '/videos/generations': 'video' } as Record<
+        string,
+        string
+      >
+    )[jalur];
+    const v = method === 'GET' ? /^\/videos\/([\w-]+)(\/content)?$/.exec(jalur) : null;
+    if (!(kat && method === 'POST') && !v) return null;
+    const gagal = (status: number, code: string, message: string) =>
+      json(status, { error: { message, type: code, code } });
+    const s = baca();
+    const m = /^Bearer\s+(\S+)$/i.exec(h.get('Authorization') ?? '');
+    const k = m ? s.keys.find((x) => x.secret === m[1] && !x.dicabut) : undefined;
+    const u = k && s.users.find((x) => x.id === k.uid);
+    if (!k || !u) return gagal(401, 'invalid_key', 'Kunci API tidak valid atau sudah dicabut.');
+    if (v) {
+      const t0 = videoContoh.get(v[1] ?? '');
+      if (t0 === undefined) return gagal(404, 'not_found', 'Video tidak ditemukan.');
+      const jadi = Date.now() - t0 > DEMO_VIDEO_MS;
+      if (v[2])
+        return jadi
+          ? new Response(GAMBAR_VIDEO, { headers: { 'Content-Type': 'image/svg+xml' } })
+          : gagal(409, 'not_ready', 'Video belum selesai.');
+      return json(200, { id: v[1], status: jadi ? 'done' : 'rendering', billed_tokens: TOKEN_PER_CHAT });
+    }
+    const model = typeof (body as { model?: unknown })?.model === 'string' ? (body as { model: string }).model : '';
+    if (!demoModels.some((x) => x.id === model && x.category === kat))
+      return gagal(404, 'model_not_found', `Model ${model || '(kosong)'} tidak tersedia.`);
+    if (u.tokens < TOKEN_PER_CHAT) return gagal(402, 'insufficient_balance', 'Saldo tidak cukup. Isi saldo dulu.');
+    if (k.limit !== null && k.used + TOKEN_PER_CHAT > k.limit)
+      return gagal(429, 'key_limit_reached', 'Batas token kunci ini sudah habis.');
+    u.tokens -= TOKEN_PER_CHAT;
+    k.used += TOKEN_PER_CHAT;
+    k.last = Date.now();
+    s.usage.push({ uid: u.id, t: Date.now(), model, tokens: TOKEN_PER_CHAT });
+    tulis(s);
+    const tagih = { 'x-bwr-billed-tokens': String(TOKEN_PER_CHAT) };
+    if (kat === 'speech') return new Response(nada(2), { headers: { 'Content-Type': 'audio/wav', ...tagih } });
+    if (kat === 'music') {
+      const b64 = btoa(Array.from(nada(4), (c) => String.fromCharCode(c)).join(''));
+      return json(200, {
+        data: [1, 2].map((n) => ({ b64_json: b64, format: 'wav', title: `Lagu contoh ${n}`, duration: 4 })),
+        usage: { billed_tokens: TOKEN_PER_CHAT },
+      });
+    }
+    const id = `video-contoh-${acak(10)}`;
+    videoContoh.set(id, Date.now());
+    return json(200, { id, status: 'queued' });
+  }
+
   const fetchContoh = async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
     const url = new URL(typeof input === 'string' ? input : input instanceof URL ? input.href : input.url);
     const method = (init?.method ?? 'GET').toUpperCase();
@@ -1026,6 +1110,11 @@ export function buatBackendContoh(simpan: SimpanSinkron | null): BackendContoh {
     }
     if (url.pathname === `${new URL(DEMO_AI_BASE).pathname}/chat/completions` && method === 'POST') {
       return chat(h, body, init?.signal);
+    }
+    const jalurAi = new URL(DEMO_AI_BASE).pathname;
+    if (url.pathname.startsWith(`${jalurAi}/`)) {
+      const r = mediaContoh(url.pathname.slice(jalurAi.length), method, h, body);
+      if (r) return r;
     }
     const awalan = '/toko/v1';
     if (!url.pathname.startsWith(`${awalan}/`)) {
