@@ -1,5 +1,11 @@
 # toko-html
 
+## 1.6.0
+
+### Minor Changes
+
+- a99514e: Halaman Lagu, video & suara (buat musik, suara, video AI dari dasbor) dan `toko.ai.gateway` untuk gerbang media.
+
 ## 1.5.1
 
 No changes in this release.

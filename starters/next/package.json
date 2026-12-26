@@ -1,6 +1,6 @@
 {
   "name": "toko-next",
-  "version": "1.5.1",
+  "version": "1.6.0",
   "private": true,
   "description": "Website toko AI (Next.js) yang tersambung ke toko Anda lewat @bangunweb/toko.",
   "license": "MIT",
